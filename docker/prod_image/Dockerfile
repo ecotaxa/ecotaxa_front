@@ -21,7 +21,7 @@ RUN curl -sS https://bootstrap.pypa.io/get-pip.py -o get-pip.py && \
 # Create venv and install dependencies
 RUN python3.14 -m venv /venv
 RUN /venv/bin/pip install --no-cache-dir --upgrade pip wheel
-RUN /venv/bin/pip install --no-cache-dir uwsgi
+RUN /venv/bin/pip install --no-cache-dir uwsgi==2.0.31
 
 WORKDIR /build
 COPY py/requirements.txt ./
