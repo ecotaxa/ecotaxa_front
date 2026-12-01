@@ -9,20 +9,19 @@ import pytest
 from conftest import page_chrome
 from fakes import make_project, model
 from to_back.ecotaxa_cli_py.api import ProjectsApi, SamplesApi
-from to_back.ecotaxa_cli_py.models import SampleModel
+from to_back.ecotaxa_cli_py.models import SampleMapPointModel
 
 URL = "/gui/explore/map/samples/"
 
 
-def sample(sampleid, projid=1, lat=10.0, lon=20.0):
+def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None):
     return model(
-        SampleModel,
-        sampleid=sampleid,
-        projid=projid,
-        orig_id="s%d" % sampleid,
-        latitude=lat,
-        longitude=lon,
-        free_columns={},
+        SampleMapPointModel,
+        sample_id=sampleid,
+        lat=lat,
+        lon=lon,
+        nb_samples=nb,
+        project_ids=projids if projids is not None else [projid],
     )
 
 
@@ -41,60 +40,72 @@ def get_ids(client, **args):
     return [a_sam["id"] for a_sam in json.loads(rsp.data)]
 
 
+def sent(points):
+    """The request sent to the back-end."""
+    return points.call_args.args[0]
+
+
 @pytest.mark.parametrize(
-    "args, expected",
+    "args, box, precision",
     [
-        ({}, [1, 2, 3, 4]),
-        ({"MapN": "0"}, [2, 3]),
-        ({"MapS": "0"}, [1, 4]),
-        ({"MapN": "50", "MapS": "-50"}, [1, 2, 3, 4]),
-        ({"MapW": "0"}, [1, 2]),
-        ({"MapE": "0"}, [3, 4]),
-        ({"MapN": "50", "MapS": "0", "MapW": "0", "MapE": "50"}, [1]),
+        ({}, (None, None, None, None), 1),
+        ({"MapN": "0"}, (0, None, None, None), 1),
+        ({"MapS": "-5.5", "MapE": "20"}, (None, -5.5, None, 20), 1),
+        ({"MapN": "50", "MapS": "0", "MapW": "0", "MapE": "50"}, (50, 0, 0, 50), 1),
+        # a small box: finer grid
+        ({"MapN": "45", "MapS": "40", "MapW": "5", "MapE": "10"}, (45, 40, 5, 10), 2),
         # invalid values don't filter
-        ({"MapN": "north"}, [1, 2, 3, 4]),
-        ({"MapN": "nan", "MapE": "inf", "MapW": ""}, [1, 2, 3, 4]),
-        # box across the antimeridian
-        ({"MapW": "170", "MapE": "-170"}, [2, 3]),
+        ({"MapN": "north"}, (None, None, None, None), 1),
+        ({"MapN": "nan", "MapE": "inf", "MapW": ""}, (None, None, None, None), 1),
+        # box across the antimeridian, small
+        ({"MapN": "5", "MapS": "0", "MapW": "175", "MapE": "-178"}, (5, 0, 175, -178), 2),
+        # box across the antimeridian, large
+        ({"MapN": "5", "MapS": "0", "MapW": "170", "MapE": "-170"}, (5, 0, 170, -170), 1),
     ],
 )
-def test_lat_lon_box(user_client, backend, args, expected):
+def test_lat_lon_box(user_client, backend, args, box, precision):
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1)])
+    assert get_ids(user_client, projid="1", **args) == [1]
+    req = sent(points)
+    assert (req["north"], req["south"], req["west"], req["east"]) == box
+    assert req["precision"] == precision
+    assert req["max_samples"] == 2000
+
+
+def test_points_keep_counts_and_projects(user_client, backend):
     backend.on(
         SamplesApi,
-        "samples_search",
-        returns=[
-            sample(1, lat=10, lon=20),
-            sample(2, lat=-10, lon=175),
-            sample(3, lat=-20, lon=-175),
-            sample(4, lat=20, lon=-20),
-        ],
+        "samples_map_points",
+        returns=[sample(1, lat=10, lon=20), sample(5, lat=-10.5, lon=175, nb=3, projids=[1, 2])],
     )
-    assert get_ids(user_client, projid="1", **args) == expected
+    rsp = user_client.get(URL, query_string={"projid": "1,2"})
+    assert json.loads(rsp.data) == [
+        {"id": 1, "lat": 10, "long": 20, "nb": 1, "projids": [1]},
+        {"id": 5, "lat": -10.5, "long": 175, "nb": 3, "projids": [1, 2]},
+    ]
 
 
 def test_no_filter_searches_all_visible_projects(user_client, backend):
     search_prj = set_projects(backend, [make_project(1), make_project(2)])
-    search = backend.on(SamplesApi, "samples_search", returns=[sample(1)])
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1)])
     assert get_ids(user_client) == [1]
-    assert search.call_args.kwargs["project_ids"] == "1+2"
+    assert sent(points)["project_ids"] == "1+2"
     assert "instrument_filter" not in search_prj.call_args.kwargs
 
 
 def test_many_visible_projects_search_in_body(user_client, backend):
-    # logged in, all public projects: the id list is too long for the URL (prod: 0 points on the map)
+    # logged in, all public projects: the id list goes in the body, never in the URL
     set_projects(backend, [make_project(1000 + i) for i in range(400)])
-    get = backend.on(SamplesApi, "samples_search", returns=[])
-    post = backend.on(SamplesApi, "samples_search_post", returns=[sample(1, projid=1000)])
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1, projid=1000)])
     assert get_ids(user_client) == [1]
-    get.assert_not_called()
-    assert post.call_args.args[0]["project_ids"].count("+") == 399
+    assert sent(points)["project_ids"].count("+") == 399
 
 
 def test_projects_filter_needs_no_project_search(user_client, backend):
     # an unexpected ProjectsApi call would fail the test
-    search = backend.on(SamplesApi, "samples_search", returns=[sample(1)])
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1)])
     assert get_ids(user_client, projid="3,4") == [1]
-    assert search.call_args.kwargs["project_ids"] == "3+4"
+    assert sent(points)["project_ids"] == "3+4"
 
 
 def test_instrument_is_compared_as_a_whole(user_client, backend):
@@ -103,9 +114,9 @@ def test_instrument_is_compared_as_a_whole(user_client, backend):
         backend,
         [make_project(1, instrument="UVP6"), make_project(2, instrument="UVP6LP")],
     )
-    search = backend.on(SamplesApi, "samples_search", returns=[sample(1)])
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1)])
     assert get_ids(user_client, instrum="UVP6") == [1]
-    assert search.call_args.kwargs["project_ids"] == "1"
+    assert sent(points)["project_ids"] == "1"
     assert search_prj.call_args.kwargs["instrument_filter"] == "UVP6"
     assert "instrument" in search_prj.call_args.kwargs["fields"]
 
@@ -115,13 +126,13 @@ def test_instrument_and_projects_are_crossed(user_client, backend):
         backend,
         [make_project(1, instrument="UVP6"), make_project(2, instrument="UVP6")],
     )
-    search = backend.on(SamplesApi, "samples_search", returns=[sample(1)])
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1)])
     assert get_ids(user_client, instrum="UVP6", projid="2,3") == [1]
-    assert search.call_args.kwargs["project_ids"] == "2"
+    assert sent(points)["project_ids"] == "2"
 
 
 def test_instrument_without_project_returns_nothing(user_client, backend):
-    # no samples search: an unexpected SamplesApi call would fail the test
+    # no map points call: an unexpected SamplesApi call would fail the test
     set_projects(backend, [make_project(1, instrument="Zooscan")])
     assert get_ids(user_client, instrum="UVP6") == []
 

@@ -122,6 +122,8 @@ from to_back.ecotaxa_cli_py.models.project_user_stats_model import ProjectUserSt
 from to_back.ecotaxa_cli_py.models.recast_operation import RecastOperation
 from to_back.ecotaxa_cli_py.models.refresh_req import RefreshReq
 from to_back.ecotaxa_cli_py.models.reset_password_req import ResetPasswordReq
+from to_back.ecotaxa_cli_py.models.sample_map_point_model import SampleMapPointModel
+from to_back.ecotaxa_cli_py.models.sample_map_points_req import SampleMapPointsReq
 from to_back.ecotaxa_cli_py.models.sample_model import SampleModel
 from to_back.ecotaxa_cli_py.models.sample_taxo_stats_model import SampleTaxoStatsModel
 from to_back.ecotaxa_cli_py.models.samples_search_req import SamplesSearchReq

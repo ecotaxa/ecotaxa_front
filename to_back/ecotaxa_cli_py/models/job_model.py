@@ -330,7 +330,7 @@ class JobModel(object):
     def state(self):
         """Gets the state of this JobModel.  # noqa: E501
 
-        What the job is doing. Could be 'P' for Pending (Waiting for an execution thread), 'R' for Running (Being executed inside a thread), 'A' for Asking (Needing user information before resuming), 'E' for Error (Stopped with error), 'F' for Finished (Done).  # noqa: E501
+        What the job is doing. Could be 'P' for Pending (Waiting for an execution thread), 'S' for Starting, 'R' for Running (Being executed), 'A' for Asking (Needing user information before resuming), 'E' for Error (Stopped with error), 'F' for Finished (Done).  # noqa: E501
 
         :return: The state of this JobModel.  # noqa: E501
         :rtype: str
@@ -341,7 +341,7 @@ class JobModel(object):
     def state(self, state):
         """Sets the state of this JobModel.
 
-        What the job is doing. Could be 'P' for Pending (Waiting for an execution thread), 'R' for Running (Being executed inside a thread), 'A' for Asking (Needing user information before resuming), 'E' for Error (Stopped with error), 'F' for Finished (Done).  # noqa: E501
+        What the job is doing. Could be 'P' for Pending (Waiting for an execution thread), 'S' for Starting, 'R' for Running (Being executed), 'A' for Asking (Needing user information before resuming), 'E' for Error (Stopped with error), 'F' for Finished (Done).  # noqa: E501
 
         :param state: The state of this JobModel.  # noqa: E501
         :type: str

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JsTomSelect } from '@modules/js-tom-select.js';
-import { samples_filters, focus_target } from '@modules/js-map.js';
+import { samples_filters, focus_target, point_radius, point_shade, selection_params, count_label, legend_entries } from '@modules/js-map.js';
 
 afterEach(() => {
   document.querySelectorAll('.test-page').forEach((el) => el.remove());
@@ -197,5 +197,59 @@ describe('js-map focus on the applied filters', () => {
 
   it('does not move without box nor samples', () => {
     expect(focus_target([entry('projid', '12')], [])).toBeNull();
+  });
+});
+
+describe('js-map grouped samples', () => {
+  const one = (sampleid, projid) => ({ sampleid, nb: 1, projids: [projid] });
+
+  it('asks for the panel of a single sample', () => {
+    expect(selection_params([one(7, 3)])).toEqual({ samples: '7', projects: '3' });
+  });
+
+  it('asks for the projects table of several samples', () => {
+    expect(selection_params([one(7, 3), one(8, 4), one(9, 3)])).toEqual({ samples: '', projects: '3,4' });
+  });
+
+  it('asks for the projects table of a grouped point, even alone', () => {
+    expect(selection_params([{ sampleid: 7, nb: 5, projids: [3, 4] }])).toEqual({ samples: '', projects: '3,4' });
+    expect(selection_params([{ sampleid: 7, nb: 2, projids: [3] }, one(9, 5)])).toEqual({ samples: '', projects: '3,5' });
+  });
+
+  it('asks for nothing without selection', () => {
+    expect(selection_params([])).toEqual({ samples: '', projects: '' });
+  });
+
+  it('draws grouped samples bigger, within a limit', () => {
+    expect(point_radius(3.5, 1)).toBe(3.5);
+    expect(point_radius(3.5, undefined)).toBe(3.5);
+    expect(point_radius(3.5, 8)).toBe(6.5);
+    expect(point_radius(3.5, 1e9)).toBe(13.5);
+  });
+
+  it('shades grouped samples by their number, single ones not at all', () => {
+    expect(point_shade(1)).toBe(0);
+    expect(point_shade(undefined)).toBe(0);
+    expect(point_shade(32)).toBeCloseTo(0.5);
+    expect(point_shade(1e9)).toBeCloseTo(1);
+    expect(point_shade(4)).toBeLessThan(point_shade(64));
+  });
+
+  it('labels the number of samples of a point, translated', () => {
+    const item = document.createElement('div');
+    item.dataset.sampletext = 'échantillon';
+    item.dataset.samplestext = 'échantillons';
+    expect(count_label(item, 1)).toBe('1 échantillon');
+    expect(count_label(item, 42)).toBe('42 échantillons');
+    expect(count_label(document.createElement('div'), 3)).toBe('3 samples');
+  });
+
+  it('has a legend for samples, groups and the selection when there is one', () => {
+    const keys = (entries) => entries.map(e => e.key);
+    expect(keys(legend_entries({}, true))).toEqual(['sample', 'many', 'selected']);
+    expect(keys(legend_entries({}, false))).toEqual(['sample', 'many']);
+    const labels = legend_entries({ sample: 'échantillon', many: 'groupes', selected: 'choisi' }, true).map(e => e.label);
+    expect(labels).toEqual(['échantillon', 'groupes', 'choisi']);
+    expect(legend_entries({}, false)[0].label).toBe('sample');
   });
 });

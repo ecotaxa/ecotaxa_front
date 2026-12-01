@@ -16,12 +16,13 @@ from appli.gui.project.projects_list_interface_json import (
     render_for_js,
     render_samples_stats,
 )
-from appli.utils import ApiClient, can_read_visible_project, search_samples
+from appli.utils import ApiClient, can_read_visible_project
 from to_back.ecotaxa_cli_py import ApiException
 from to_back.ecotaxa_cli_py.api import ProjectsApi, ObjectsApi, SamplesApi
 from to_back.ecotaxa_cli_py.models import (
     ObjectSetQueryRsp,
     ProjectModel,
+    SampleMapPointModel,
     SampleModel,
     SampleTaxoStatsModel,
 )
@@ -81,23 +82,20 @@ def _map_bounds(args: Mapping[str, str]) -> Dict[str, float]:
     return bounds
 
 
-def _in_map_bounds(lat: float, lon: float, bounds: Dict[str, float]) -> bool:
+def _map_precision(bounds: Dict[str, float]) -> int:
     """
-    Is the point inside the bounds? West greater than East is a box across the antimeridian.
+    Decimals of the lat/lon grid grouping the samples, when they are many: finer in a small box.
     """
-    north, south = bounds.get("MapN"), bounds.get("MapS")
-    west, east = bounds.get("MapW"), bounds.get("MapE")
-    if north is not None and lat > north:
-        return False
-    if south is not None and lat < south:
-        return False
-    if west is not None and east is not None and west > east:
-        return lon >= west or lon <= east
-    if west is not None and lon < west:
-        return False
-    if east is not None and lon > east:
-        return False
-    return True
+    if len(bounds) == 4:
+        lat_span = abs(bounds["MapN"] - bounds["MapS"])
+        lon_span = (bounds["MapE"] - bounds["MapW"]) % 360
+        if lat_span < 10 and lon_span < 10:
+            return 2
+    return 1
+
+
+# up to this number of samples on the map, every sample is a point, else they are grouped
+MAP_MAX_SAMPLES = 2000
 
 
 @app.route("/gui/explore/map/samples/")
@@ -120,23 +118,32 @@ def gui_explore_map_samples():
         projids = visible if projids is None else [p for p in projids if p in visible]
     if not projids:
         return Response("[]", mimetype="application/json")
+    bounds = _map_bounds(request.args)
+    req = {
+        "project_ids": "+".join([str(p) for p in projids]),
+        "north": bounds.get("MapN"),
+        "south": bounds.get("MapS"),
+        "west": bounds.get("MapW"),
+        "east": bounds.get("MapE"),
+        "max_samples": MAP_MAX_SAMPLES,
+        "precision": _map_precision(bounds),
+    }
     with ApiClient(SamplesApi, request) as api:
         try:
-            # GET, or POST when all visible projects are too long for the URL
-            samples: List[SampleModel] = search_samples(
-                api, "+".join([str(p) for p in projids]), "%"
-            )
+            # every sample when few, else grouped by lat/lon, inside the box
+            map_points: List[SampleMapPointModel] = api.samples_map_points(req)
         except ApiException as ae:
             app.logger.error("Explore map samples error: %s", ae.status)
             return Response("[]", mimetype="application/json")
-    bounds = _map_bounds(request.args)
     points = [
-        {"id": sam.sampleid, "projid": sam.projid, "lat": sam.latitude, "long": sam.longitude}
-        for sam in samples
-        # no point on the map without coordinates
-        if sam.latitude is not None
-        and sam.longitude is not None
-        and _in_map_bounds(sam.latitude, sam.longitude, bounds)
+        {
+            "id": pt.sample_id,
+            "lat": pt.lat,
+            "long": pt.lon,
+            "nb": pt.nb_samples,
+            "projids": pt.project_ids,
+        }
+        for pt in map_points
     ]
     return Response(json.dumps(points), mimetype="application/json")
 

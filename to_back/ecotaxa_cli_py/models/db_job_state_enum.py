@@ -29,12 +29,13 @@ class DBJobStateEnum(object):
     allowed enum values
     """
     P = "P"
+    S = "S"
     R = "R"
     A = "A"
     E = "E"
     F = "F"
 
-    allowable_values = [P, R, A, E, F]  # noqa: E501
+    allowable_values = [P, S, R, A, E, F]  # noqa: E501
 
     """
     Attributes:

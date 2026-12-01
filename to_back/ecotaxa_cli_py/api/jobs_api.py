@@ -504,7 +504,7 @@ class JobsApi(object):
         :param async_req bool: execute request asynchronously
         :param bool for_admin: If FALSE return the jobs for current user, else return all of them.
         :param str job_type: The job type, e.g. FileImport, BackupExport, Prediction...
-        :param DBJobStateEnum job_status: The job status: P(ending), R(unning), A(sking), E(rror), F(inished).
+        :param DBJobStateEnum job_status: The job status: P(ending), S(tarting), R(unning), A(sking), E(rror), F(inished).
         :param _preload_content: if False, the urllib3.HTTPResponse object will
                                  be returned without reading/decoding response
                                  data. Default is True.
@@ -531,7 +531,7 @@ class JobsApi(object):
         :param async_req bool: execute request asynchronously
         :param bool for_admin: If FALSE return the jobs for current user, else return all of them.
         :param str job_type: The job type, e.g. FileImport, BackupExport, Prediction...
-        :param DBJobStateEnum job_status: The job status: P(ending), R(unning), A(sking), E(rror), F(inished).
+        :param DBJobStateEnum job_status: The job status: P(ending), S(tarting), R(unning), A(sking), E(rror), F(inished).
         :param _return_http_data_only: response data without head status code
                                        and headers
         :param _preload_content: if False, the urllib3.HTTPResponse object will

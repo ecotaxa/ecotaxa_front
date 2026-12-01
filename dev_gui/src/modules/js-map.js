@@ -26,9 +26,12 @@ const COLORS = {
   land: '#e7e5e4',
   border: '#a8a29e',
   graticule: 'rgba(87,83,78,0.35)',
-  // colors of the theme: navy mainblue for the samples, done for the selection
+  // colors of the theme: navy mainblue-900 for the samples, done for the selection
   // opaque: a translucent color turns muddy over the blue sea
   sample: '#10203b',
+  // a single sample, a bit lighter: mainblue-700; the points darken to 'sample' with their number of samples.
+  // Both dark: the points must stand out on the light sea, the deep blue and the land
+  'sample-one': '#244d7c',
   'sample-stroke': '#ffffff',
   selected: '#1ffb53'
 };
@@ -401,19 +404,8 @@ async function JsMap(item) {
       graticule,
       new ol.layer.Vector({
         source: samples,
-        // the points overlap a lot: outlined
-        style: new ol.style.Style({
-          image: new ol.style.Circle({
-            radius: 3.5,
-            fill: new ol.style.Fill({
-              color: colors.sample
-            }),
-            stroke: new ol.style.Stroke({
-              color: colors['sample-stroke'],
-              width: 0.75
-            })
-          })
-        })
+        // the points overlap a lot: outlined, bigger for the grouped samples
+        style: sized_style(ol, 3.5, colors['sample-one'], colors['sample-stroke'], 0.75, colors.sample)
       })
     ],
     controls: ol.control.defaults.defaults({
@@ -447,6 +439,8 @@ async function JsMap(item) {
   };
   if (item.dataset.projects) selection = select_samples(ol, map, samples, item, colors.selected);
   else popover(ol, map, item);
+  hover_count(ol, map, samples, item);
+  map_legend(ol, item, colors, Boolean(item.dataset.projects));
   // name of the displayed view, the samples are placed for it
   const view = {
     name: 'world'
@@ -474,12 +468,14 @@ async function JsMap(item) {
       const feature = new ol.Feature({
         lonlat: [sam.long, sam.lat],
         sampleid: sam.id,
-        projid: sam.projid
+        // a point can be the samples of a lat/lon cell, when many
+        nb: sam.nb || 1,
+        projids: sam.projids || [sam.projid]
       });
       place_sample(ol, feature, view.name);
       return feature;
     }));
-    if (count) count.textContent = data.length;
+    if (count) count.textContent = data.reduce((sum, sam) => sum + (sam.nb || 1), 0);
     return true;
   }
   await load_samples();
@@ -698,6 +694,50 @@ function views_switch(ol, map, layers, world_data, bathy_json, disk, samples, it
   return set_view;
 }
 
+// what the selected points ask for: a single sample has its own panel,
+// several samples, grouped in a point or not, the table of their projects
+function selection_params(points) {
+  const nb = points.reduce((sum, p) => sum + p.nb, 0);
+  return {
+    samples: nb === 1 ? String(points[0].sampleid) : '',
+    projects: Array.from(new Set(points.flatMap(p => p.projids))).join(',')
+  };
+}
+
+// radius of a point: the base one for a sample, growing with the number of grouped samples
+function point_radius(base, nb) {
+  return base + Math.min(10, Math.log2(nb || 1));
+}
+
+// part of the 'many' color in a point, 0 for a sample, at most MAX_SHADE for the biggest groups
+const MAX_SHADE = 1;
+
+function point_shade(nb) {
+  return MAX_SHADE * Math.min(10, Math.log2(nb || 1)) / 10;
+}
+
+// style function of the sample points, one style per size; with fill_many, the color varies a bit with the size
+function sized_style(ol, base, fill, stroke, width, fill_many = null) {
+  const styles = {};
+  return (feature) => {
+    const nb = feature.get('nb');
+    const radius = point_radius(base, nb);
+    if (!styles[radius]) styles[radius] = new ol.style.Style({
+      image: new ol.style.Circle({
+        radius: radius,
+        fill: new ol.style.Fill({
+          color: fill_many ? mix(ol, fill, fill_many, point_shade(nb)) : fill
+        }),
+        stroke: new ol.style.Stroke({
+          color: stroke,
+          width: width
+        })
+      })
+    });
+    return styles[radius];
+  };
+}
+
 // sample information on click
 function popover(ol, map, item) {
   const popup = document.createElement('div');
@@ -717,11 +757,107 @@ function popover(ol, map, item) {
     }
     // the event position handles the cyclic world better than the feature one
     overlay.setPosition(evt.coordinate);
-    popup.textContent = '…';
     popup.classList.remove('hidden');
+    // grouped samples: just their number
+    if (feature.get('nb') > 1) {
+      popup.textContent = count_label(item, feature.get('nb'));
+      return;
+    }
+    popup.textContent = '…';
     const response = await fetch(item.dataset.popover + feature.get('sampleid'), fetchSettings());
     popup.innerHTML = DOMPurify.sanitize(await response.text());
   });
+}
+
+// what the legend shows: a sample, the grouped samples and, when samples can be selected, the selection
+// labels are the translated ones of the map element, as JSON in data-legend
+function legend_entries(labels, with_selection) {
+  const entries = [{
+      key: 'sample',
+      nb: 1,
+      label: labels.sample || 'sample'
+    },
+    {
+      key: 'many',
+      nb: 64,
+      label: labels.many || 'grouped samples, size and color by number'
+    }
+  ];
+  if (with_selection) entries.push({
+    key: 'selected',
+    nb: 1,
+    label: labels.selected || 'selected'
+  });
+  return entries;
+}
+
+// small legend of the point colors, one line under the map, on the right
+function map_legend(ol, item, colors, with_selection) {
+  let labels = {};
+  try {
+    labels = JSON.parse(item.dataset.legend || '{}');
+  } catch (err) {
+    // default labels
+  }
+  const legend = document.createElement('div');
+  legend.className = 'flex flex-wrap justify-end gap-x-3 mt-1 font-mono text-[11px] leading-4 text-stone-500';
+  legend_entries(labels, with_selection).forEach(entry => {
+    const line = document.createElement('div');
+    line.className = 'flex items-center gap-1';
+    const dot = document.createElement('span');
+    const radius = entry.key === 'selected' ? 5 : point_radius(3.5, entry.nb);
+    const fill = entry.key === 'selected' ? colors.selected : mix(ol, colors['sample-one'], colors.sample, point_shade(entry.nb));
+    dot.className = 'inline-block rounded-full shrink-0';
+    // the dots of the map, at their size, centered in a fixed width
+    Object.assign(dot.style, {
+      width: 2 * radius + 'px',
+      height: 2 * radius + 'px',
+      margin: '0 ' + Math.max(0, 7 - radius) + 'px',
+      background: ol.color.asString(fill),
+      border: '1px solid #ffffff',
+      boxShadow: '0 0 0 0.5px #a8a29e'
+    });
+    const text = document.createElement('span');
+    text.textContent = entry.label;
+    line.append(dot, text);
+    legend.append(line);
+  });
+  item.after(legend);
+}
+
+// number of samples, with the translated words of the map element
+function count_label(item, nb) {
+  return nb + ' ' + (nb === 1 ? (item.dataset.sampletext || 'sample') : (item.dataset.samplestext || 'samples'));
+}
+
+// the number of samples of the point under the mouse, in a tooltip
+function hover_count(ol, map, samples, item) {
+  const tip = document.createElement('div');
+  tip.className = 'hidden bg-white text-stone-800 text-xs px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap';
+  const overlay = new ol.Overlay({
+    element: tip,
+    positioning: 'bottom-center',
+    stopEvent: false,
+    offset: [0, -10]
+  });
+  map.addOverlay(overlay);
+  function hide() {
+    tip.classList.add('hidden');
+    map.getTargetElement().style.cursor = '';
+  }
+  map.on('pointermove', (evt) => {
+    if (evt.dragging) return hide();
+    // the top point, as drawn
+    const feature = map.forEachFeatureAtPixel(evt.pixel, (f) => f, {
+      layerFilter: (layer) => layer.getSource() === samples
+    });
+    if (!feature) return hide();
+    tip.textContent = count_label(item, feature.get('nb') || 1);
+    overlay.setPosition(evt.coordinate);
+    tip.classList.remove('hidden');
+    map.getTargetElement().style.cursor = 'pointer';
+  });
+  map.getViewport().addEventListener('mouseleave', hide);
 }
 
 // the clicked samples are displayed in the target element,
@@ -731,18 +867,7 @@ function select_samples(ol, map, samples, item, color) {
   const selected = new ol.source.Vector();
   map.addLayer(new ol.layer.Vector({
     source: selected,
-    style: new ol.style.Style({
-      image: new ol.style.Circle({
-        radius: 5,
-        fill: new ol.style.Fill({
-          color: color
-        }),
-        stroke: new ol.style.Stroke({
-          color: '#ffffff',
-          width: 1.5
-        })
-      })
-    })
+    style: sized_style(ol, 5, color, '#ffffff', 1.5)
   }));
   // selected sample features by sample id
   let selection = new Map();
@@ -766,8 +891,13 @@ function select_samples(ol, map, samples, item, color) {
     }
     selected.addFeatures(features.map(f => f.clone()));
     const fd = new FormData();
-    fd.append('samples', features.map(f => f.get('sampleid')).join(','));
-    fd.append('projects', Array.from(new Set(features.map(f => f.get('projid')))).join(','));
+    const sent = selection_params(features.map(f => ({
+      sampleid: f.get('sampleid'),
+      nb: f.get('nb'),
+      projids: f.get('projids')
+    })));
+    fd.append('samples', sent.samples);
+    fd.append('projects', sent.projects);
     // the images of a single sample are sized for the space available
     fd.append('resultwidth', target.clientWidth);
     fd.append('windowheight', window.innerHeight);
@@ -816,5 +946,10 @@ function select_samples(ol, map, samples, item, color) {
 export {
   JsMap,
   samples_filters,
-  focus_target
+  focus_target,
+  point_radius,
+  point_shade,
+  selection_params,
+  count_label,
+  legend_entries
 }
