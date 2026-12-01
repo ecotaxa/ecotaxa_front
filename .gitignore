@@ -12,3 +12,5 @@ __pycache__/
 /testsandbox/*
 /py
 appli/static/gui/data/
+appli/static/gui/dist/report.html
+appli/static/gui/src/report.html
