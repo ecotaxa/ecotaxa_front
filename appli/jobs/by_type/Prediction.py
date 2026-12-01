@@ -43,7 +43,7 @@ class PredictionJob(Job):
             if len(errs) > 0:
                 for e in errs:
                     flash(e, "error")
-                return PrintInCharte("<a href='#' onclick='history.back();'>Back</a>")
+                return PrintInCharte("<a href='javascript:history.back();'>Back</a>")
             # All OK
             return cls.start_task()
 
@@ -83,7 +83,7 @@ class PredictionJob(Job):
                 filt_featurenbr = 10
         except ValueError:
             flash("Common features must be an integer", category="error")
-            return PrintInCharte("<a href='#' onclick='history.back();'>Back</a>")
+            return PrintInCharte("<a href='javascript:history.back();'>Back</a>")
         title_filter = gvp('filt_title', '')
         if request.method == "GET":
             instrument_filter = target_prj.instrument
@@ -200,8 +200,8 @@ class PredictionJob(Job):
 
         # Check a bit
         errors = []
-        if len(obj_vars) <= 1:  # Comply with API minimum
-            errors.append("You must select some variables")
+        if len(obj_vars) <= 1 and not use_scn:  # Comply with API minimum
+            errors.append("You must select some features")
         if len(categories) == 0:
             errors.append("You must select some categories")
 
@@ -459,11 +459,15 @@ class PredictionJob(Job):
 
         g.critlist = list(critlist.values())
         g.critlist.sort(key=lambda t: t[0])
-        prev_features = prev_settings.get("critvar", "")
-        prev_features_set = {x for x in prev_features.split(",") if x}
-        for a_crit in g.critlist:
-            is_checked = a_crit[2] == "Y" and (not prev_features_set or a_crit[0] in prev_features_set)
-            a_crit.append("checked" if is_checked else "")
+        prev_features = prev_settings.get("critvar")
+        if prev_features is None:
+            for a_crit in g.critlist:
+                a_crit.append("checked" if a_crit[2] == "Y" else "")
+        else:
+            prev_features_set = {x for x in prev_features.split(",") if x}
+            for a_crit in g.critlist:
+                is_checked = a_crit[2] == "Y" and a_crit[0] in prev_features_set
+                a_crit.append("checked" if is_checked else "")
         hidden["features"] = ",".join(a_crit[0] for a_crit in g.critlist if a_crit[3] == "checked")
         return render_template('jobs/prediction_create_settings.html',
                                header="", data=hidden,
