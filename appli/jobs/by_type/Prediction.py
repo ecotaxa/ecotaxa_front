@@ -459,6 +459,12 @@ class PredictionJob(Job):
 
         g.critlist = list(critlist.values())
         g.critlist.sort(key=lambda t: t[0])
+        prev_features = prev_settings.get("critvar", "")
+        prev_features_set = {x for x in prev_features.split(",") if x}
+        for a_crit in g.critlist:
+            is_checked = a_crit[2] == "Y" and (not prev_features_set or a_crit[0] in prev_features_set)
+            a_crit.append("checked" if is_checked else "")
+        hidden["features"] = ",".join(a_crit[0] for a_crit in g.critlist if a_crit[3] == "checked")
         return render_template('jobs/prediction_create_settings.html',
                                header="", data=hidden,
                                filters_info=filters_html)
