@@ -52,7 +52,7 @@ class PredictionJob(Job):
             if len(errs) > 0:
                 for e in errs:
                     flash(e, "error")
-                return PrintInCharte("<a href='#' onclick='history.back();'>Back</a>")
+                return PrintInCharte("<a href='javascript:history.back();'>Back</a>")
             # All OK
             return cls.start_task()
 
@@ -81,7 +81,7 @@ class PredictionJob(Job):
                 filt_featurenbr = 10
         except ValueError:
             flash("Common features must be an integer", category="error")
-            return PrintInCharte("<a href='#' onclick='history.back();'>Back</a>")
+            return PrintInCharte("<a href='javascript:history.back();'>Back</a>")
         title_filter = gvp("filt_title", "")
         if request.method == "GET":
             instrument_filter = target_proj.instrument
