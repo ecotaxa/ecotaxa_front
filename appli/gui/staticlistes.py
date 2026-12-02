@@ -105,6 +105,7 @@ py_messages = dict(
         "noauthoprjcreate": _("Not authorized to create a project"),
         "noauthoprjedit": _("Not authorized to edit a project"),
         "titleinstrumentrequired": _("A project must have a title and instrument"),
+        "titleinvalid": _("The title must not contain tabs or leading/trailing spaces."),
         "modinstrumentwarning": _(
             "Changing the instrument associated with a project may affect the behaviour of EcoTaxa in various ways and should not be done except to correct a mistake."
         ),

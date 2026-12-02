@@ -23,7 +23,7 @@
         <div class=" w-full md:w-1/2 ">
           <div class="form-box">
             <label for="title" data-required="{{_('a title is required')}}">{{_('Title')}}</label>
-            <input type="text" id="title" name="title" class="form-input" value="{{ target_proj.title }}" required data-unique placeholder="project title"></div>
+            <input type="text" id="title" name="title" class="form-input" value="{{ target_proj.title }}" required pattern="{{ api_title_regexp() }}" data-invalid="{{ _('No tab, no leading or trailing space') }}" data-unique placeholder="project title"></div>
           <div class="form-box">
             <label for="comments">{{ _('Comments')}}<i data-for="help_comments" data-request="help"></i></label>
             <textarea id="comments" name="comments" class="form-textarea" placeholder="project comments" rows="6">{{ target_proj.comments|default('',true) }}</textarea>

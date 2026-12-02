@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 16:33+0100\n"
+"POT-Creation-Date: 2026-12-02 12:04+0100\n"
 "PO-Revision-Date: 2022-11-23 10:53+0100\n"
 "Last-Translator: \n"
 "Language: zh\n"
@@ -167,6 +167,7 @@ msgstr ""
 
 #: appli/gui/staticlistes.py:8 appli/templates/v2/collection/settings.html:89
 #: appli/templates/v2/collection/settings.html:92
+#: appli/templates/v2/explore/index.html:16
 #: appli/templates/v2/help/_help_collection_settings.html:40
 #: appli/templates/v2/partials/_topsitebar.html:20
 #, fuzzy
@@ -257,7 +258,7 @@ msgid "fix"
 msgstr ""
 
 #: appli/gui/staticlistes.py:27
-#: appli/templates/v2/help/_help_projectsettings.html:79
+#: appli/templates/v2/help/_help_projectsettings.html:83
 #: appli/templates/v2/project/_stats.html:37
 #: appli/templates/v2/project/projectsettings.html:31
 msgid "Collections"
@@ -272,10 +273,11 @@ msgstr "预测"
 msgid "Jobs"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:467
-#: appli/gui/staticlistes.py:43 appli/gui/staticlistes.py:208
-#: appli/templates/v2/jobs/listall.html:61 appli/templates/v2/jobs/show.html:87
-#: appli/templates/v2/jobs/show.html:104
+#: appli/gui/project/projects_list_interface_json.py:469
+#: appli/gui/staticlistes.py:43 appli/gui/staticlistes.py:209
+#: appli/templates/v2/explore/_map_sample.html:13
+#: appli/templates/v2/jobs/listall.html:65 appli/templates/v2/jobs/show.html:90
+#: appli/templates/v2/jobs/show.html:107
 #: appli/templates/v2/partials/_collection_nav.html:24
 #: appli/templates/v2/partials/_project_nav.html:30
 msgid "View"
@@ -341,7 +343,7 @@ msgstr "至少需要一名人员具有管理权限和联系方式  "
 msgid "privilege is missing"
 msgstr "权限缺失"
 
-#: appli/gui/staticlistes.py:79 appli/gui/staticlistes.py:149
+#: appli/gui/staticlistes.py:79 appli/gui/staticlistes.py:150
 #, fuzzy
 msgid "Not authorized"
 msgstr "注释"
@@ -389,8 +391,8 @@ msgstr "项目不存在"
 msgid "The page does not exists."
 msgstr "页面不存在。"
 
-#: appli/gui/jobs/staticlistes.py:15 appli/gui/staticlistes.py:96
-#: appli/gui/staticlistes.py:188
+#: appli/gui/jobs/staticlistes.py:16 appli/gui/staticlistes.py:96
+#: appli/gui/staticlistes.py:189
 msgid "Access denied "
 msgstr ""
 
@@ -437,255 +439,259 @@ msgstr "未获授权编辑项目"
 msgid "A project must have a title and instrument"
 msgstr "项目必须有标题和设备"
 
-#: appli/gui/staticlistes.py:109
+#: appli/gui/staticlistes.py:108
+msgid "The title must not contain tabs or leading/trailing spaces."
+msgstr ""
+
+#: appli/gui/staticlistes.py:110
 msgid ""
 "Changing the instrument associated with a project may affect the "
 "behaviour of EcoTaxa in various ways and should not be done except to "
 "correct a mistake."
 msgstr "改变与项目相关的仪器可能会以各种方式影响EcoTaxa的行为，除非纠正错误，否则不应这样做。"
 
-#: appli/gui/staticlistes.py:112
+#: appli/gui/staticlistes.py:113
 msgid ""
 "The instrument has changed, please select a deep feature extractor fit "
 "for this instrument."
 msgstr ""
 
-#: appli/gui/staticlistes.py:114
+#: appli/gui/staticlistes.py:115
 msgid "Error in project creation"
 msgstr "创建项目中出错"
 
-#: appli/gui/staticlistes.py:115
+#: appli/gui/staticlistes.py:116
 msgid "SCN features erased"
 msgstr "SCN特性删除"
 
-#: appli/gui/staticlistes.py:117
+#: appli/gui/staticlistes.py:118
 msgid "Member already registered with differents privileges "
 msgstr "会员已使用不同权限注册 "
 
-#: appli/gui/staticlistes.py:119
+#: appli/gui/staticlistes.py:120
 msgid "Privileges are not set for member "
 msgstr "未为会员设置权限 "
 
-#: appli/gui/staticlistes.py:120
+#: appli/gui/staticlistes.py:121
 msgid "Error member to be added is no more in users list "
 msgstr "要添加的错误会员已不在用户列表中 "
 
-#: appli/gui/staticlistes.py:122
+#: appli/gui/staticlistes.py:123
 msgid ""
 "A contact person needs to be designated among the current project "
 "managers. "
 msgstr "需要在当前的项目管理人中指定一个联系人。 "
 
-#: appli/gui/staticlistes.py:124
+#: appli/gui/staticlistes.py:125
 msgid "At least one manager is needed"
 msgstr "至少需要一个管理人员"
 
-#: appli/gui/staticlistes.py:125
+#: appli/gui/staticlistes.py:126
 msgid "Update problem: "
 msgstr "更新问题： "
 
-#: appli/gui/staticlistes.py:126
+#: appli/gui/staticlistes.py:127
 #, fuzzy
 msgid "Project created"
 msgstr "项目更新"
 
-#: appli/gui/staticlistes.py:127
+#: appli/gui/staticlistes.py:128
 msgid "Project updated"
 msgstr "项目更新"
 
-#: appli/gui/staticlistes.py:128
+#: appli/gui/staticlistes.py:129
 msgid "Privileges where not imported correctly."
 msgstr "没有正确导入权限。"
 
-#: appli/gui/staticlistes.py:129
+#: appli/gui/staticlistes.py:130
 #: appli/templates/v2/partials/_alert_message.html:13
 msgid "view full message"
 msgstr ""
 
-#: appli/gui/staticlistes.py:131 appli/gui/staticlistes.py:227
+#: appli/gui/staticlistes.py:132 appli/gui/staticlistes.py:228
 #: appli/templates/v2/macros/macros.html:94
 msgid "IMPORTANT :"
 msgstr "重要提示："
 
-#: appli/gui/staticlistes.py:132 appli/gui/staticlistes.py:228
+#: appli/gui/staticlistes.py:133 appli/gui/staticlistes.py:229
 #: appli/templates/v2/macros/macros.html:94
 msgid "WARNING:"
 msgstr ""
 
-#: appli/gui/staticlistes.py:133 appli/gui/staticlistes.py:229
+#: appli/gui/staticlistes.py:134 appli/gui/staticlistes.py:230
 #: appli/templates/v2/macros/macros.html:94
 msgid "INFORMATION:"
 msgstr "信息："
 
-#: appli/gui/staticlistes.py:134 appli/gui/staticlistes.py:230
+#: appli/gui/staticlistes.py:135 appli/gui/staticlistes.py:231
 #: appli/templates/v2/macros/macros.html:94
 msgid "SUCCESS:"
 msgstr "成功："
 
-#: appli/gui/staticlistes.py:135 appli/gui/staticlistes.py:231
+#: appli/gui/staticlistes.py:136 appli/gui/staticlistes.py:232
 #: appli/templates/v2/macros/macros.html:94
 msgid "ERROR:"
 msgstr "错误："
 
-#: appli/gui/staticlistes.py:136 appli/templates/v2/macros/macros.html:94
+#: appli/gui/staticlistes.py:137 appli/templates/v2/macros/macros.html:94
 msgid "MAINTENANCE"
 msgstr ""
 
-#: appli/gui/staticlistes.py:138
+#: appli/gui/staticlistes.py:139
 msgid "User not found"
 msgstr ""
 
-#: appli/gui/staticlistes.py:143
+#: appli/gui/staticlistes.py:144
 msgid "Invalid credentials"
 msgstr ""
 
-#: appli/gui/staticlistes.py:144
+#: appli/gui/staticlistes.py:145
 msgid "Data are not valid"
 msgstr ""
 
-#: appli/gui/staticlistes.py:145
+#: appli/gui/staticlistes.py:146
 msgid "Not an administrator"
 msgstr ""
 
-#: appli/gui/staticlistes.py:146
+#: appli/gui/staticlistes.py:147
 msgid "Not found"
 msgstr ""
 
-#: appli/gui/staticlistes.py:147
+#: appli/gui/staticlistes.py:148
 #, fuzzy
 msgid "User exists"
 msgstr "无用户列表"
 
-#: appli/gui/staticlistes.py:148
+#: appli/gui/staticlistes.py:149
 msgid "Service is not active"
 msgstr ""
 
-#: appli/gui/staticlistes.py:151
+#: appli/gui/staticlistes.py:152
 #: appli/templates/v2/security/_reply_register.html:14
 msgid ""
 "Please, check spam and junk mails if you can't find this email in your "
 "inbox."
 msgstr ""
 
-#: appli/gui/staticlistes.py:153
+#: appli/gui/staticlistes.py:154
 #, fuzzy
 msgid "Token is not valid"
 msgstr "需要一个标题"
 
-#: appli/gui/staticlistes.py:154
+#: appli/gui/staticlistes.py:155
 msgid "Signature expired"
 msgstr ""
 
-#: appli/gui/staticlistes.py:162
+#: appli/gui/staticlistes.py:163
 #, fuzzy
 msgid "Account created"
 msgstr "项目更新"
 
-#: appli/gui/staticlistes.py:163
+#: appli/gui/staticlistes.py:164
 #, fuzzy
 msgid "Account updated"
 msgstr "项目更新"
 
-#: appli/gui/staticlistes.py:164
+#: appli/gui/staticlistes.py:165
 msgid "Thank you for the confirmation. You can log in."
 msgstr ""
 
-#: appli/gui/staticlistes.py:167
+#: appli/gui/staticlistes.py:168
 msgid ""
 " A confirmation email has been sent to the email address provided. Click "
 "on the link therein to verify it."
 msgstr ""
 
-#: appli/gui/staticlistes.py:170
+#: appli/gui/staticlistes.py:171
 msgid "Account not created"
 msgstr ""
 
-#: appli/gui/staticlistes.py:171
+#: appli/gui/staticlistes.py:172
 #, fuzzy
 msgid "Account not updated"
 msgstr "项目更新"
 
-#: appli/gui/staticlistes.py:172
+#: appli/gui/staticlistes.py:173
 msgid "Account not activated."
 msgstr ""
 
-#: appli/gui/staticlistes.py:174
+#: appli/gui/staticlistes.py:175
 msgid "Confirmation email  not sent."
 msgstr ""
 
-#: appli/gui/staticlistes.py:175
+#: appli/gui/staticlistes.py:176
 #, fuzzy
 msgid "Wrong user id"
 msgstr "无用户列表"
 
-#: appli/gui/staticlistes.py:176
+#: appli/gui/staticlistes.py:177
 msgid "No action specified"
 msgstr ""
 
-#: appli/gui/staticlistes.py:177
+#: appli/gui/staticlistes.py:178
 #, fuzzy
 msgid "Password required"
 msgstr "需要一个标题"
 
-#: appli/gui/staticlistes.py:179
+#: appli/gui/staticlistes.py:180
 msgid ""
 "An activation request has been sent to the administrator. You will "
 "receive instructions to modify your email which is no longer accepted."
 msgstr ""
 
-#: appli/gui/staticlistes.py:182
+#: appli/gui/staticlistes.py:183
 #: appli/templates/v2/users/_profile_macro.html:24
 msgid ""
 "8 to 64 chars, at least one uppercase, one lowercase, one number and one "
 "special char in "
 msgstr ""
 
-#: appli/gui/staticlistes.py:185
+#: appli/gui/staticlistes.py:186
 msgid "Status value error"
 msgstr ""
 
-#: appli/gui/staticlistes.py:187
+#: appli/gui/staticlistes.py:188
 msgid "Please modify your personal data as requested before by email."
 msgstr ""
 
-#: appli/gui/staticlistes.py:189
+#: appli/gui/staticlistes.py:190
 #, fuzzy
 msgid "Account desactivated."
 msgstr "项目更新"
 
-#: appli/gui/staticlistes.py:190
+#: appli/gui/staticlistes.py:191
 msgid "Account desactivated. Could be waiting for email confirmation."
 msgstr ""
 
-#: appli/gui/staticlistes.py:192
+#: appli/gui/staticlistes.py:193
 msgid ""
 "Account waiting for validation. We will verify your informations and "
 "activate your account. You will be informed by email of any issue."
 msgstr ""
 
-#: appli/gui/staticlistes.py:194
+#: appli/gui/staticlistes.py:195
 msgid "Account is waiting for mail confirmation."
 msgstr ""
 
-#: appli/gui/staticlistes.py:196
+#: appli/gui/staticlistes.py:197
 msgid ""
 "You have changed your email address and need to verify this new address. "
 "A confirmation email has been sent to this new address. Click on the link"
 " therein to verify it. "
 msgstr ""
 
-#: appli/gui/staticlistes.py:199
+#: appli/gui/staticlistes.py:200
 msgid ""
 "You have been logged out. Until the new address is confirmed, you can log"
 " in again with your current email address. "
 msgstr ""
 
-#: appli/gui/staticlistes.py:206
+#: appli/gui/staticlistes.py:207
 msgid "Manage"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:466
-#: appli/gui/staticlistes.py:207 appli/gui/staticlistes.py:220
+#: appli/gui/project/projects_list_interface_json.py:468
+#: appli/gui/staticlistes.py:208 appli/gui/staticlistes.py:221
 #: appli/templates/v2/collection/_settings_aggregated.html:24
 #: appli/templates/v2/partials/_collection_nav.html:24
 #: appli/templates/v2/partials/_project_nav.html:30
@@ -693,36 +699,36 @@ msgstr ""
 msgid "Annotate"
 msgstr "注释"
 
-#: appli/gui/staticlistes.py:213
+#: appli/gui/staticlistes.py:214
 msgid "Manager"
 msgstr ""
 
-#: appli/gui/staticlistes.py:214
+#: appli/gui/staticlistes.py:215
 #, fuzzy
 msgid "Annotator"
 msgstr "注释"
 
-#: appli/gui/staticlistes.py:215
+#: appli/gui/staticlistes.py:216
 msgid "Viewer"
 msgstr ""
 
-#: appli/gui/staticlistes.py:221
+#: appli/gui/staticlistes.py:222
 #: appli/templates/v2/collection/_settings_aggregated.html:24
 #: appli/templates/v2/project/projectsettings.html:46
 msgid "Explore Only"
 msgstr "仅检索"
 
-#: appli/gui/staticlistes.py:222
+#: appli/gui/staticlistes.py:223
 #: appli/templates/v2/collection/_settings_aggregated.html:24
 #: appli/templates/v2/project/projectsettings.html:46
 msgid "Annotate No Prediction"
 msgstr "注释没有预测"
 
-#: appli/gui/staticlistes.py:232 appli/templates/v2/partials/_alertbox.html:5
+#: appli/gui/staticlistes.py:233 appli/templates/v2/partials/_alertbox.html:5
 msgid "Close"
 msgstr "关闭"
 
-#: appli/gui/staticlistes.py:233 appli/templates/v2/admin/activate.html:17
+#: appli/gui/staticlistes.py:234 appli/templates/v2/admin/activate.html:17
 #: appli/templates/v2/admin/messages.html:22
 #: appli/templates/v2/collection/erase.html:19
 #: appli/templates/v2/collection/settings.html:106
@@ -733,13 +739,13 @@ msgstr "关闭"
 #: appli/templates/v2/organizations/_organization.html:21
 #: appli/templates/v2/partials/_alertbox.html:16
 #: appli/templates/v2/project/merge.html:50
-#: appli/templates/v2/project/projectsettings.html:136
+#: appli/templates/v2/project/projectsettings.html:145
 #: appli/templates/v2/project/purge.html:27
 #: appli/templates/v2/users/_user.html:101
 msgid "Cancel"
 msgstr "取消"
 
-#: appli/gui/staticlistes.py:234 appli/templates/v2/partials/_alertbox.html:16
+#: appli/gui/staticlistes.py:235 appli/templates/v2/partials/_alertbox.html:16
 msgid "Ok"
 msgstr "Ok"
 
@@ -821,7 +827,7 @@ msgstr "预测"
 #: appli/gui/project/projects_list_interface_json.py:21
 #: appli/gui/project/projects_list_interface_json.py:54
 #: appli/gui/project/projects_list_interface_json.py:105
-#: appli/templates/v2/jobs/listall.html:47
+#: appli/templates/v2/jobs/listall.html:51
 #: appli/templates/v2/project/merge.html:31
 #: appli/templates/v2/taxonomy/browse.html:31
 msgid "ID"
@@ -839,7 +845,7 @@ msgstr ""
 #: appli/templates/v2/organizations/_organization.html:11
 #: appli/templates/v2/organizations/_organization.html:13
 #: appli/templates/v2/project/macros.html:35
-#: appli/templates/v2/project/projectsettings.html:95
+#: appli/templates/v2/project/projectsettings.html:104
 #: appli/templates/v2/taxonomy/browse.html:33
 #: appli/templates/v2/users/_user.html:53
 #: appli/templates/v2/users/_user.html:54
@@ -866,7 +872,7 @@ msgid "Organisation"
 msgstr ""
 
 #: appli/gui/admin/users_list_interface_json.py:35
-#: appli/templates/v2/jobs/listall.html:54
+#: appli/templates/v2/jobs/listall.html:58
 msgid "Creation date"
 msgstr ""
 
@@ -934,9 +940,10 @@ msgstr "标题"
 #: appli/gui/project/projects_list_interface_json.py:69
 #: appli/templates/v2/collection/_settings_aggregated.html:51
 #: appli/templates/v2/collection/about.html:10
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/explore/_map_sample.html:11
+#: appli/templates/v2/help/_help_projectsettings.html:71
 #: appli/templates/v2/project/macros.html:44
-#: appli/templates/v2/project/projectsettings.html:97
+#: appli/templates/v2/project/projectsettings.html:106
 msgid "Contact"
 msgstr "联系"
 
@@ -981,6 +988,15 @@ msgstr "新项目"
 #, fuzzy
 msgid "Select another collection"
 msgstr "新项目"
+
+#: appli/gui/explore/main.py:309
+msgid "Access denied"
+msgstr ""
+
+#: appli/gui/explore/main.py:310
+#, fuzzy
+msgid "Error loading the projects"
+msgstr "其他项目"
 
 #: appli/gui/jobs/job_interface.py:17
 msgid ""
@@ -1045,6 +1061,7 @@ msgid "Separate (in ZIP sub-directories) output by"
 msgstr ""
 
 #: appli/gui/jobs/job_interface.py:85 appli/gui/jobs/job_interface.py:163
+#: appli/templates/v2/explore/_map_sample.html:19
 #, fuzzy
 msgid "Sample"
 msgstr "名称"
@@ -1123,8 +1140,8 @@ msgstr ""
 #: appli/gui/jobs/job_interface.py:177 appli/gui/jobs/job_interface.py:227
 #: appli/templates/v2/help/_help_job_export.html:30
 #: appli/templates/v2/help/_help_job_export.html:47
-#: appli/templates/v2/help/_help_projectsettings.html:74
-#: appli/templates/v2/project/projectsettings.html:123
+#: appli/templates/v2/help/_help_projectsettings.html:78
+#: appli/templates/v2/project/projectsettings.html:132
 msgid "Formulae"
 msgstr ""
 
@@ -1288,62 +1305,67 @@ msgid "Pending"
 msgstr ""
 
 #: appli/gui/jobs/staticlistes.py:6
+#, fuzzy
+msgid "Starting"
+msgstr "设置"
+
+#: appli/gui/jobs/staticlistes.py:7
 msgid "Running"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:7 appli/templates/v2/jobs/show.html:68
+#: appli/gui/jobs/staticlistes.py:8 appli/templates/v2/jobs/show.html:71
 #, fuzzy
 msgid "Question"
 msgstr "请求"
 
-#: appli/gui/jobs/staticlistes.py:8 appli/templates/v2/partials/_error.html:3
+#: appli/gui/jobs/staticlistes.py:9 appli/templates/v2/partials/_error.html:3
 #: appli/templates/v2/security/_reply_forgotten.html:13
 #: appli/templates/v2/security/_reply_register.html:18
 msgid "Error"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:9
+#: appli/gui/jobs/staticlistes.py:10
 msgid "Done"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:14
+#: appli/gui/jobs/staticlistes.py:15
 msgid "Error on file upload"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:17
+#: appli/gui/jobs/staticlistes.py:18
 msgid "This job doesn't exist anymore, perhaps it was automatically purged"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:19
+#: appli/gui/jobs/staticlistes.py:20
 msgid "not known as a job UI type"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:20
+#: appli/gui/jobs/staticlistes.py:21
 msgid "no permission to import"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:22
+#: appli/gui/jobs/staticlistes.py:23
 msgid "no permission to upload"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:23
+#: appli/gui/jobs/staticlistes.py:24
 msgid "no file to upload"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:25
+#: appli/gui/jobs/staticlistes.py:26
 msgid "job_id error"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:26
+#: appli/gui/jobs/staticlistes.py:27
 msgid "No log file available for this job"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:27
+#: appli/gui/jobs/staticlistes.py:28
 #, fuzzy
 msgid "no permission to list"
 msgstr "不在列表中"
 
-#: appli/gui/jobs/staticlistes.py:28
+#: appli/gui/jobs/staticlistes.py:29
 msgid "this is an asynchronous process"
 msgstr ""
 
@@ -1355,7 +1377,7 @@ msgstr ""
 msgid "Import from a folder or zip file on the server"
 msgstr ""
 
-#: appli/gui/jobs/by_type/Import.py:300
+#: appli/gui/jobs/by_type/Import.py:297
 #, python-format
 msgid "The selected files and directories are in the folder %s in My Files."
 msgstr ""
@@ -1394,6 +1416,9 @@ msgstr ""
 #: appli/gui/project/projects_list_interface_json.py:59
 #: appli/gui/project/projects_list_interface_json.py:93
 #: appli/gui/project/projects_list_interface_json.py:109
+#: appli/templates/v2/explore/_map_sample.html:8
+#: appli/templates/v2/explore/index.html:20
+#: appli/templates/v2/explore/index.html:21
 #: appli/templates/v2/jobs/prediction_create_lstproj.html:34
 #: appli/templates/v2/project/merge.html:31
 #: appli/templates/v2/project/projectsettings.html:36
@@ -1417,11 +1442,11 @@ msgstr "米"
 
 #: appli/gui/project/projects_list_interface_json.py:41
 #: appli/gui/project/projects_list_interface_json.py:71
-#: appli/gui/project/projects_list_interface_json.py:173
+#: appli/gui/project/projects_list_interface_json.py:174
 #: appli/templates/v2/collection/_settings_aggregated.html:33
-#: appli/templates/v2/help/_help_projectsettings.html:53
+#: appli/templates/v2/help/_help_projectsettings.html:57
 #: appli/templates/v2/project/_fullstats.html:73
-#: appli/templates/v2/project/projectsettings.html:60
+#: appli/templates/v2/project/projectsettings.html:69
 msgid "Access"
 msgstr ""
 
@@ -1472,7 +1497,7 @@ msgstr "米"
 
 #: appli/gui/project/projects_list_interface_json.py:131
 #: appli/gui/project/projects_list_interface_json.py:158
-#: appli/gui/project/projects_list_interface_json.py:171
+#: appli/gui/project/projects_list_interface_json.py:172
 #, fuzzy
 msgid "contact"
 msgstr "联系"
@@ -1490,7 +1515,7 @@ msgid "Individual volume"
 msgstr ""
 
 #: appli/gui/project/projects_list_interface_json.py:157
-#: appli/gui/project/projects_list_interface_json.py:170
+#: appli/gui/project/projects_list_interface_json.py:171
 #, fuzzy
 msgid "status"
 msgstr "状态"
@@ -1506,7 +1531,7 @@ msgid "preset"
 msgstr "预设"
 
 #: appli/gui/project/projects_list_interface_json.py:161
-#: appli/gui/project/projects_list_interface_json.py:172
+#: appli/gui/project/projects_list_interface_json.py:173
 #, fuzzy
 msgid "members"
 msgstr "米"
@@ -1524,77 +1549,87 @@ msgstr ""
 msgid "Deep feature ext."
 msgstr "深度特征提取器"
 
-#: appli/gui/project/projects_list_interface_json.py:169
-#: appli/gui/project/projects_list_interface_json.py:179
+#: appli/gui/project/projects_list_interface_json.py:165
+#: appli/templates/v2/help/_help_projectsettings.html:32
+#: appli/templates/v2/project/projectsettings.html:60
+#, fuzzy
+msgid "Image from which deep features are extracted"
+msgstr "深度特征提取器"
+
+#: appli/gui/project/projects_list_interface_json.py:170
+#: appli/gui/project/projects_list_interface_json.py:180
 #, fuzzy
 msgid "title"
 msgstr "标题"
 
-#: appli/gui/project/projects_list_interface_json.py:178
+#: appli/gui/project/projects_list_interface_json.py:179
 #, fuzzy
 msgid "project id"
 msgstr "项目"
 
-#: appli/gui/project/projects_list_interface_json.py:180
+#: appli/gui/project/projects_list_interface_json.py:181
 #, fuzzy
 msgid "category recast"
 msgstr "选取一个分类"
 
-#: appli/gui/project/projects_list_interface_json.py:181
+#: appli/gui/project/projects_list_interface_json.py:182
 #, fuzzy
 msgid "documentation"
 msgstr "描述"
 
-#: appli/gui/project/projects_list_interface_json.py:182
+#: appli/gui/project/projects_list_interface_json.py:183
 msgid "recast id"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:195
+#: appli/gui/project/projects_list_interface_json.py:196
 msgid "Sample ID"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:198
+#: appli/gui/project/projects_list_interface_json.py:199
 msgid "used taxa"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:205
+#: appli/gui/project/projects_list_interface_json.py:206
+#: appli/templates/v2/explore/_map_sample.html:38
 #: appli/templates/v2/help/_help_jobs_prepare_data.html:73
 #: appli/templates/v2/project/_macrostats.html:23
 #: appli/templates/v2/project/_stats.html:57
 msgid "validated"
 msgstr "验证"
 
-#: appli/gui/project/projects_list_interface_json.py:206
+#: appli/gui/project/projects_list_interface_json.py:207
+#: appli/templates/v2/explore/_map_sample.html:38
 #: appli/templates/v2/help/_help_jobs_prepare_data.html:73
 #: appli/templates/v2/project/_macrostats.html:23
 #: appli/templates/v2/project/_stats.html:58
 msgid "dubious"
 msgstr "可疑"
 
-#: appli/gui/project/projects_list_interface_json.py:207
+#: appli/gui/project/projects_list_interface_json.py:208
+#: appli/templates/v2/explore/_map_sample.html:38
 #: appli/templates/v2/help/_help_jobs_prepare_data.html:72
 #: appli/templates/v2/project/_macrostats.html:23
 #: appli/templates/v2/project/_stats.html:59
 msgid "predicted"
 msgstr "预测"
 
-#: appli/gui/project/projects_list_interface_json.py:209
+#: appli/gui/project/projects_list_interface_json.py:210
 #: appli/templates/v2/project/_macrostats.html:23
 msgid "none"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:244
-#: appli/gui/project/projects_list_interface_json.py:256
-#: appli/gui/project/projects_list_interface_json.py:275
-#: appli/gui/project/projects_list_interface_json.py:282
+#: appli/gui/project/projects_list_interface_json.py:245
+#: appli/gui/project/projects_list_interface_json.py:257
+#: appli/gui/project/projects_list_interface_json.py:277
+#: appli/gui/project/projects_list_interface_json.py:284
 msgid "select"
 msgstr "选择"
 
-#: appli/gui/project/projects_list_interface_json.py:468
+#: appli/gui/project/projects_list_interface_json.py:470
 msgid "Request Access"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:469
+#: appli/gui/project/projects_list_interface_json.py:471
 #: appli/templates/v2/partials/_collection_nav.html:48
 #: appli/templates/v2/partials/_project_nav.html:56
 #, fuzzy
@@ -2111,6 +2146,7 @@ msgstr "选取一个分类"
 
 #: appli/templates/v2/admin/_personslistcontainer.html:13
 #: appli/templates/v2/collection/_listcontainer.html:20
+#: appli/templates/v2/explore/_map_projects_table.html:4
 #: appli/templates/v2/project/_fullstats.html:94
 #: appli/templates/v2/project/_listcontainer.html:21
 #, fuzzy
@@ -2119,6 +2155,7 @@ msgstr "请等待"
 
 #: appli/templates/v2/admin/_personslistcontainer.html:13
 #: appli/templates/v2/collection/_listcontainer.html:20
+#: appli/templates/v2/explore/_map_projects_table.html:4
 #: appli/templates/v2/project/_fullstats.html:94
 #: appli/templates/v2/project/_listcontainer.html:21
 msgid "Data loaded. Displaying..."
@@ -2168,7 +2205,7 @@ msgstr ""
 #: appli/templates/v2/collection/settings.html:106
 #: appli/templates/v2/guests/_guest.html:47
 #: appli/templates/v2/organizations/_organization.html:21
-#: appli/templates/v2/project/projectsettings.html:136
+#: appli/templates/v2/project/projectsettings.html:145
 #: appli/templates/v2/users/_user.html:101
 msgid "Save"
 msgstr "保存"
@@ -2293,14 +2330,14 @@ msgid "Add"
 msgstr ""
 
 #: appli/templates/v2/collection/_settings_aggregated.html:5
-#: appli/templates/v2/help/_help_projectsettings.html:32
+#: appli/templates/v2/help/_help_projectsettings.html:36
 #: appli/templates/v2/project/_stats.html:42
-#: appli/templates/v2/project/projectsettings.html:73
+#: appli/templates/v2/project/projectsettings.html:82
 msgid "Definition of preset for manual sorting"
 msgstr "手动排序的预设定义"
 
 #: appli/templates/v2/collection/_settings_aggregated.html:15
-#: appli/templates/v2/project/projectsettings.html:85
+#: appli/templates/v2/project/projectsettings.html:94
 msgid "Fields available for sorting & Display In the manual classification page"
 msgstr ""
 
@@ -2315,18 +2352,18 @@ msgstr "深度特征提取器"
 #: appli/templates/v2/collection/_settings_aggregated.html:50
 #: appli/templates/v2/project/_fullstats.html:82
 #: appli/templates/v2/project/macros.html:37
-#: appli/templates/v2/project/projectsettings.html:96
+#: appli/templates/v2/project/projectsettings.html:105
 msgid "Privilege"
 msgstr "权限"
 
 #: appli/templates/v2/collection/_settings_aggregated.html:76
-#: appli/templates/v2/project/projectsettings.html:120
+#: appli/templates/v2/project/projectsettings.html:129
 msgid "New privilege"
 msgstr "新的权限"
 
 #: appli/templates/v2/collection/_settings_aggregated.html:78
-#: appli/templates/v2/help/_help_projectsettings.html:76
-#: appli/templates/v2/project/projectsettings.html:128
+#: appli/templates/v2/help/_help_projectsettings.html:80
+#: appli/templates/v2/project/projectsettings.html:137
 msgid "Mapping"
 msgstr ""
 
@@ -2437,6 +2474,11 @@ msgid "new collection"
 msgstr "新项目"
 
 #: appli/templates/v2/collection/settings.html:22
+#: appli/templates/v2/project/projectsettings.html:26
+msgid "No tab, no leading or trailing space"
+msgstr ""
+
+#: appli/templates/v2/collection/settings.html:22
 #: appli/templates/v2/project/projectsettings.html:25
 msgid "a title is required"
 msgstr "需要一个标题"
@@ -2520,6 +2562,148 @@ msgstr ""
 #, fuzzy
 msgid "Cancel, back to collection list "
 msgstr "取消，返回项目 "
+
+#: appli/templates/v2/explore/_images_grid.html:7
+#, fuzzy
+msgid "Object details"
+msgstr "项目更新"
+
+#: appli/templates/v2/explore/_map_sample.html:20
+msgid "Lat/Lon"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:21
+msgid "Depth"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:22
+#, fuzzy
+msgid "Date time"
+msgstr "注释"
+
+#: appli/templates/v2/explore/_map_sample.html:37
+#, fuzzy
+msgid "Objects"
+msgstr "新项目"
+
+#: appli/templates/v2/explore/_map_sample.html:38
+#: appli/templates/v2/project/_stats.html:60
+msgid "unclassified"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:42
+#, python-format
+msgid "%(nb)s taxa"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:50
+#, python-format
+msgid "%(nb)s displayed of %(total)s validated objects"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:52
+msgid "No validated object in this sample."
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:6
+#: appli/templates/v2/partials/_navuser.html:25
+#, fuzzy
+msgid "Explore"
+msgstr "仅检索"
+
+#: appli/templates/v2/explore/index.html:7
+msgid ""
+"Click on a sample to display its taxonomy statistics. Shift+click or "
+"Ctrl+drag (Cmd+drag on Mac) to select several samples and list their "
+"projects."
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:13
+#, fuzzy
+msgid "Filters"
+msgstr "剖面"
+
+#: appli/templates/v2/explore/index.html:17
+#, fuzzy
+msgid "Search a project"
+msgstr "创建一个项目"
+
+#: appli/templates/v2/explore/index.html:24
+msgid "North"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:28
+#, fuzzy
+msgid "South"
+msgstr "联系"
+
+#: appli/templates/v2/explore/index.html:32
+#, fuzzy
+msgid "West"
+msgstr "预设"
+
+#: appli/templates/v2/explore/index.html:36
+#, fuzzy
+msgid "East"
+msgstr "预设"
+
+#: appli/templates/v2/explore/index.html:40
+msgid "Apply"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:41
+#, fuzzy
+msgid "Reset"
+msgstr "预设"
+
+#: appli/templates/v2/explore/index.html:45
+#: appli/templates/v2/explore/index.html:53
+#, fuzzy
+msgid "samples"
+msgstr "名称"
+
+#: appli/templates/v2/explore/index.html:46
+#: appli/templates/v2/help/_help_my_files.html:16
+#, fuzzy
+msgid "Remove"
+msgstr "移除"
+
+#: appli/templates/v2/explore/index.html:52
+#: appli/templates/v2/explore/index.html:54
+#: appli/templates/v2/jobs/subset_create.html:29
+#, fuzzy
+msgid "sample"
+msgstr "名称"
+
+#: appli/templates/v2/explore/index.html:54
+msgid "grouped samples, size and color by number"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:54
+#, fuzzy
+msgid "selected"
+msgstr "选择"
+
+#: appli/templates/v2/explore/index.html:58
+#, fuzzy
+msgid "World"
+msgstr "忘记密码？"
+
+#: appli/templates/v2/explore/index.html:58
+#, fuzzy
+msgid "Arctic"
+msgstr "保存"
+
+#: appli/templates/v2/explore/index.html:58
+#, fuzzy
+msgid "Antarctic"
+msgstr "联系"
+
+#: appli/templates/v2/explore/index.html:61
+msgid ""
+"Displaying the map requires an Internet access to "
+"https://cdnjs.cloudflare.com and https://cdn.jsdelivr.net"
+msgstr ""
 
 #: appli/templates/v2/guests/_guest.html:11
 #: appli/templates/v2/users/_user.html:35
@@ -3483,11 +3667,6 @@ msgid "Drag & drop the file or directory."
 msgstr ""
 
 #: appli/templates/v2/help/_help_my_files.html:16
-#, fuzzy
-msgid "Remove"
-msgstr "移除"
-
-#: appli/templates/v2/help/_help_my_files.html:16
 msgid ""
 "Click on the trash icon <i class=\"icon icon-trash-sm\"></i> next to the "
 "directory or file name or Drag & drop it in the trash directory."
@@ -3616,17 +3795,17 @@ msgstr ""
 "      列表中。"
 
 #: appli/templates/v2/help/_help_project_stats.html:10
-#: appli/templates/v2/help/_help_projectsettings.html:62
+#: appli/templates/v2/help/_help_projectsettings.html:66
 msgid "Annotators can classify objects."
 msgstr "分类人可以给对象分类。"
 
 #: appli/templates/v2/help/_help_project_stats.html:11
-#: appli/templates/v2/help/_help_projectsettings.html:63
+#: appli/templates/v2/help/_help_projectsettings.html:67
 msgid "Managers can import and delete data, as well as change project settings."
 msgstr "管理人员可以导入和删除数据，以及更改项目设置。"
 
 #: appli/templates/v2/help/_help_project_stats.html:12
-#: appli/templates/v2/help/_help_projectsettings.html:64
+#: appli/templates/v2/help/_help_projectsettings.html:68
 msgid ""
 "The contact person is a Manager, displayed in the project table and "
 "serving as the contact point for other users and EcoTaxa's managers."
@@ -3752,7 +3931,7 @@ msgid ""
 msgstr ""
 
 #: appli/templates/v2/help/_help_projectsettings.html:16
-#: appli/templates/v2/project/projectsettings.html:83
+#: appli/templates/v2/project/projectsettings.html:92
 #, fuzzy
 msgid "Pick sorting fields from other projects"
 msgstr "从其他项目中选择权限"
@@ -3763,7 +3942,7 @@ msgid "Replace sorting fields by sorting fields of another project."
 msgstr "从其他项目中选择权限"
 
 #: appli/templates/v2/help/_help_projectsettings.html:17
-#: appli/templates/v2/project/projectsettings.html:92
+#: appli/templates/v2/project/projectsettings.html:101
 msgid "Pick privileges from other projects"
 msgstr "从其他项目中选择权限"
 
@@ -3786,7 +3965,20 @@ msgstr ""
 msgid "Comments"
 msgstr "注解"
 
-#: appli/templates/v2/help/_help_projectsettings.html:33
+#: appli/templates/v2/help/_help_projectsettings.html:32
+#, fuzzy
+msgid ""
+"Use image at this position (following imgrank) for predictions. If you "
+"change it, existing computed features will be\n"
+"    erased.\n"
+"    <br>New features will be recomputed during the next automatic "
+"classification."
+msgstr ""
+"用于预测的SCN网络，如果您更改它，则使用该网络计算的现有特征将被\n"
+"    删除。\n"
+"    <br>新的特征将在下一次自动分类中重新计算。"
+
+#: appli/templates/v2/help/_help_projectsettings.html:37
 msgid ""
 "The PRESET tool permits to create a pre-defined list of categories for "
 "the sorting of the images from\n"
@@ -3795,21 +3987,21 @@ msgstr ""
 "预设工具可以创建一个预定义的分类列表，用于对\n"
 "    项目中的图像进行排序"
 
-#: appli/templates/v2/help/_help_projectsettings.html:36
+#: appli/templates/v2/help/_help_projectsettings.html:40
 msgid ""
 "The list can be directly copied from another project (use Pick from other"
 " projects)"
 msgstr "该列表能从另一个项目直接复制过来（使用从其他项目获得）"
 
-#: appli/templates/v2/help/_help_projectsettings.html:37
+#: appli/templates/v2/help/_help_projectsettings.html:41
 msgid "New categories can be added using the auto completion function"
 msgstr "可以使用自动完成功能添加新类别"
 
-#: appli/templates/v2/help/_help_projectsettings.html:38
+#: appli/templates/v2/help/_help_projectsettings.html:42
 msgid "Sorting Tools"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:39
+#: appli/templates/v2/help/_help_projectsettings.html:43
 msgid ""
 "Format : Var=var_name (Var : imported variable, var_name : displayed "
 "variable name)\n"
@@ -3818,59 +4010,59 @@ msgstr ""
 "格式：Var=var_name（Var：导入的变量，var_name：显示的变量名）\n"
 "        <br>例如：depth_min=minimum depth [m] 其中"
 
-#: appli/templates/v2/help/_help_projectsettings.html:42
+#: appli/templates/v2/help/_help_projectsettings.html:46
 msgid "depth_min is the variable from the imported TSV file"
 msgstr "depth_min是来自导入的TSV文件的变量"
 
-#: appli/templates/v2/help/_help_projectsettings.html:43
+#: appli/templates/v2/help/_help_projectsettings.html:47
 msgid "minimum depth [m] is the displayed name"
 msgstr "minimum depth [m]是显示的名称"
 
-#: appli/templates/v2/help/_help_projectsettings.html:45
+#: appli/templates/v2/help/_help_projectsettings.html:49
 msgid "Notes :"
 msgstr "注意："
 
-#: appli/templates/v2/help/_help_projectsettings.html:47
+#: appli/templates/v2/help/_help_projectsettings.html:51
 msgid "the table can be copied from another project (opened in a different tab)"
 msgstr "该表可以从另一个项目中复制（在不同的选项卡中打开）"
 
-#: appli/templates/v2/help/_help_projectsettings.html:48
+#: appli/templates/v2/help/_help_projectsettings.html:52
 msgid "only LOWER CASE"
 msgstr "仅小写"
 
-#: appli/templates/v2/help/_help_projectsettings.html:53
+#: appli/templates/v2/help/_help_projectsettings.html:57
 msgid ""
 "Project access combines the previous project properties of visibility and"
 " license."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:54
+#: appli/templates/v2/help/_help_projectsettings.html:58
 msgid "Only members can view project objects."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:54
+#: appli/templates/v2/help/_help_projectsettings.html:58
 msgid ""
 "The user must have \"viewer privilege\" on the project to see the project"
 " objects."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:54
+#: appli/templates/v2/help/_help_projectsettings.html:58
 msgid "Registered EcoTaxa users can view all project objects."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:56
+#: appli/templates/v2/help/_help_projectsettings.html:60
 #: appli/templates/v2/project/_stats.html:25
-#: appli/templates/v2/project/projectsettings.html:91
+#: appli/templates/v2/project/projectsettings.html:100
 #, fuzzy
 msgid "Privileges"
 msgstr "权限"
 
-#: appli/templates/v2/help/_help_projectsettings.html:57
+#: appli/templates/v2/help/_help_projectsettings.html:61
 #, fuzzy
 msgid "The roles in short"
 msgstr "人员角色介绍如下："
 
-#: appli/templates/v2/help/_help_projectsettings.html:59
+#: appli/templates/v2/help/_help_projectsettings.html:63
 msgid ""
 "Viewers can view the project even when it is private; the project is "
 "listed in their project\n"
@@ -3879,58 +4071,58 @@ msgstr ""
 "浏览者可以查看项目，即使它是私有的；该项目列在项目\n"
 "      列表中。"
 
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/help/_help_projectsettings.html:71
 msgid "A selected manager contact is required for each project."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/help/_help_projectsettings.html:71
 msgid "A \"Contact\" member cannot be deleted."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/help/_help_projectsettings.html:71
 msgid "Select another contact and modify this member privilege to delete it."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:68
+#: appli/templates/v2/help/_help_projectsettings.html:72
 msgid "All members in the privileges list must have a privilege checked"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:69
+#: appli/templates/v2/help/_help_projectsettings.html:73
 msgid "Members with \"Manage\" privilege cannot be deleted."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:70
+#: appli/templates/v2/help/_help_projectsettings.html:74
 msgid ""
 "The list must at least contain one member with \"Manage\" and \"Contact\""
 " attributes."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:71
+#: appli/templates/v2/help/_help_projectsettings.html:75
 msgid "privileges are sorted by roles and user name"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:76
+#: appli/templates/v2/help/_help_projectsettings.html:80
 msgid ""
 "List of the project free cols, there are free cols in the object, sample,"
 " acquisition and process sections."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:77
+#: appli/templates/v2/help/_help_projectsettings.html:81
 msgid ""
 "The list display the free column name and its associated column "
 "identifier in the database."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:79
+#: appli/templates/v2/help/_help_projectsettings.html:83
 msgid "List of collections to which the project belongs."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:79
+#: appli/templates/v2/help/_help_projectsettings.html:83
 #, fuzzy
 msgid "Full help about Collections"
 msgstr "创建一个项目"
 
-#: appli/templates/v2/help/_help_projectsettings.html:80
+#: appli/templates/v2/help/_help_projectsettings.html:84
 #, fuzzy
 msgid "collections."
 msgstr "预测"
@@ -4098,12 +4290,12 @@ msgid "Not available for now."
 msgstr ""
 
 #: appli/templates/v2/jobs/_cleanresult.html:1
-#: appli/templates/v2/jobs/listall.html:41
+#: appli/templates/v2/jobs/listall.html:45
 msgid "Cleaning process"
 msgstr ""
 
 #: appli/templates/v2/jobs/_cleanresult.html:1
-#: appli/templates/v2/jobs/listall.html:41
+#: appli/templates/v2/jobs/listall.html:45
 msgid "jobs cleaned"
 msgstr ""
 
@@ -4349,90 +4541,90 @@ msgid ""
 msgstr ""
 
 #: appli/templates/v2/jobs/jobcleaned.html:7
-#: appli/templates/v2/jobs/show.html:42
+#: appli/templates/v2/jobs/show.html:45
 #, fuzzy
 msgid "Back to collection"
 msgstr "取消，返回项目 "
 
 #: appli/templates/v2/jobs/jobcleaned.html:9
-#: appli/templates/v2/jobs/show.html:43
+#: appli/templates/v2/jobs/show.html:46
 #: appli/templates/v2/project/massannotation.html:102
 #: appli/templates/v2/project/resettopredicted.html:31
 #, fuzzy
 msgid "Back to project"
 msgstr "取消，返回项目 "
 
-#: appli/templates/v2/jobs/listall.html:30
+#: appli/templates/v2/jobs/listall.html:34
 msgid "Task count"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:30
+#: appli/templates/v2/jobs/listall.html:34
 msgid "all users tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:30
+#: appli/templates/v2/jobs/listall.html:34
 msgid "user tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:33
+#: appli/templates/v2/jobs/listall.html:37
 msgid "You are about to clean all done tasks of the list"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:33
+#: appli/templates/v2/jobs/listall.html:37
 msgid "Clean all Done"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:34
+#: appli/templates/v2/jobs/listall.html:38
 msgid "You are about to clean all error tasks of the list"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:34
+#: appli/templates/v2/jobs/listall.html:38
 msgid "Clean all Error"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:35
+#: appli/templates/v2/jobs/listall.html:39
 msgid "You are about to clean all tasks of the list"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:35
+#: appli/templates/v2/jobs/listall.html:39
 msgid "Clean all"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:38
+#: appli/templates/v2/jobs/listall.html:42
 msgid "See user tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:38
+#: appli/templates/v2/jobs/listall.html:42
 msgid "See all users tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:48
+#: appli/templates/v2/jobs/listall.html:52
 msgid "Task type"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:49 appli/templates/v2/jobs/show.html:57
+#: appli/templates/v2/jobs/listall.html:53 appli/templates/v2/jobs/show.html:60
 msgid "Owner"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:50 appli/templates/v2/jobs/show.html:65
+#: appli/templates/v2/jobs/listall.html:54 appli/templates/v2/jobs/show.html:68
 #, fuzzy
 msgid "State"
 msgstr "注释"
 
-#: appli/templates/v2/jobs/listall.html:51 appli/templates/v2/jobs/show.html:77
+#: appli/templates/v2/jobs/listall.html:55 appli/templates/v2/jobs/show.html:80
 msgid "Step"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:53 appli/templates/v2/jobs/show.html:86
+#: appli/templates/v2/jobs/listall.html:57 appli/templates/v2/jobs/show.html:89
 msgid "Message"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:55
+#: appli/templates/v2/jobs/listall.html:59
 #, fuzzy
 msgid "Last update"
 msgstr "项目更新"
 
-#: appli/templates/v2/jobs/listall.html:63
+#: appli/templates/v2/jobs/listall.html:67
 #, fuzzy
 msgid "Task"
 msgstr "状态"
@@ -4525,75 +4717,80 @@ msgstr ""
 msgid "Next: Choose objects in selected projects"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:33
+#: appli/templates/v2/jobs/show.html:36
 msgid ""
 "This task has errors. Check the error messages below, fix these errors, "
 "go back to your project and restart your job."
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:40
+#: appli/templates/v2/jobs/show.html:43
 msgid "Clean task data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:41
+#: appli/templates/v2/jobs/show.html:43
+#, fuzzy
+msgid "Interrupt task"
+msgstr "状态"
+
+#: appli/templates/v2/jobs/show.html:44
 msgid "Back to tasks list"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:49
+#: appli/templates/v2/jobs/show.html:52
 msgid "Task ID"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:53
+#: appli/templates/v2/jobs/show.html:56
 msgid "Class"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:61
+#: appli/templates/v2/jobs/show.html:64
 #, fuzzy
 msgid "Object"
 msgstr "新项目"
 
-#: appli/templates/v2/jobs/show.html:66
+#: appli/templates/v2/jobs/show.html:69
 msgid " waiting for an answer"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:71
+#: appli/templates/v2/jobs/show.html:74
 msgid "Force restart"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:81
+#: appli/templates/v2/jobs/show.html:84
 msgid "Progress"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:87 appli/templates/v2/jobs/show.html:104
+#: appli/templates/v2/jobs/show.html:90 appli/templates/v2/jobs/show.html:107
 msgid "Hide"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:87
+#: appli/templates/v2/jobs/show.html:90
 #, fuzzy
 msgid " all errors"
 msgstr "显示所有项目"
 
-#: appli/templates/v2/jobs/show.html:96
+#: appli/templates/v2/jobs/show.html:99
 msgid "Warnings"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:104
+#: appli/templates/v2/jobs/show.html:107
 msgid "internal details"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:106
+#: appli/templates/v2/jobs/show.html:109
 msgid "Input Parameters"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:110
+#: appli/templates/v2/jobs/show.html:113
 msgid "Question Data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:114
+#: appli/templates/v2/jobs/show.html:117
 msgid "Answer Data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:118
+#: appli/templates/v2/jobs/show.html:121
 msgid "View log file"
 msgstr ""
 
@@ -4633,11 +4830,6 @@ msgstr ""
 #, fuzzy
 msgid "category"
 msgstr "选取一个分类"
-
-#: appli/templates/v2/jobs/subset_create.html:29
-#, fuzzy
-msgid "sample"
-msgstr "名称"
 
 #: appli/templates/v2/jobs/subset_create.html:29
 msgid "acquisition"
@@ -4717,10 +4909,6 @@ msgstr ""
 
 #: appli/templates/v2/my_files/_list.html:1
 msgid "Content over "
-msgstr ""
-
-#: appli/templates/v2/my_files/_list.html:2
-msgid " is sent in chunks."
 msgstr ""
 
 #: appli/templates/v2/my_files/_list.html:2
@@ -4885,8 +5073,8 @@ msgstr "如何创建项目"
 #: appli/templates/v2/project/_formulae.html:24
 #: appli/templates/v2/project/_formulae.html:28
 #: appli/templates/v2/project/projectsettings.html:31
-#: appli/templates/v2/project/projectsettings.html:60
-#: appli/templates/v2/project/projectsettings.html:129
+#: appli/templates/v2/project/projectsettings.html:69
+#: appli/templates/v2/project/projectsettings.html:138
 msgid "new"
 msgstr ""
 
@@ -5043,11 +5231,6 @@ msgstr ""
 #, fuzzy
 msgid "Browse Taxonomy"
 msgstr "分类法"
-
-#: appli/templates/v2/partials/_navuser.html:25
-#, fuzzy
-msgid "Explore"
-msgstr "仅检索"
 
 #: appli/templates/v2/partials/_navuser.html:25
 #, fuzzy
@@ -5319,10 +5502,6 @@ msgstr ""
 
 #: appli/templates/v2/project/_stats.html:55
 msgid "Classification summary"
-msgstr ""
-
-#: appli/templates/v2/project/_stats.html:60
-msgid "unclassified"
 msgstr ""
 
 #: appli/templates/v2/project/editdatamass.html:7
@@ -5722,6 +5901,12 @@ msgid "new project"
 msgstr "新项目"
 
 #: appli/templates/v2/project/projectsettings.html:52
+#: appli/templates/v2/project/projectsettings.html:61
+#, fuzzy
+msgid "Existing features will be erased"
+msgstr "SCN特性删除"
+
+#: appli/templates/v2/project/projectsettings.html:52
 msgid "Suggested for"
 msgstr ""
 
@@ -5729,28 +5914,71 @@ msgstr ""
 msgid "Other networks"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:69
+#: appli/templates/v2/project/projectsettings.html:63
+#, fuzzy
+msgid "first"
+msgstr "已导入"
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "second"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "third"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "fourth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "fifth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "sixth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+#, fuzzy
+msgid "seventh"
+msgstr "选择"
+
+#: appli/templates/v2/project/projectsettings.html:63
+#, fuzzy
+msgid "eighth"
+msgstr "预测"
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "ninth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "tenth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:78
 msgid "Taxonomy"
 msgstr "分类法"
 
-#: appli/templates/v2/project/projectsettings.html:71
+#: appli/templates/v2/project/projectsettings.html:80
 msgid "Pick taxonomy from other projects"
 msgstr "从其他项目中选择分类法"
 
-#: appli/templates/v2/project/projectsettings.html:74
+#: appli/templates/v2/project/projectsettings.html:83
 msgid "select a category"
 msgstr "选取一个分类"
 
-#: appli/templates/v2/project/projectsettings.html:82
+#: appli/templates/v2/project/projectsettings.html:91
 msgid "Sorting tools"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:124
+#: appli/templates/v2/project/projectsettings.html:133
 #, fuzzy
 msgid "Pick formulae from other projects"
 msgstr "从其他项目中选择权限"
 
-#: appli/templates/v2/project/projectsettings.html:136
+#: appli/templates/v2/project/projectsettings.html:145
 msgid "Cancel, back to project "
 msgstr "取消，返回项目 "
 
@@ -7056,5 +7284,8 @@ msgstr "忘记密码？"
 #~ msgstr ""
 
 #~ msgid "Could not put back in their place, kept in %s:"
+#~ msgstr ""
+
+#~ msgid " is sent in chunks."
 #~ msgstr ""
 

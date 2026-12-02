@@ -35,6 +35,7 @@
   "user": "user"
  },
  "password_regexp": "^(?:(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#?%^&+*-])).{8,64}$",
+ "title_regexp": "^(?:[^\\t ](?:[^\\t]*[^\\t ])?)?$",
  "email_verification": true,
  "account_validation": false,
  "short_token_age": 1,

@@ -6,6 +6,7 @@ from appli.gui.staticlistes import py_messages
 
 ######################################################################################################################
 from appli.utils import ApiClient
+from appli.back_config import is_valid_title
 from to_back.ecotaxa_cli_py import (
     ApiException,
     OrganizationModel,
@@ -126,17 +127,20 @@ def collection_create() -> str:
 
     if title.strip() != "" and len(project_ids) > 0:
 
-        try:
-            with ApiClient(CollectionsApi, request) as api:
-                req = CreateCollectionReq(title=title, project_ids=project_ids)
-                rsp: int = api.create_collection(req)
-            return collection_edit(rsp, new=True)
-        except ApiException as ae:
-            if ae.status in (401, 403):
-                flash(py_messages["notauthorized"], "error")
-            else:
-                current_app.logger.error("create_collection failed (%s) - body=%s", ae.reason, ae.body)
-                flash(py_messages["updateexception"] + format_exception(ae)[1], "error")
+        if not is_valid_title(title):
+            flash(py_messages["titleinvalid"], "error")
+        else:
+            try:
+                with ApiClient(CollectionsApi, request) as api:
+                    req = CreateCollectionReq(title=title, project_ids=project_ids)
+                    rsp: int = api.create_collection(req)
+                return collection_edit(rsp, new=True)
+            except ApiException as ae:
+                if ae.status in (401, 403):
+                    flash(py_messages["notauthorized"], "error")
+                else:
+                    current_app.logger.error("create_collection failed (%s) - body=%s", ae.reason, ae.body)
+                    flash(py_messages["updateexception"] + format_exception(ae)[1], "error")
         external_id = gvp("external_id", "?")
         target_coll = CollectionModel(
             0, external_id, "", title, "", "", "", "", "", project_ids
@@ -324,24 +328,28 @@ def collection_edit(collection_id: int, new: bool = False):
                 if getattr(collection, a_var[0:-2]) != vals:
                     setattr(collection, a_var[0:-2], gvpm(a_var))
 
-        try:
-            with ApiClient(CollectionsApi, request) as api:
-                api.patch_collection(
-                    collection_id=collection_id, collection_req=collection
-                )
-                if new:
-                    message = coll_messages["collectioncreated"]
-                else:
-                    message = coll_messages["collectionupdated"]
-                flash(
-                    message + " " + collection.title,
-                    "success",
-                )
+        # title is frozen (not posted) once published
+        if not published and not is_valid_title(collection.title):
+            flash(py_messages["titleinvalid"], "error")
+        else:
+            try:
+                with ApiClient(CollectionsApi, request) as api:
+                    api.patch_collection(
+                        collection_id=collection_id, collection_req=collection
+                    )
+                    if new:
+                        message = coll_messages["collectioncreated"]
+                    else:
+                        message = coll_messages["collectionupdated"]
+                    flash(
+                        message + " " + collection.title,
+                        "success",
+                    )
 
-            return redirect(request.referrer or url_for("gui_collection_edit", collection_id=collection_id))
-        except ApiException as ae:
-            current_app.logger.error("patch_collection failed (%s) - body=%s", ae.reason, ae.body)
-            flash(py_messages["updateexception"] + format_exception(ae)[1], "error")
+                return redirect(request.referrer or url_for("gui_collection_edit", collection_id=collection_id))
+            except ApiException as ae:
+                current_app.logger.error("patch_collection failed (%s) - body=%s", ae.reason, ae.body)
+                flash(py_messages["updateexception"] + format_exception(ae)[1], "error")
     licenses = possible_licenses()
     # licenses[0] licenses texts , licenses[1] licenses restriction
     from appli.gui.commontools import crsf_token

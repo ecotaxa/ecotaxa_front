@@ -15,7 +15,7 @@ from to_back.ecotaxa_cli_py.models import (
     MinimalCollectionBO,
 )
 from appli.gui.commontools import possible_access, possible_models
-from appli.back_config import get_back_constants
+from appli.back_config import get_back_constants, is_valid_title
 import json
 import re
 
@@ -198,14 +198,22 @@ def prj_create() -> str:
         title = gvp("title" or "")
         instrument = gvp("instrument" or "")
         if title == "" or instrument == "":
-            flash("titleinstrumentrequired", "error")
+            flash(py_messages["titleinstrumentrequired"], "error")
+        elif not is_valid_title(title):
+            flash(py_messages["titleinvalid"], "error")
         else:
             from to_back.ecotaxa_cli_py.models import CreateProjectReq
 
-            with ApiClient(ProjectsApi, request) as api:
-                req = CreateProjectReq(title=title, instrument=instrument)
-                rsp: int = api.create_project(req)
-            return prj_edit(rsp, new=True)
+            try:
+                with ApiClient(ProjectsApi, request) as api:
+                    req = CreateProjectReq(title=title, instrument=instrument)
+                    rsp: int = api.create_project(req)
+                return prj_edit(rsp, new=True)
+            except ApiException as ae:
+                flash(
+                    py_messages["updateexception"] + "%s - %s" % (ae.reason, ae.body),
+                    "error",
+                )
     scn = possible_models()
     access = possible_access()
     formulae = get_back_constants("FORMULAE")
@@ -284,6 +292,9 @@ def prj_edit(prjid: int, new: bool = False):
         if checkformulae != formulae:
             setattr(target_proj, "formulae", formulae)
         do_update = True
+        if not is_valid_title(target_proj.title):
+            flash(py_messages["titleinvalid"], "error")
+            do_update = False
         contact_user = None
         err_msg = []
         data: Dict[str, List[str]] = {"member": [], "privilege": []}

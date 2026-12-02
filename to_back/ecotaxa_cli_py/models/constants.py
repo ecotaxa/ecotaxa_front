@@ -41,6 +41,7 @@ class Constants(object):
         'user_status': 'dict(str, int)',
         'user_type': 'dict(str, str)',
         'password_regexp': 'str',
+        'title_regexp': 'str',
         'email_verification': 'bool',
         'account_validation': 'bool',
         'short_token_age': 'int',
@@ -67,6 +68,7 @@ class Constants(object):
         'user_status': 'user_status',
         'user_type': 'user_type',
         'password_regexp': 'password_regexp',
+        'title_regexp': 'title_regexp',
         'email_verification': 'email_verification',
         'account_validation': 'account_validation',
         'short_token_age': 'short_token_age',
@@ -84,7 +86,7 @@ class Constants(object):
         'recast_operation': 'recast_operation'
     }
 
-    def __init__(self, license_texts=None, access=None, app_manager=["",""], countries=[], people_organization_directories=None, user_status=None, user_type=None, password_regexp='^(?:(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#?%^&+*\-])).{8,64}$', email_verification=True, account_validation=False, short_token_age=1, profile_token_age=24, recaptchaid=False, formulae='''subsample_coef: 1/ssm.sub_part
+    def __init__(self, license_texts=None, access=None, app_manager=["",""], countries=[], people_organization_directories=None, user_status=None, user_type=None, password_regexp='^(?:(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#?%^&+*\-])).{8,64}$', title_regexp='^(?:[^\t ](?:[^\t]*[^\t ])?)?$', email_verification=True, account_validation=False, short_token_age=1, profile_token_age=24, recaptchaid=False, formulae='''subsample_coef: 1/ssm.sub_part
 total_water_volume: sam.tot_vol/1000
 individual_volume: 4.0/3.0*math.pi*(math.sqrt(obj.area/math.pi)*ssm.pixel_size)**3''', default_project_access='1', max_upload_size=681574400, time_to_live=None, accepted_mime_types=["application/zip","application/gzip","application/x-tar","text/plain","text/csv","text/tab-separated-values","image/jpeg","image/png","image/x-png","image/gif","image/tiff"], archive_extensions=["zip","tar","gzip","tar.gz","tgz","tar.bz2","tar.xz","gz"], all_in_one=False, taxoserver_url='https://ecotaxoserver.obs-vlfr.fr/', openid_configured=False, recast_operation=None, local_vars_configuration=None):  # noqa: E501
         """Constants - a model defined in OpenAPI"""  # noqa: E501
@@ -100,6 +102,7 @@ individual_volume: 4.0/3.0*math.pi*(math.sqrt(obj.area/math.pi)*ssm.pixel_size)*
         self._user_status = None
         self._user_type = None
         self._password_regexp = None
+        self._title_regexp = None
         self._email_verification = None
         self._account_validation = None
         self._short_token_age = None
@@ -133,6 +136,8 @@ individual_volume: 4.0/3.0*math.pi*(math.sqrt(obj.area/math.pi)*ssm.pixel_size)*
             self.user_type = user_type
         if password_regexp is not None:
             self.password_regexp = password_regexp
+        if title_regexp is not None:
+            self.title_regexp = title_regexp
         if email_verification is not None:
             self.email_verification = email_verification
         if account_validation is not None:
@@ -346,6 +351,29 @@ individual_volume: 4.0/3.0*math.pi*(math.sqrt(obj.area/math.pi)*ssm.pixel_size)*
         """
 
         self._password_regexp = password_regexp
+
+    @property
+    def title_regexp(self):
+        """Gets the title_regexp of this Constants.  # noqa: E501
+
+        Project and collection title: No tab, no leading or trailing space.  # noqa: E501
+
+        :return: The title_regexp of this Constants.  # noqa: E501
+        :rtype: str
+        """
+        return self._title_regexp
+
+    @title_regexp.setter
+    def title_regexp(self, title_regexp):
+        """Sets the title_regexp of this Constants.
+
+        Project and collection title: No tab, no leading or trailing space.  # noqa: E501
+
+        :param title_regexp: The title_regexp of this Constants.  # noqa: E501
+        :type: str
+        """
+
+        self._title_regexp = title_regexp
 
     @property
     def email_verification(self):

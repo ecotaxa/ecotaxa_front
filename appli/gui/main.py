@@ -783,6 +783,11 @@ def utility_processor():
 
         return api_password_regexp()
 
+    def api_title_regexp():
+        from appli.back_config import api_title_regexp
+
+        return api_title_regexp()
+
     def license_texts() -> list:
         from appli.gui.commontools import possible_licenses
 
@@ -832,6 +837,7 @@ def utility_processor():
         get_referrer=get_referrer,
         global_messages=global_messages,
         api_password_regexp=api_password_regexp,
+        api_title_regexp=api_title_regexp,
         license_texts=license_texts,
         bg_scale=bg_scale,
         logo_special=logo_special,

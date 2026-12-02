@@ -19,7 +19,7 @@
         <div class="w-full md:w-1/2 md:pr-6">
           <div class="form-box">
             <label for="title">{{_('Title')}}<i data-for="help_collection_title" data-request="help"></i></label>
-            <input type="text" id="title" name="title" class="form-input" value="{{ target_coll.title }}" required {{'disabled' if published else 'data-action=normalize data-target=short_title' }} data-required="{{_('a title is required')}}"  placeholder="Records of the kraken communities in the strait of Antlantis"></div>
+            <input type="text" id="title" name="title" class="form-input" value="{{ target_coll.title }}" required {{'disabled' if published else 'data-action=normalize data-target=short_title' }} pattern="{{ api_title_regexp() }}" data-invalid="{{ _('No tab, no leading or trailing space') }}" data-required="{{_('a title is required')}}"  placeholder="Records of the kraken communities in the strait of Antlantis"></div>
         <div class="form-box">
           <label for="short_title">{{_('Short title')}}<i data-for="help_collection_short-title" data-request="help"></i></label>
           <input type="text" id="short_title" name="short_title" class="form-input" maxlength="64" value="{{ target_coll.short_title if target_coll.short_title!= None }}" {{'disabled' if published or (target_coll and target_coll.short_title !=""  and target_coll.short_title!= None) }} placeholder="records_of_the_kraken_communities_in_the_strait_of_antlantis"></div>

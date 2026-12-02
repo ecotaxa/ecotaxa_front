@@ -2,7 +2,7 @@
 # Data which is not supposed to change during back-end run
 #
 from urllib import parse
-from typing import List
+from typing import List, Optional
 from appli.utils import ApiClient
 from to_back.ecotaxa_cli_py import MiscApi, Constants
 from flask import request
@@ -80,12 +80,25 @@ def get_back_constants(_type):
             current_app.config["API_" + _type + "_CONSTANTS"] = (
                 consts.archive_extensions
             )
+        elif _type == "TITLE_REGEXP":
+            current_app.config["API_" + _type + "_CONSTANTS"] = consts.title_regexp
     return current_app.config["API_" + _type + "_CONSTANTS"]
 
 
 def get_user_constants() -> tuple:
 
     return get_back_constants("USER")
+
+
+def api_title_regexp() -> str:
+    # Project & collection title rule, shared by the back (also an HTML input pattern)
+    return get_back_constants("TITLE_REGEXP")
+
+
+def is_valid_title(title: Optional[str]) -> bool:
+    import re
+
+    return title is not None and re.fullmatch(api_title_regexp(), title) is not None
 
 
 def bytes_to_human_readable(num, suffix="B"):

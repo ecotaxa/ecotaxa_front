@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-17 16:33+0100\n"
+"POT-Creation-Date: 2026-12-02 12:04+0100\n"
 "PO-Revision-Date: 2023-03-31 12:48+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -158,6 +158,7 @@ msgstr ""
 
 #: appli/gui/staticlistes.py:8 appli/templates/v2/collection/settings.html:89
 #: appli/templates/v2/collection/settings.html:92
+#: appli/templates/v2/explore/index.html:16
 #: appli/templates/v2/help/_help_collection_settings.html:40
 #: appli/templates/v2/partials/_topsitebar.html:20
 msgid "Projects"
@@ -238,7 +239,7 @@ msgid "fix"
 msgstr ""
 
 #: appli/gui/staticlistes.py:27
-#: appli/templates/v2/help/_help_projectsettings.html:79
+#: appli/templates/v2/help/_help_projectsettings.html:83
 #: appli/templates/v2/project/_stats.html:37
 #: appli/templates/v2/project/projectsettings.html:31
 msgid "Collections"
@@ -252,10 +253,11 @@ msgstr ""
 msgid "Jobs"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:467
-#: appli/gui/staticlistes.py:43 appli/gui/staticlistes.py:208
-#: appli/templates/v2/jobs/listall.html:61 appli/templates/v2/jobs/show.html:87
-#: appli/templates/v2/jobs/show.html:104
+#: appli/gui/project/projects_list_interface_json.py:469
+#: appli/gui/staticlistes.py:43 appli/gui/staticlistes.py:209
+#: appli/templates/v2/explore/_map_sample.html:13
+#: appli/templates/v2/jobs/listall.html:65 appli/templates/v2/jobs/show.html:90
+#: appli/templates/v2/jobs/show.html:107
 #: appli/templates/v2/partials/_collection_nav.html:24
 #: appli/templates/v2/partials/_project_nav.html:30
 msgid "View"
@@ -319,7 +321,7 @@ msgstr ""
 msgid "privilege is missing"
 msgstr ""
 
-#: appli/gui/staticlistes.py:79 appli/gui/staticlistes.py:149
+#: appli/gui/staticlistes.py:79 appli/gui/staticlistes.py:150
 msgid "Not authorized"
 msgstr ""
 
@@ -365,8 +367,8 @@ msgstr ""
 msgid "The page does not exists."
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:15 appli/gui/staticlistes.py:96
-#: appli/gui/staticlistes.py:188
+#: appli/gui/jobs/staticlistes.py:16 appli/gui/staticlistes.py:96
+#: appli/gui/staticlistes.py:189
 msgid "Access denied "
 msgstr ""
 
@@ -412,246 +414,250 @@ msgstr ""
 msgid "A project must have a title and instrument"
 msgstr ""
 
-#: appli/gui/staticlistes.py:109
+#: appli/gui/staticlistes.py:108
+msgid "The title must not contain tabs or leading/trailing spaces."
+msgstr ""
+
+#: appli/gui/staticlistes.py:110
 msgid ""
 "Changing the instrument associated with a project may affect the "
 "behaviour of EcoTaxa in various ways and should not be done except to "
 "correct a mistake."
 msgstr ""
 
-#: appli/gui/staticlistes.py:112
+#: appli/gui/staticlistes.py:113
 msgid ""
 "The instrument has changed, please select a deep feature extractor fit "
 "for this instrument."
 msgstr ""
 
-#: appli/gui/staticlistes.py:114
+#: appli/gui/staticlistes.py:115
 msgid "Error in project creation"
 msgstr ""
 
-#: appli/gui/staticlistes.py:115
+#: appli/gui/staticlistes.py:116
 msgid "SCN features erased"
 msgstr ""
 
-#: appli/gui/staticlistes.py:117
+#: appli/gui/staticlistes.py:118
 msgid "Member already registered with differents privileges "
 msgstr ""
 
-#: appli/gui/staticlistes.py:119
+#: appli/gui/staticlistes.py:120
 msgid "Privileges are not set for member "
 msgstr ""
 
-#: appli/gui/staticlistes.py:120
+#: appli/gui/staticlistes.py:121
 msgid "Error member to be added is no more in users list "
 msgstr ""
 
-#: appli/gui/staticlistes.py:122
+#: appli/gui/staticlistes.py:123
 msgid ""
 "A contact person needs to be designated among the current project "
 "managers. "
 msgstr ""
 
-#: appli/gui/staticlistes.py:124
+#: appli/gui/staticlistes.py:125
 msgid "At least one manager is needed"
 msgstr ""
 
-#: appli/gui/staticlistes.py:125
+#: appli/gui/staticlistes.py:126
 msgid "Update problem: "
 msgstr ""
 
-#: appli/gui/staticlistes.py:126
+#: appli/gui/staticlistes.py:127
 msgid "Project created"
 msgstr ""
 
-#: appli/gui/staticlistes.py:127
+#: appli/gui/staticlistes.py:128
 msgid "Project updated"
 msgstr ""
 
-#: appli/gui/staticlistes.py:128
+#: appli/gui/staticlistes.py:129
 msgid "Privileges where not imported correctly."
 msgstr ""
 
-#: appli/gui/staticlistes.py:129
+#: appli/gui/staticlistes.py:130
 #: appli/templates/v2/partials/_alert_message.html:13
 msgid "view full message"
 msgstr ""
 
-#: appli/gui/staticlistes.py:131 appli/gui/staticlistes.py:227
+#: appli/gui/staticlistes.py:132 appli/gui/staticlistes.py:228
 #: appli/templates/v2/macros/macros.html:94
 msgid "IMPORTANT :"
 msgstr ""
 
-#: appli/gui/staticlistes.py:132 appli/gui/staticlistes.py:228
+#: appli/gui/staticlistes.py:133 appli/gui/staticlistes.py:229
 #: appli/templates/v2/macros/macros.html:94
 msgid "WARNING:"
 msgstr ""
 
-#: appli/gui/staticlistes.py:133 appli/gui/staticlistes.py:229
+#: appli/gui/staticlistes.py:134 appli/gui/staticlistes.py:230
 #: appli/templates/v2/macros/macros.html:94
 msgid "INFORMATION:"
 msgstr ""
 
-#: appli/gui/staticlistes.py:134 appli/gui/staticlistes.py:230
+#: appli/gui/staticlistes.py:135 appli/gui/staticlistes.py:231
 #: appli/templates/v2/macros/macros.html:94
 msgid "SUCCESS:"
 msgstr ""
 
-#: appli/gui/staticlistes.py:135 appli/gui/staticlistes.py:231
+#: appli/gui/staticlistes.py:136 appli/gui/staticlistes.py:232
 #: appli/templates/v2/macros/macros.html:94
 msgid "ERROR:"
 msgstr ""
 
-#: appli/gui/staticlistes.py:136 appli/templates/v2/macros/macros.html:94
+#: appli/gui/staticlistes.py:137 appli/templates/v2/macros/macros.html:94
 msgid "MAINTENANCE"
 msgstr ""
 
-#: appli/gui/staticlistes.py:138
+#: appli/gui/staticlistes.py:139
 msgid "User not found"
 msgstr ""
 
-#: appli/gui/staticlistes.py:143
+#: appli/gui/staticlistes.py:144
 msgid "Invalid credentials"
 msgstr ""
 
-#: appli/gui/staticlistes.py:144
+#: appli/gui/staticlistes.py:145
 msgid "Data are not valid"
 msgstr ""
 
-#: appli/gui/staticlistes.py:145
+#: appli/gui/staticlistes.py:146
 msgid "Not an administrator"
 msgstr ""
 
-#: appli/gui/staticlistes.py:146
+#: appli/gui/staticlistes.py:147
 msgid "Not found"
 msgstr ""
 
-#: appli/gui/staticlistes.py:147
+#: appli/gui/staticlistes.py:148
 msgid "User exists"
 msgstr ""
 
-#: appli/gui/staticlistes.py:148
+#: appli/gui/staticlistes.py:149
 msgid "Service is not active"
 msgstr ""
 
-#: appli/gui/staticlistes.py:151
+#: appli/gui/staticlistes.py:152
 #: appli/templates/v2/security/_reply_register.html:14
 msgid ""
 "Please, check spam and junk mails if you can't find this email in your "
 "inbox."
 msgstr ""
 
-#: appli/gui/staticlistes.py:153
+#: appli/gui/staticlistes.py:154
 msgid "Token is not valid"
 msgstr ""
 
-#: appli/gui/staticlistes.py:154
+#: appli/gui/staticlistes.py:155
 msgid "Signature expired"
 msgstr ""
 
-#: appli/gui/staticlistes.py:162
+#: appli/gui/staticlistes.py:163
 msgid "Account created"
 msgstr ""
 
-#: appli/gui/staticlistes.py:163
+#: appli/gui/staticlistes.py:164
 msgid "Account updated"
 msgstr ""
 
-#: appli/gui/staticlistes.py:164
+#: appli/gui/staticlistes.py:165
 msgid "Thank you for the confirmation. You can log in."
 msgstr ""
 
-#: appli/gui/staticlistes.py:167
+#: appli/gui/staticlistes.py:168
 msgid ""
 " A confirmation email has been sent to the email address provided. Click "
 "on the link therein to verify it."
 msgstr ""
 
-#: appli/gui/staticlistes.py:170
+#: appli/gui/staticlistes.py:171
 msgid "Account not created"
 msgstr ""
 
-#: appli/gui/staticlistes.py:171
+#: appli/gui/staticlistes.py:172
 msgid "Account not updated"
 msgstr ""
 
-#: appli/gui/staticlistes.py:172
+#: appli/gui/staticlistes.py:173
 msgid "Account not activated."
 msgstr ""
 
-#: appli/gui/staticlistes.py:174
+#: appli/gui/staticlistes.py:175
 msgid "Confirmation email  not sent."
 msgstr ""
 
-#: appli/gui/staticlistes.py:175
+#: appli/gui/staticlistes.py:176
 msgid "Wrong user id"
 msgstr ""
 
-#: appli/gui/staticlistes.py:176
+#: appli/gui/staticlistes.py:177
 msgid "No action specified"
 msgstr ""
 
-#: appli/gui/staticlistes.py:177
+#: appli/gui/staticlistes.py:178
 msgid "Password required"
 msgstr ""
 
-#: appli/gui/staticlistes.py:179
+#: appli/gui/staticlistes.py:180
 msgid ""
 "An activation request has been sent to the administrator. You will "
 "receive instructions to modify your email which is no longer accepted."
 msgstr ""
 
-#: appli/gui/staticlistes.py:182
+#: appli/gui/staticlistes.py:183
 #: appli/templates/v2/users/_profile_macro.html:24
 msgid ""
 "8 to 64 chars, at least one uppercase, one lowercase, one number and one "
 "special char in "
 msgstr ""
 
-#: appli/gui/staticlistes.py:185
+#: appli/gui/staticlistes.py:186
 msgid "Status value error"
 msgstr ""
 
-#: appli/gui/staticlistes.py:187
+#: appli/gui/staticlistes.py:188
 msgid "Please modify your personal data as requested before by email."
 msgstr ""
 
-#: appli/gui/staticlistes.py:189
+#: appli/gui/staticlistes.py:190
 msgid "Account desactivated."
 msgstr ""
 
-#: appli/gui/staticlistes.py:190
+#: appli/gui/staticlistes.py:191
 msgid "Account desactivated. Could be waiting for email confirmation."
 msgstr ""
 
-#: appli/gui/staticlistes.py:192
+#: appli/gui/staticlistes.py:193
 msgid ""
 "Account waiting for validation. We will verify your informations and "
 "activate your account. You will be informed by email of any issue."
 msgstr ""
 
-#: appli/gui/staticlistes.py:194
+#: appli/gui/staticlistes.py:195
 msgid "Account is waiting for mail confirmation."
 msgstr ""
 
-#: appli/gui/staticlistes.py:196
+#: appli/gui/staticlistes.py:197
 msgid ""
 "You have changed your email address and need to verify this new address. "
 "A confirmation email has been sent to this new address. Click on the link"
 " therein to verify it. "
 msgstr ""
 
-#: appli/gui/staticlistes.py:199
+#: appli/gui/staticlistes.py:200
 msgid ""
 "You have been logged out. Until the new address is confirmed, you can log"
 " in again with your current email address. "
 msgstr ""
 
-#: appli/gui/staticlistes.py:206
+#: appli/gui/staticlistes.py:207
 msgid "Manage"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:466
-#: appli/gui/staticlistes.py:207 appli/gui/staticlistes.py:220
+#: appli/gui/project/projects_list_interface_json.py:468
+#: appli/gui/staticlistes.py:208 appli/gui/staticlistes.py:221
 #: appli/templates/v2/collection/_settings_aggregated.html:24
 #: appli/templates/v2/partials/_collection_nav.html:24
 #: appli/templates/v2/partials/_project_nav.html:30
@@ -659,35 +665,35 @@ msgstr ""
 msgid "Annotate"
 msgstr ""
 
-#: appli/gui/staticlistes.py:213
+#: appli/gui/staticlistes.py:214
 msgid "Manager"
 msgstr ""
 
-#: appli/gui/staticlistes.py:214
+#: appli/gui/staticlistes.py:215
 msgid "Annotator"
 msgstr ""
 
-#: appli/gui/staticlistes.py:215
+#: appli/gui/staticlistes.py:216
 msgid "Viewer"
-msgstr ""
-
-#: appli/gui/staticlistes.py:221
-#: appli/templates/v2/collection/_settings_aggregated.html:24
-#: appli/templates/v2/project/projectsettings.html:46
-msgid "Explore Only"
 msgstr ""
 
 #: appli/gui/staticlistes.py:222
 #: appli/templates/v2/collection/_settings_aggregated.html:24
 #: appli/templates/v2/project/projectsettings.html:46
+msgid "Explore Only"
+msgstr ""
+
+#: appli/gui/staticlistes.py:223
+#: appli/templates/v2/collection/_settings_aggregated.html:24
+#: appli/templates/v2/project/projectsettings.html:46
 msgid "Annotate No Prediction"
 msgstr ""
 
-#: appli/gui/staticlistes.py:232 appli/templates/v2/partials/_alertbox.html:5
+#: appli/gui/staticlistes.py:233 appli/templates/v2/partials/_alertbox.html:5
 msgid "Close"
 msgstr ""
 
-#: appli/gui/staticlistes.py:233 appli/templates/v2/admin/activate.html:17
+#: appli/gui/staticlistes.py:234 appli/templates/v2/admin/activate.html:17
 #: appli/templates/v2/admin/messages.html:22
 #: appli/templates/v2/collection/erase.html:19
 #: appli/templates/v2/collection/settings.html:106
@@ -698,13 +704,13 @@ msgstr ""
 #: appli/templates/v2/organizations/_organization.html:21
 #: appli/templates/v2/partials/_alertbox.html:16
 #: appli/templates/v2/project/merge.html:50
-#: appli/templates/v2/project/projectsettings.html:136
+#: appli/templates/v2/project/projectsettings.html:145
 #: appli/templates/v2/project/purge.html:27
 #: appli/templates/v2/users/_user.html:101
 msgid "Cancel"
 msgstr ""
 
-#: appli/gui/staticlistes.py:234 appli/templates/v2/partials/_alertbox.html:16
+#: appli/gui/staticlistes.py:235 appli/templates/v2/partials/_alertbox.html:16
 msgid "Ok"
 msgstr ""
 
@@ -782,7 +788,7 @@ msgstr ""
 #: appli/gui/project/projects_list_interface_json.py:21
 #: appli/gui/project/projects_list_interface_json.py:54
 #: appli/gui/project/projects_list_interface_json.py:105
-#: appli/templates/v2/jobs/listall.html:47
+#: appli/templates/v2/jobs/listall.html:51
 #: appli/templates/v2/project/merge.html:31
 #: appli/templates/v2/taxonomy/browse.html:31
 msgid "ID"
@@ -800,7 +806,7 @@ msgstr ""
 #: appli/templates/v2/organizations/_organization.html:11
 #: appli/templates/v2/organizations/_organization.html:13
 #: appli/templates/v2/project/macros.html:35
-#: appli/templates/v2/project/projectsettings.html:95
+#: appli/templates/v2/project/projectsettings.html:104
 #: appli/templates/v2/taxonomy/browse.html:33
 #: appli/templates/v2/users/_user.html:53
 #: appli/templates/v2/users/_user.html:54
@@ -827,7 +833,7 @@ msgid "Organisation"
 msgstr ""
 
 #: appli/gui/admin/users_list_interface_json.py:35
-#: appli/templates/v2/jobs/listall.html:54
+#: appli/templates/v2/jobs/listall.html:58
 msgid "Creation date"
 msgstr ""
 
@@ -892,9 +898,10 @@ msgstr ""
 #: appli/gui/project/projects_list_interface_json.py:69
 #: appli/templates/v2/collection/_settings_aggregated.html:51
 #: appli/templates/v2/collection/about.html:10
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/explore/_map_sample.html:11
+#: appli/templates/v2/help/_help_projectsettings.html:71
 #: appli/templates/v2/project/macros.html:44
-#: appli/templates/v2/project/projectsettings.html:97
+#: appli/templates/v2/project/projectsettings.html:106
 msgid "Contact"
 msgstr ""
 
@@ -932,6 +939,14 @@ msgstr ""
 #: appli/gui/collection/staticlistes.py:11
 #: appli/templates/v2/collection/noright.html:4
 msgid "Select another collection"
+msgstr ""
+
+#: appli/gui/explore/main.py:309
+msgid "Access denied"
+msgstr ""
+
+#: appli/gui/explore/main.py:310
+msgid "Error loading the projects"
 msgstr ""
 
 #: appli/gui/jobs/job_interface.py:17
@@ -993,6 +1008,7 @@ msgid "Separate (in ZIP sub-directories) output by"
 msgstr ""
 
 #: appli/gui/jobs/job_interface.py:85 appli/gui/jobs/job_interface.py:163
+#: appli/templates/v2/explore/_map_sample.html:19
 msgid "Sample"
 msgstr ""
 
@@ -1067,8 +1083,8 @@ msgstr ""
 #: appli/gui/jobs/job_interface.py:177 appli/gui/jobs/job_interface.py:227
 #: appli/templates/v2/help/_help_job_export.html:30
 #: appli/templates/v2/help/_help_job_export.html:47
-#: appli/templates/v2/help/_help_projectsettings.html:74
-#: appli/templates/v2/project/projectsettings.html:123
+#: appli/templates/v2/help/_help_projectsettings.html:78
+#: appli/templates/v2/project/projectsettings.html:132
 msgid "Formulae"
 msgstr ""
 
@@ -1225,60 +1241,64 @@ msgid "Pending"
 msgstr ""
 
 #: appli/gui/jobs/staticlistes.py:6
+msgid "Starting"
+msgstr ""
+
+#: appli/gui/jobs/staticlistes.py:7
 msgid "Running"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:7 appli/templates/v2/jobs/show.html:68
+#: appli/gui/jobs/staticlistes.py:8 appli/templates/v2/jobs/show.html:71
 msgid "Question"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:8 appli/templates/v2/partials/_error.html:3
+#: appli/gui/jobs/staticlistes.py:9 appli/templates/v2/partials/_error.html:3
 #: appli/templates/v2/security/_reply_forgotten.html:13
 #: appli/templates/v2/security/_reply_register.html:18
 msgid "Error"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:9
+#: appli/gui/jobs/staticlistes.py:10
 msgid "Done"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:14
+#: appli/gui/jobs/staticlistes.py:15
 msgid "Error on file upload"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:17
+#: appli/gui/jobs/staticlistes.py:18
 msgid "This job doesn't exist anymore, perhaps it was automatically purged"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:19
+#: appli/gui/jobs/staticlistes.py:20
 msgid "not known as a job UI type"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:20
+#: appli/gui/jobs/staticlistes.py:21
 msgid "no permission to import"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:22
+#: appli/gui/jobs/staticlistes.py:23
 msgid "no permission to upload"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:23
+#: appli/gui/jobs/staticlistes.py:24
 msgid "no file to upload"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:25
+#: appli/gui/jobs/staticlistes.py:26
 msgid "job_id error"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:26
+#: appli/gui/jobs/staticlistes.py:27
 msgid "No log file available for this job"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:27
+#: appli/gui/jobs/staticlistes.py:28
 msgid "no permission to list"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:28
+#: appli/gui/jobs/staticlistes.py:29
 msgid "this is an asynchronous process"
 msgstr ""
 
@@ -1290,7 +1310,7 @@ msgstr ""
 msgid "Import from a folder or zip file on the server"
 msgstr ""
 
-#: appli/gui/jobs/by_type/Import.py:300
+#: appli/gui/jobs/by_type/Import.py:297
 #, python-format
 msgid "The selected files and directories are in the folder %s in My Files."
 msgstr ""
@@ -1326,6 +1346,9 @@ msgstr ""
 #: appli/gui/project/projects_list_interface_json.py:59
 #: appli/gui/project/projects_list_interface_json.py:93
 #: appli/gui/project/projects_list_interface_json.py:109
+#: appli/templates/v2/explore/_map_sample.html:8
+#: appli/templates/v2/explore/index.html:20
+#: appli/templates/v2/explore/index.html:21
 #: appli/templates/v2/jobs/prediction_create_lstproj.html:34
 #: appli/templates/v2/project/merge.html:31
 #: appli/templates/v2/project/projectsettings.html:36
@@ -1347,11 +1370,11 @@ msgstr ""
 
 #: appli/gui/project/projects_list_interface_json.py:41
 #: appli/gui/project/projects_list_interface_json.py:71
-#: appli/gui/project/projects_list_interface_json.py:173
+#: appli/gui/project/projects_list_interface_json.py:174
 #: appli/templates/v2/collection/_settings_aggregated.html:33
-#: appli/templates/v2/help/_help_projectsettings.html:53
+#: appli/templates/v2/help/_help_projectsettings.html:57
 #: appli/templates/v2/project/_fullstats.html:73
-#: appli/templates/v2/project/projectsettings.html:60
+#: appli/templates/v2/project/projectsettings.html:69
 msgid "Access"
 msgstr ""
 
@@ -1395,7 +1418,7 @@ msgstr ""
 
 #: appli/gui/project/projects_list_interface_json.py:131
 #: appli/gui/project/projects_list_interface_json.py:158
-#: appli/gui/project/projects_list_interface_json.py:171
+#: appli/gui/project/projects_list_interface_json.py:172
 msgid "contact"
 msgstr ""
 
@@ -1412,7 +1435,7 @@ msgid "Individual volume"
 msgstr ""
 
 #: appli/gui/project/projects_list_interface_json.py:157
-#: appli/gui/project/projects_list_interface_json.py:170
+#: appli/gui/project/projects_list_interface_json.py:171
 msgid "status"
 msgstr ""
 
@@ -1426,7 +1449,7 @@ msgid "preset"
 msgstr ""
 
 #: appli/gui/project/projects_list_interface_json.py:161
-#: appli/gui/project/projects_list_interface_json.py:172
+#: appli/gui/project/projects_list_interface_json.py:173
 msgid "members"
 msgstr ""
 
@@ -1442,73 +1465,82 @@ msgstr ""
 msgid "Deep feature ext."
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:169
-#: appli/gui/project/projects_list_interface_json.py:179
+#: appli/gui/project/projects_list_interface_json.py:165
+#: appli/templates/v2/help/_help_projectsettings.html:32
+#: appli/templates/v2/project/projectsettings.html:60
+msgid "Image from which deep features are extracted"
+msgstr ""
+
+#: appli/gui/project/projects_list_interface_json.py:170
+#: appli/gui/project/projects_list_interface_json.py:180
 msgid "title"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:178
+#: appli/gui/project/projects_list_interface_json.py:179
 msgid "project id"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:180
+#: appli/gui/project/projects_list_interface_json.py:181
 msgid "category recast"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:181
+#: appli/gui/project/projects_list_interface_json.py:182
 msgid "documentation"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:182
+#: appli/gui/project/projects_list_interface_json.py:183
 msgid "recast id"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:195
+#: appli/gui/project/projects_list_interface_json.py:196
 msgid "Sample ID"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:198
+#: appli/gui/project/projects_list_interface_json.py:199
 msgid "used taxa"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:205
+#: appli/gui/project/projects_list_interface_json.py:206
+#: appli/templates/v2/explore/_map_sample.html:38
 #: appli/templates/v2/help/_help_jobs_prepare_data.html:73
 #: appli/templates/v2/project/_macrostats.html:23
 #: appli/templates/v2/project/_stats.html:57
 msgid "validated"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:206
+#: appli/gui/project/projects_list_interface_json.py:207
+#: appli/templates/v2/explore/_map_sample.html:38
 #: appli/templates/v2/help/_help_jobs_prepare_data.html:73
 #: appli/templates/v2/project/_macrostats.html:23
 #: appli/templates/v2/project/_stats.html:58
 msgid "dubious"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:207
+#: appli/gui/project/projects_list_interface_json.py:208
+#: appli/templates/v2/explore/_map_sample.html:38
 #: appli/templates/v2/help/_help_jobs_prepare_data.html:72
 #: appli/templates/v2/project/_macrostats.html:23
 #: appli/templates/v2/project/_stats.html:59
 msgid "predicted"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:209
+#: appli/gui/project/projects_list_interface_json.py:210
 #: appli/templates/v2/project/_macrostats.html:23
 msgid "none"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:244
-#: appli/gui/project/projects_list_interface_json.py:256
-#: appli/gui/project/projects_list_interface_json.py:275
-#: appli/gui/project/projects_list_interface_json.py:282
+#: appli/gui/project/projects_list_interface_json.py:245
+#: appli/gui/project/projects_list_interface_json.py:257
+#: appli/gui/project/projects_list_interface_json.py:277
+#: appli/gui/project/projects_list_interface_json.py:284
 msgid "select"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:468
+#: appli/gui/project/projects_list_interface_json.py:470
 msgid "Request Access"
 msgstr ""
 
-#: appli/gui/project/projects_list_interface_json.py:469
+#: appli/gui/project/projects_list_interface_json.py:471
 #: appli/templates/v2/partials/_collection_nav.html:48
 #: appli/templates/v2/partials/_project_nav.html:56
 msgid "Settings"
@@ -1993,6 +2025,7 @@ msgstr ""
 
 #: appli/templates/v2/admin/_personslistcontainer.html:13
 #: appli/templates/v2/collection/_listcontainer.html:20
+#: appli/templates/v2/explore/_map_projects_table.html:4
 #: appli/templates/v2/project/_fullstats.html:94
 #: appli/templates/v2/project/_listcontainer.html:21
 msgid "Please wait"
@@ -2000,6 +2033,7 @@ msgstr ""
 
 #: appli/templates/v2/admin/_personslistcontainer.html:13
 #: appli/templates/v2/collection/_listcontainer.html:20
+#: appli/templates/v2/explore/_map_projects_table.html:4
 #: appli/templates/v2/project/_fullstats.html:94
 #: appli/templates/v2/project/_listcontainer.html:21
 msgid "Data loaded. Displaying..."
@@ -2048,7 +2082,7 @@ msgstr ""
 #: appli/templates/v2/collection/settings.html:106
 #: appli/templates/v2/guests/_guest.html:47
 #: appli/templates/v2/organizations/_organization.html:21
-#: appli/templates/v2/project/projectsettings.html:136
+#: appli/templates/v2/project/projectsettings.html:145
 #: appli/templates/v2/users/_user.html:101
 msgid "Save"
 msgstr ""
@@ -2160,14 +2194,14 @@ msgid "Add"
 msgstr ""
 
 #: appli/templates/v2/collection/_settings_aggregated.html:5
-#: appli/templates/v2/help/_help_projectsettings.html:32
+#: appli/templates/v2/help/_help_projectsettings.html:36
 #: appli/templates/v2/project/_stats.html:42
-#: appli/templates/v2/project/projectsettings.html:73
+#: appli/templates/v2/project/projectsettings.html:82
 msgid "Definition of preset for manual sorting"
 msgstr ""
 
 #: appli/templates/v2/collection/_settings_aggregated.html:15
-#: appli/templates/v2/project/projectsettings.html:85
+#: appli/templates/v2/project/projectsettings.html:94
 msgid "Fields available for sorting & Display In the manual classification page"
 msgstr ""
 
@@ -2182,18 +2216,18 @@ msgstr ""
 #: appli/templates/v2/collection/_settings_aggregated.html:50
 #: appli/templates/v2/project/_fullstats.html:82
 #: appli/templates/v2/project/macros.html:37
-#: appli/templates/v2/project/projectsettings.html:96
+#: appli/templates/v2/project/projectsettings.html:105
 msgid "Privilege"
 msgstr ""
 
 #: appli/templates/v2/collection/_settings_aggregated.html:76
-#: appli/templates/v2/project/projectsettings.html:120
+#: appli/templates/v2/project/projectsettings.html:129
 msgid "New privilege"
 msgstr ""
 
 #: appli/templates/v2/collection/_settings_aggregated.html:78
-#: appli/templates/v2/help/_help_projectsettings.html:76
-#: appli/templates/v2/project/projectsettings.html:128
+#: appli/templates/v2/help/_help_projectsettings.html:80
+#: appli/templates/v2/project/projectsettings.html:137
 msgid "Mapping"
 msgstr ""
 
@@ -2295,6 +2329,11 @@ msgid "new collection"
 msgstr ""
 
 #: appli/templates/v2/collection/settings.html:22
+#: appli/templates/v2/project/projectsettings.html:26
+msgid "No tab, no leading or trailing space"
+msgstr ""
+
+#: appli/templates/v2/collection/settings.html:22
 #: appli/templates/v2/project/projectsettings.html:25
 msgid "a title is required"
 msgstr ""
@@ -2370,6 +2409,131 @@ msgstr ""
 
 #: appli/templates/v2/collection/settings.html:106
 msgid "Cancel, back to collection list "
+msgstr ""
+
+#: appli/templates/v2/explore/_images_grid.html:7
+msgid "Object details"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:20
+msgid "Lat/Lon"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:21
+msgid "Depth"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:22
+msgid "Date time"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:37
+msgid "Objects"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:38
+#: appli/templates/v2/project/_stats.html:60
+msgid "unclassified"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:42
+#, python-format
+msgid "%(nb)s taxa"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:50
+#, python-format
+msgid "%(nb)s displayed of %(total)s validated objects"
+msgstr ""
+
+#: appli/templates/v2/explore/_map_sample.html:52
+msgid "No validated object in this sample."
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:6
+#: appli/templates/v2/partials/_navuser.html:25
+msgid "Explore"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:7
+msgid ""
+"Click on a sample to display its taxonomy statistics. Shift+click or "
+"Ctrl+drag (Cmd+drag on Mac) to select several samples and list their "
+"projects."
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:13
+msgid "Filters"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:17
+msgid "Search a project"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:24
+msgid "North"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:28
+msgid "South"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:32
+msgid "West"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:36
+msgid "East"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:40
+msgid "Apply"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:41
+msgid "Reset"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:45
+#: appli/templates/v2/explore/index.html:53
+msgid "samples"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:46
+#: appli/templates/v2/help/_help_my_files.html:16
+msgid "Remove"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:52
+#: appli/templates/v2/explore/index.html:54
+#: appli/templates/v2/jobs/subset_create.html:29
+msgid "sample"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:54
+msgid "grouped samples, size and color by number"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:54
+msgid "selected"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:58
+msgid "World"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:58
+msgid "Arctic"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:58
+msgid "Antarctic"
+msgstr ""
+
+#: appli/templates/v2/explore/index.html:61
+msgid ""
+"Displaying the map requires an Internet access to "
+"https://cdnjs.cloudflare.com and https://cdn.jsdelivr.net"
 msgstr ""
 
 #: appli/templates/v2/guests/_guest.html:11
@@ -3277,10 +3441,6 @@ msgid "Drag & drop the file or directory."
 msgstr ""
 
 #: appli/templates/v2/help/_help_my_files.html:16
-msgid "Remove"
-msgstr ""
-
-#: appli/templates/v2/help/_help_my_files.html:16
 msgid ""
 "Click on the trash icon <i class=\"icon icon-trash-sm\"></i> next to the "
 "directory or file name or Drag & drop it in the trash directory."
@@ -3404,17 +3564,17 @@ msgid ""
 msgstr ""
 
 #: appli/templates/v2/help/_help_project_stats.html:10
-#: appli/templates/v2/help/_help_projectsettings.html:62
+#: appli/templates/v2/help/_help_projectsettings.html:66
 msgid "Annotators can classify objects."
 msgstr ""
 
 #: appli/templates/v2/help/_help_project_stats.html:11
-#: appli/templates/v2/help/_help_projectsettings.html:63
+#: appli/templates/v2/help/_help_projectsettings.html:67
 msgid "Managers can import and delete data, as well as change project settings."
 msgstr ""
 
 #: appli/templates/v2/help/_help_project_stats.html:12
-#: appli/templates/v2/help/_help_projectsettings.html:64
+#: appli/templates/v2/help/_help_projectsettings.html:68
 msgid ""
 "The contact person is a Manager, displayed in the project table and "
 "serving as the contact point for other users and EcoTaxa's managers."
@@ -3528,7 +3688,7 @@ msgid ""
 msgstr ""
 
 #: appli/templates/v2/help/_help_projectsettings.html:16
-#: appli/templates/v2/project/projectsettings.html:83
+#: appli/templates/v2/project/projectsettings.html:92
 msgid "Pick sorting fields from other projects"
 msgstr ""
 
@@ -3537,7 +3697,7 @@ msgid "Replace sorting fields by sorting fields of another project."
 msgstr ""
 
 #: appli/templates/v2/help/_help_projectsettings.html:17
-#: appli/templates/v2/project/projectsettings.html:92
+#: appli/templates/v2/project/projectsettings.html:101
 msgid "Pick privileges from other projects"
 msgstr ""
 
@@ -3560,142 +3720,151 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:33
+#: appli/templates/v2/help/_help_projectsettings.html:32
+msgid ""
+"Use image at this position (following imgrank) for predictions. If you "
+"change it, existing computed features will be\n"
+"    erased.\n"
+"    <br>New features will be recomputed during the next automatic "
+"classification."
+msgstr ""
+
+#: appli/templates/v2/help/_help_projectsettings.html:37
 msgid ""
 "The PRESET tool permits to create a pre-defined list of categories for "
 "the sorting of the images from\n"
 "    the project"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:36
+#: appli/templates/v2/help/_help_projectsettings.html:40
 msgid ""
 "The list can be directly copied from another project (use Pick from other"
 " projects)"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:37
+#: appli/templates/v2/help/_help_projectsettings.html:41
 msgid "New categories can be added using the auto completion function"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:38
+#: appli/templates/v2/help/_help_projectsettings.html:42
 msgid "Sorting Tools"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:39
+#: appli/templates/v2/help/_help_projectsettings.html:43
 msgid ""
 "Format : Var=var_name (Var : imported variable, var_name : displayed "
 "variable name)\n"
 "        <br>Example : depth_min=minimum depth [m] where"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:42
+#: appli/templates/v2/help/_help_projectsettings.html:46
 msgid "depth_min is the variable from the imported TSV file"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:43
+#: appli/templates/v2/help/_help_projectsettings.html:47
 msgid "minimum depth [m] is the displayed name"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:45
+#: appli/templates/v2/help/_help_projectsettings.html:49
 msgid "Notes :"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:47
+#: appli/templates/v2/help/_help_projectsettings.html:51
 msgid "the table can be copied from another project (opened in a different tab)"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:48
+#: appli/templates/v2/help/_help_projectsettings.html:52
 msgid "only LOWER CASE"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:53
+#: appli/templates/v2/help/_help_projectsettings.html:57
 msgid ""
 "Project access combines the previous project properties of visibility and"
 " license."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:54
+#: appli/templates/v2/help/_help_projectsettings.html:58
 msgid "Only members can view project objects."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:54
+#: appli/templates/v2/help/_help_projectsettings.html:58
 msgid ""
 "The user must have \"viewer privilege\" on the project to see the project"
 " objects."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:54
+#: appli/templates/v2/help/_help_projectsettings.html:58
 msgid "Registered EcoTaxa users can view all project objects."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:56
+#: appli/templates/v2/help/_help_projectsettings.html:60
 #: appli/templates/v2/project/_stats.html:25
-#: appli/templates/v2/project/projectsettings.html:91
+#: appli/templates/v2/project/projectsettings.html:100
 msgid "Privileges"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:57
+#: appli/templates/v2/help/_help_projectsettings.html:61
 msgid "The roles in short"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:59
+#: appli/templates/v2/help/_help_projectsettings.html:63
 msgid ""
 "Viewers can view the project even when it is private; the project is "
 "listed in their project\n"
 "      list."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/help/_help_projectsettings.html:71
 msgid "A selected manager contact is required for each project."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/help/_help_projectsettings.html:71
 msgid "A \"Contact\" member cannot be deleted."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:67
+#: appli/templates/v2/help/_help_projectsettings.html:71
 msgid "Select another contact and modify this member privilege to delete it."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:68
+#: appli/templates/v2/help/_help_projectsettings.html:72
 msgid "All members in the privileges list must have a privilege checked"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:69
+#: appli/templates/v2/help/_help_projectsettings.html:73
 msgid "Members with \"Manage\" privilege cannot be deleted."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:70
+#: appli/templates/v2/help/_help_projectsettings.html:74
 msgid ""
 "The list must at least contain one member with \"Manage\" and \"Contact\""
 " attributes."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:71
+#: appli/templates/v2/help/_help_projectsettings.html:75
 msgid "privileges are sorted by roles and user name"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:76
+#: appli/templates/v2/help/_help_projectsettings.html:80
 msgid ""
 "List of the project free cols, there are free cols in the object, sample,"
 " acquisition and process sections."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:77
+#: appli/templates/v2/help/_help_projectsettings.html:81
 msgid ""
 "The list display the free column name and its associated column "
 "identifier in the database."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:79
+#: appli/templates/v2/help/_help_projectsettings.html:83
 msgid "List of collections to which the project belongs."
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:79
+#: appli/templates/v2/help/_help_projectsettings.html:83
 msgid "Full help about Collections"
 msgstr ""
 
-#: appli/templates/v2/help/_help_projectsettings.html:80
+#: appli/templates/v2/help/_help_projectsettings.html:84
 msgid "collections."
 msgstr ""
 
@@ -3860,12 +4029,12 @@ msgid "Not available for now."
 msgstr ""
 
 #: appli/templates/v2/jobs/_cleanresult.html:1
-#: appli/templates/v2/jobs/listall.html:41
+#: appli/templates/v2/jobs/listall.html:45
 msgid "Cleaning process"
 msgstr ""
 
 #: appli/templates/v2/jobs/_cleanresult.html:1
-#: appli/templates/v2/jobs/listall.html:41
+#: appli/templates/v2/jobs/listall.html:45
 msgid "jobs cleaned"
 msgstr ""
 
@@ -4092,86 +4261,86 @@ msgid ""
 msgstr ""
 
 #: appli/templates/v2/jobs/jobcleaned.html:7
-#: appli/templates/v2/jobs/show.html:42
+#: appli/templates/v2/jobs/show.html:45
 msgid "Back to collection"
 msgstr ""
 
 #: appli/templates/v2/jobs/jobcleaned.html:9
-#: appli/templates/v2/jobs/show.html:43
+#: appli/templates/v2/jobs/show.html:46
 #: appli/templates/v2/project/massannotation.html:102
 #: appli/templates/v2/project/resettopredicted.html:31
 msgid "Back to project"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:30
+#: appli/templates/v2/jobs/listall.html:34
 msgid "Task count"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:30
+#: appli/templates/v2/jobs/listall.html:34
 msgid "all users tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:30
+#: appli/templates/v2/jobs/listall.html:34
 msgid "user tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:33
+#: appli/templates/v2/jobs/listall.html:37
 msgid "You are about to clean all done tasks of the list"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:33
+#: appli/templates/v2/jobs/listall.html:37
 msgid "Clean all Done"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:34
+#: appli/templates/v2/jobs/listall.html:38
 msgid "You are about to clean all error tasks of the list"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:34
+#: appli/templates/v2/jobs/listall.html:38
 msgid "Clean all Error"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:35
+#: appli/templates/v2/jobs/listall.html:39
 msgid "You are about to clean all tasks of the list"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:35
+#: appli/templates/v2/jobs/listall.html:39
 msgid "Clean all"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:38
+#: appli/templates/v2/jobs/listall.html:42
 msgid "See user tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:38
+#: appli/templates/v2/jobs/listall.html:42
 msgid "See all users tasks"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:48
+#: appli/templates/v2/jobs/listall.html:52
 msgid "Task type"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:49 appli/templates/v2/jobs/show.html:57
+#: appli/templates/v2/jobs/listall.html:53 appli/templates/v2/jobs/show.html:60
 msgid "Owner"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:50 appli/templates/v2/jobs/show.html:65
+#: appli/templates/v2/jobs/listall.html:54 appli/templates/v2/jobs/show.html:68
 msgid "State"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:51 appli/templates/v2/jobs/show.html:77
+#: appli/templates/v2/jobs/listall.html:55 appli/templates/v2/jobs/show.html:80
 msgid "Step"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:53 appli/templates/v2/jobs/show.html:86
+#: appli/templates/v2/jobs/listall.html:57 appli/templates/v2/jobs/show.html:89
 msgid "Message"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:55
+#: appli/templates/v2/jobs/listall.html:59
 msgid "Last update"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:63
+#: appli/templates/v2/jobs/listall.html:67
 msgid "Task"
 msgstr ""
 
@@ -4261,73 +4430,77 @@ msgstr ""
 msgid "Next: Choose objects in selected projects"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:33
+#: appli/templates/v2/jobs/show.html:36
 msgid ""
 "This task has errors. Check the error messages below, fix these errors, "
 "go back to your project and restart your job."
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:40
+#: appli/templates/v2/jobs/show.html:43
 msgid "Clean task data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:41
+#: appli/templates/v2/jobs/show.html:43
+msgid "Interrupt task"
+msgstr ""
+
+#: appli/templates/v2/jobs/show.html:44
 msgid "Back to tasks list"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:49
+#: appli/templates/v2/jobs/show.html:52
 msgid "Task ID"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:53
+#: appli/templates/v2/jobs/show.html:56
 msgid "Class"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:61
+#: appli/templates/v2/jobs/show.html:64
 msgid "Object"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:66
+#: appli/templates/v2/jobs/show.html:69
 msgid " waiting for an answer"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:71
+#: appli/templates/v2/jobs/show.html:74
 msgid "Force restart"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:81
+#: appli/templates/v2/jobs/show.html:84
 msgid "Progress"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:87 appli/templates/v2/jobs/show.html:104
+#: appli/templates/v2/jobs/show.html:90 appli/templates/v2/jobs/show.html:107
 msgid "Hide"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:87
+#: appli/templates/v2/jobs/show.html:90
 msgid " all errors"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:96
+#: appli/templates/v2/jobs/show.html:99
 msgid "Warnings"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:104
+#: appli/templates/v2/jobs/show.html:107
 msgid "internal details"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:106
+#: appli/templates/v2/jobs/show.html:109
 msgid "Input Parameters"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:110
+#: appli/templates/v2/jobs/show.html:113
 msgid "Question Data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:114
+#: appli/templates/v2/jobs/show.html:117
 msgid "Answer Data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:118
+#: appli/templates/v2/jobs/show.html:121
 msgid "View log file"
 msgstr ""
 
@@ -4361,10 +4534,6 @@ msgstr ""
 
 #: appli/templates/v2/jobs/subset_create.html:29
 msgid "category"
-msgstr ""
-
-#: appli/templates/v2/jobs/subset_create.html:29
-msgid "sample"
 msgstr ""
 
 #: appli/templates/v2/jobs/subset_create.html:29
@@ -4441,10 +4610,6 @@ msgstr ""
 
 #: appli/templates/v2/my_files/_list.html:1
 msgid "Content over "
-msgstr ""
-
-#: appli/templates/v2/my_files/_list.html:2
-msgid " is sent in chunks."
 msgstr ""
 
 #: appli/templates/v2/my_files/_list.html:2
@@ -4600,8 +4765,8 @@ msgstr ""
 #: appli/templates/v2/project/_formulae.html:24
 #: appli/templates/v2/project/_formulae.html:28
 #: appli/templates/v2/project/projectsettings.html:31
-#: appli/templates/v2/project/projectsettings.html:60
-#: appli/templates/v2/project/projectsettings.html:129
+#: appli/templates/v2/project/projectsettings.html:69
+#: appli/templates/v2/project/projectsettings.html:138
 msgid "new"
 msgstr ""
 
@@ -4750,10 +4915,6 @@ msgstr ""
 
 #: appli/templates/v2/partials/_navuser.html:25
 msgid "Browse Taxonomy"
-msgstr ""
-
-#: appli/templates/v2/partials/_navuser.html:25
-msgid "Explore"
 msgstr ""
 
 #: appli/templates/v2/partials/_navuser.html:25
@@ -5017,10 +5178,6 @@ msgstr ""
 
 #: appli/templates/v2/project/_stats.html:55
 msgid "Classification summary"
-msgstr ""
-
-#: appli/templates/v2/project/_stats.html:60
-msgid "unclassified"
 msgstr ""
 
 #: appli/templates/v2/project/editdatamass.html:7
@@ -5404,6 +5561,11 @@ msgid "new project"
 msgstr ""
 
 #: appli/templates/v2/project/projectsettings.html:52
+#: appli/templates/v2/project/projectsettings.html:61
+msgid "Existing features will be erased"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:52
 msgid "Suggested for"
 msgstr ""
 
@@ -5411,27 +5573,67 @@ msgstr ""
 msgid "Other networks"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:69
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "first"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "second"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "third"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "fourth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "fifth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "sixth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "seventh"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "eighth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "ninth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:63
+msgid "tenth"
+msgstr ""
+
+#: appli/templates/v2/project/projectsettings.html:78
 msgid "Taxonomy"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:71
+#: appli/templates/v2/project/projectsettings.html:80
 msgid "Pick taxonomy from other projects"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:74
+#: appli/templates/v2/project/projectsettings.html:83
 msgid "select a category"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:82
+#: appli/templates/v2/project/projectsettings.html:91
 msgid "Sorting tools"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:124
+#: appli/templates/v2/project/projectsettings.html:133
 msgid "Pick formulae from other projects"
 msgstr ""
 
-#: appli/templates/v2/project/projectsettings.html:136
+#: appli/templates/v2/project/projectsettings.html:145
 msgid "Cancel, back to project "
 msgstr ""
 
@@ -6706,5 +6908,8 @@ msgstr ""
 #~ msgstr ""
 
 #~ msgid "Could not put back in their place, kept in %s:"
+#~ msgstr ""
+
+#~ msgid " is sent in chunks."
 #~ msgstr ""
 
