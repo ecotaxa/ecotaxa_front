@@ -9,7 +9,7 @@ from appli.jobs.Job import Job
 from appli.utils import ApiClient, DecodeEqualList, EncodeEqualList
 from to_back.ecotaxa_cli_py import ApiException, ObjectsApi, ObjectSetQueryRsp, ProjectSetColumnStatsModel, \
     ProjectTaxoStatsModel, PredictionReq, PredictionRsp
-from to_back.ecotaxa_cli_py.api import ProjectsApi, TaxonomyTreeApi
+from to_back.ecotaxa_cli_py.api import ProjectsApi, TaxonomyTreeApi, JobsApi
 from to_back.ecotaxa_cli_py.models import TaxonModel, ProjectModel, JobModel
 
 
@@ -174,7 +174,19 @@ class PredictionJob(Job):
                                deep_features=target_prj.cnn_network_id,
                                filters_info=filters_html,
                                filt_title=title_filter, filt_features_nbr=filt_featurenbr,
-                               filt_instrum=instrument_filter)
+                               filt_instrum=instrument_filter,
+                               prediction_running=cls.has_running_or_pending_prediction(target_prj.projid))
+
+    @classmethod
+    def has_running_or_pending_prediction(cls, proj_id: int) -> bool:
+        with ApiClient(JobsApi, request) as api:
+            try:
+                nb_unfinished: int = api.count_unfinished_prediction_jobs(
+                    project_id=proj_id
+                )
+            except ApiException:
+                return False
+        return nb_unfinished > 0
 
     #################################################################################################
 

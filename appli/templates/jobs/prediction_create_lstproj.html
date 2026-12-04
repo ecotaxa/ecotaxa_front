@@ -3,6 +3,11 @@
 
 {% block body %}
   <h3>PREDICTION: Choice of Learning Set data source</h3>
+  {% if prediction_running %}
+    <div class="alert alert-warning" role="alert">
+      A prediction is already running or pending for this project. Your prediction may fail or overwrite it, if it targets the same objects. Continue at your own risk.
+    </div>
+  {% endif %}
   {{ filters_info|safe }}
 
   <div class="row">

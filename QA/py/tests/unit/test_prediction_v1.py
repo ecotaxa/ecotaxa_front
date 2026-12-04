@@ -1,8 +1,8 @@
 import pytest
 from flask import g
 
-from fakes import make_project, model
-from to_back.ecotaxa_cli_py.api import ObjectsApi, ProjectsApi
+from fakes import api_exception, make_project, model
+from to_back.ecotaxa_cli_py.api import JobsApi, ObjectsApi, ProjectsApi
 from to_back.ecotaxa_cli_py.models import ObjectSetQueryRsp, ProjectSetColumnStatsModel
 
 
@@ -121,3 +121,53 @@ def test_create_or_update_validation_error_back_link(app, backend):
     assert "You must select some features" in html
     assert "<a href='javascript:history.back();'>Back</a>" in html
     assert "href='#'" not in html
+
+
+def _setup_lstproj_backend(backend, unfinished_count=0):
+    proj = make_project(1, instrument="UVP5", cnn_network_id="uvp6")
+    backend.on(ProjectsApi, "project_query", returns=proj)
+    backend.on(ProjectsApi, "search_projects", returns=[])
+    return backend.on(JobsApi, "count_unfinished_prediction_jobs", returns=unfinished_count)
+
+
+WARNING_TEXT = (
+    "A prediction is already running or pending for this project. "
+    "Your prediction may fail or overwrite it, if it targets the same objects. "
+    "Continue at your own risk."
+)
+
+
+@pytest.mark.parametrize("unfinished_count", [1, 2])
+def test_base_projects_select_page_warns_on_running_or_pending_prediction(app, backend, unfinished_count):
+    from appli.jobs.by_type.Prediction import PredictionJob
+
+    count_mock = _setup_lstproj_backend(backend, unfinished_count=unfinished_count)
+    with app.test_request_context("/Job/Create/Prediction?projid=1", method="GET"):
+        html = PredictionJob.base_projects_select_page()
+
+    count_mock.assert_called_once_with(project_id=1)
+    assert WARNING_TEXT in html
+    assert 'class="alert alert-warning"' in html
+    assert html.index("Choice of Learning Set data source") < html.index(WARNING_TEXT)
+
+
+def test_base_projects_select_page_no_warning_when_no_active_prediction(app, backend):
+    from appli.jobs.by_type.Prediction import PredictionJob
+
+    count_mock = _setup_lstproj_backend(backend, unfinished_count=0)
+    with app.test_request_context("/Job/Create/Prediction?projid=1", method="GET"):
+        html = PredictionJob.base_projects_select_page()
+
+    count_mock.assert_called_once_with(project_id=1)
+    assert WARNING_TEXT not in html
+
+
+def test_base_projects_select_page_handles_jobs_api_error(app, backend):
+    from appli.jobs.by_type.Prediction import PredictionJob
+
+    _setup_lstproj_backend(backend)
+    backend.on(JobsApi, "count_unfinished_prediction_jobs", raises=api_exception(500))
+    with app.test_request_context("/Job/Create/Prediction?projid=1", method="GET"):
+        html = PredictionJob.base_projects_select_page()
+
+    assert WARNING_TEXT not in html
