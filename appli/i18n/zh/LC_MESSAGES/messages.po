@@ -461,8 +461,8 @@ msgid "Error in project creation"
 msgstr "创建项目中出错"
 
 #: appli/gui/staticlistes.py:116
-msgid "SCN features erased"
-msgstr "SCN特性删除"
+msgid "SCN features will be regenerated in an empty prediction"
+msgstr ""
 
 #: appli/gui/staticlistes.py:118
 msgid "Member already registered with differents privileges "

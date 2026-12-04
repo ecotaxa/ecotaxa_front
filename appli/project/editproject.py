@@ -89,7 +89,7 @@ def PrjEdit(PrjId, privs_only=False):
             target_proj.visible = gvp("visible") == "Y"
 
         if previous_cnn != target_proj.cnn_network_id:
-            flash("SCN features erased", "success")
+            flash("SCN features will be regenerated in an empty prediction", "success")
             do_update = True
         # process members privileges results - members_by_right is empty as backend records are deleted on every update
         do_update = True

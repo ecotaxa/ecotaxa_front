@@ -113,7 +113,7 @@ py_messages = dict(
             "The instrument has changed, please select a deep feature extractor fit for this instrument."
         ),
         "errorprojectcreate": _("Error in project creation"),
-        "scnerased": _("SCN features erased"),
+        "scnerased": _("SCN features will be regenerated in an empty prediction"),
         "memberexistdifferentpriv": _(
             "Member already registered with differents privileges "
         ),

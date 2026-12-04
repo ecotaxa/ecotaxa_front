@@ -435,7 +435,7 @@ msgid "Error in project creation"
 msgstr ""
 
 #: appli/gui/staticlistes.py:116
-msgid "SCN features erased"
+msgid "SCN features will be regenerated in an empty prediction"
 msgstr ""
 
 #: appli/gui/staticlistes.py:118
