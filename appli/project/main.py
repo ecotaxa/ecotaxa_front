@@ -1015,11 +1015,31 @@ def prjGetClassifTab(PrjId):
     # Public view is when the project is visible, but the current user has no right on it.
     publicViewMode = proj.highest_right == ""
 
-    # Get used taxa inside the project
-    with ApiClient(ProjectsApi, request) as api:
-        stats: List[ProjectTaxoStatsModel] = api.project_set_get_stats(
-            ids=str(proj.projid), taxa_ids="all"
+    # Current filters, sent by the page.
+    filtres: Dict[str, str] = {
+        col: request.values.get(col, "") for col in sharedfilter.FilterList
+    }
+    if publicViewMode:
+        filtres["statusfilter"] = "V"
+    has_filters = any(filtres.values())
+    if request.values.get("ForceRecalc", "") == "Y":
+        app.logger.warning(
+            "prjGetClassifTab project %s received filters: %s",
+            PrjId,
+            {name: value for name, value in filtres.items() if value},
         )
+
+    # Get used taxa inside the project, restricted to the current filters if any.
+    stats: List[ProjectTaxoStatsModel]
+    with ApiClient(ProjectsApi, request) as api:
+        if has_filters:
+            stats = api.project_set_get_stats_post(
+                ids=str(proj.projid),
+                project_filters=filtres,
+                taxa_ids="all",
+            )
+        else:
+            stats = api.project_set_get_stats(ids=str(proj.projid), taxa_ids="all")
     populated_taxa = {
         stat.used_taxa[0]: stat for stat in stats if stat.used_taxa[0] != -1
     }  # filter unclassified
