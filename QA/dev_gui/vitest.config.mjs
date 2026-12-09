@@ -1,8 +1,10 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
+import { firefox } from 'playwright';
 
 // Tests of dev_gui/src/modules. The modules and their dependencies stay in dev_gui
 // (dev_gui/node_modules must be installed); only the test tooling is installed here.
@@ -12,10 +14,12 @@ const devgui = path.resolve(here, '../../dev_gui');
 const fromDevGui = createRequire(path.join(devgui, 'package.json'));
 // production build output (npm run build in dev_gui): its CSS can be loaded by browser tests
 const dist = path.resolve(here, '../../appli/static/gui/dist');
+// Playwright's own Firefox build, if downloaded on this machine
+const hasFirefox = fs.existsSync(firefox.executablePath());
 
 // two test groups:
 // - unit: fast, simulated DOM (happy-dom) - pure logic and DOM building
-// - browser: real headless Chromium and Firefox - browser storage (OPFS), Workers, File, zip.js
+// - browser: real headless Chromium, and Firefox when available - browser storage (OPFS), Workers, File, zip.js
 export default defineConfig({
   resolve: {
     alias: {
@@ -122,12 +126,13 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            // Firefox has no showDirectoryPicker: folders come from <input webkitdirectory> (ecotaxa/ecotaxa#19)
+            // Firefox has no showDirectoryPicker: folders come from <input webkitdirectory> (ecotaxa/ecotaxa#19).
+            // It runs only where Playwright's Firefox is already there (not installed by CI).
             instances: [{
               browser: 'chromium'
-            }, {
+            }, ...(hasFirefox ? [{
               browser: 'firefox'
-            }],
+            }] : [])],
           },
         },
       },
