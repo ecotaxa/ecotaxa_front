@@ -2,7 +2,7 @@
 {% set mail_status = {True:_("Verified"),False:_("Waiting verification"), None:_("Not verified")}%}
 <div class="form-box"><label for="mail_status">{{_('Email status')}} <span class="ml-1 inline">{{mail_status[user.mail_status]}}</span></label>
 {%- if api_email_verification and user.id and user.id > 0 and user.mail_status != True and current_user.is_users_admin %}
-<div class="mt-1"><span class="button is-secondary text-sm" data-request="verificationmail" data-href="{{ url_for('gui_user_verification_mail', usrid=user.id) }}">{{ _('Resend verification mail') }}</span><div></div></div>
+<div class="mt-1"><span class="button is-secondary inverse text-xs px-2 py-0.5" data-request="verificationmail" data-href="{{ url_for('gui_user_verification_mail', usrid=user.id) }}">{{ _('Resend verification mail') }}</span><div></div></div>
 {%- endif %}
 </div><div class="form-box">
   <label for="status">{{ _('Status') }}</label>
