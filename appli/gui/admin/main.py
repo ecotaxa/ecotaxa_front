@@ -3,6 +3,7 @@ from flask import (
     request,
     url_for,
     render_template,
+    render_template_string,
     redirect,
     flash,
     make_response,
@@ -192,7 +193,10 @@ def gui_user_activate(
         if status_name != "" and status_name in ApiUserStatus.keys():
             user.status = ApiUserStatus[status_name]
         return render_template(
-            "v2/admin/activate.html", user=user, status_name=status_name
+            "v2/admin/activate.html",
+            user=user,
+            status_name=status_name,
+            api_email_verification=API_EMAIL_VERIFICATION,
         )
     from appli.gui.users.users import api_user_activate
 
@@ -210,6 +214,28 @@ def gui_user_activate(
     flash(message, typ)
     # show only user infos
     return redirect(url_for("gui_users_list_page", ids=usrid))
+
+
+# called by fetch (data-request) from the admin user pages - returns an alert
+@app.route("/gui/admin/users/<int:usrid>/verification_mail", methods=["GET"])
+@login_required
+@gui_roles_accepted(AdministratorLabel, UserAdministratorLabel)
+def gui_user_verification_mail(usrid: int) -> str:
+    from to_back.ecotaxa_cli_py.rest import ApiException
+    from appli.gui.users.users import make_person_response
+
+    try:
+        with ApiClient(UsersApi, request) as api:
+            api.resend_verification_mail(usrid)
+        typ, message = "success", _("Verification mail sent")
+    except ApiException as ae:
+        typ, message = "warning", make_person_response(None, "", ae)[1]
+    return render_template_string(
+        "{% from './v2/macros/macros.html' import alertbox with context %}"
+        "{{ alertbox(type=typ, message=message, extra={'small': True}) }}",
+        typ=typ,
+        message=message,
+    )
 
 
 @app.route("/gui/admin/users/create", methods=["GET", "POST"])
