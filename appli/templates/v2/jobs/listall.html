@@ -52,7 +52,6 @@
       <th data-sortable=true>{{_('Task type')}}</th>
       <th data-sortable=true>{{_('Owner')}}</th>
       <th data-sortable=true>{{_('State')}}</th>
-      <th>{{_('Step')}}</th>
       <th data-sortable=true>%</th>
       <th>{{_('Message')}}</th>
       <th data-sortable=true>{{_('Creation date')}}</th>
@@ -72,7 +71,6 @@
         </td>
         <td><a href="mailto:{{ jb.owner_id.email }}">{{ jb.owner.name }}</a></td>
         <td>{{ PutInLabel(jb) }}</td>
-        <td>{{ jb.step }}</td>
         <td class="whitespace-nowrap">{{ jb.progress_pct }} %</td>
         <td>{%- if jb.progress_msg|length>255-%}<div class="static-tip">{{jb.progress_msg}}</div>{%- else -%}{{ jb.progress_msg }}{%- endif -%}</td>
         <td>{{ jb.creation_date|datetime }}</td>

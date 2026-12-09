@@ -42,7 +42,6 @@
       <th>Task type</th>
       <th>Owner</th>
       <th>State</th>
-      <th>Step</th>
       <th width="60px">%</th>
       <th>Message</th>
       <th>Creation date</th>
@@ -62,7 +61,6 @@
         </td>
         <td><a href="mailto:{{ jb.owner_id.email }}">{{ jb.owner_id.name }}</a></td>
         <td>{{ PutInLabel(jb) }}</td>
-        <td>{{ jb.step }}</td>
         <td>{{ jb.progress_pct }} %</td>
         <td>{{ jb.progress_msg }}</td>
         <td>{{ jb.creation_date|datetime }}</td>
