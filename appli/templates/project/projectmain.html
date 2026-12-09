@@ -260,7 +260,7 @@
               </div>
               <div id="classiftabfooter" style="margin-top: 3px; margin-left:3px; padding-bottom: 6px;">
                 <a href="javascript:RefreshClassifTab(true);" class="btn btn-primary btn-xs" style="width: 45%;"
-                   title="It may slow the application.">Recalc. counts <span
+                   title="Align counts on filters.">Recalc. counts <span
                     class="glyphicon glyphicon-repeat"></span></a>
                 <button type="button" class="btn btn-xs btn-primary" id="zeroshowhide" onclick="ToggleZeroCount()"
                         data-show="0">
@@ -684,7 +684,9 @@
               req['ForceRecalc'] = 'Y';
           }
           // Launch a request to get table content
+          var $recalcIcon = $('#classiftabfooter .glyphicon-repeat').addClass('fa-spin');
           $("#categtree").load("/prjGetClassifTab/" + $("#projid").val(), req, function () {
+              $recalcIcon.removeClass('fa-spin');
               MakeCateTreeClickableDroppable();
               {#    Restore le surlignage jaune dans l'arbre #}
               if (RestoreHighLigthID) {
