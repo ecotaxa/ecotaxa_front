@@ -48,29 +48,36 @@
             <th>{{ a_ren.lineage | reverse | join(' &gt; ') | safe }}</th>
             <!-- The advised rename -->
             <tr>
-              <td colspan="2"><input type="radio" name="chc{{ a_ren.id }}" value="{{ a_ren.renm_id }}">
+              <td colspan="2"><label style="cursor: pointer;"><input type="radio" checked=1 name="chc{{ a_ren.id }}" value="{{ a_ren.renm_id }}">
                 With (advised)&nbsp;:&nbsp;
-                {{ advised.name }}
+                {{ advised.name }}</label>
               </td>
               <td> {{ advised.lineage | reverse | join(' &gt; ') | safe }}</td>
             </tr>
             <!-- The community renames -->
             {% if community %}
               <tr>
-                <td colspan="2"><input type="radio" name="chc{{ a_ren.id }}" value="{{ community.id }}">
+                <td colspan="2"><label style="cursor: pointer;"><input type="radio" name="chc{{ a_ren.id }}" value="{{ community.id }}">
                   With (chosen by others)&nbsp;:&nbsp;
-                  {{ community.name }}
+                  {{ community.name }}</label>
                 </td>
                 <td> {{ community.lineage | reverse | join(' &gt; ') | safe }}</td>
               </tr>
             {% endif %}
             <!-- Custom, free choice -->
             <tr id="{{ a_ren.id }}">
-              <td><input type="radio" name="chc{{ a_ren.id }}" id="cus{{ a_ren.id }}" value="?"> With&nbsp;:&nbsp;
+              <td><label style="cursor: pointer;"><input type="radio" name="chc{{ a_ren.id }}" id="cus{{ a_ren.id }}" value="0"> With&nbsp;:&nbsp;</label>
               </td>
               <td>
                 <select name="sel{{ a_ren.id }}" data-from="{{ a_ren.id }}" class="taxo_sel">
                 </select>
+              </td>
+              <td></td>
+            </tr>
+            <!-- Do not replace -->
+            <tr>
+              <td colspan="2"><label style="cursor: pointer;"><input type="radio" name="chc{{ a_ren.id }}" value="0">
+                Do not replace (decide later)</label>
               </td>
               <td></td>
             </tr>
@@ -133,6 +140,12 @@
             $(taxo_sel).on("select2:select", function (evt) {
                 var sel = $(taxo_sel).val();
                 show_lineage(from_id, sel);
+            });
+            $(taxo_sel).on("select2:open", function (evt) {
+                $("#cus" + from_id).prop("checked", true);
+            });
+            $(taxo_sel).next(".select2-container").on("focusin", function (evt) {
+                $("#cus" + from_id).prop("checked", true);
             });
         });
 

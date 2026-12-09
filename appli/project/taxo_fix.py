@@ -30,7 +30,9 @@ def deprecation_management(prj_id):
         reclassifs = []
         for a_key, a_val in posted.items():
             if a_key.startswith("chc"):
-                reclassifs.append((int(a_key[3:]), int(a_val)))
+                tgt_id = int(a_val)
+                if tgt_id != 0:
+                    reclassifs.append((int(a_key[3:]), tgt_id))
         # Build a reclassify query for each valid (src, tgt) pair
         # Call each reclassif
         nb_objs = 0
