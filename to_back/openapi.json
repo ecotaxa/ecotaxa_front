@@ -2,7 +2,7 @@
   "openapi":"3.0.2",
   "info":{
     "title":"EcoTaxa",
-    "version":"0.0.59"
+    "version":"0.0.61"
   },
   "servers":[
     {
@@ -839,6 +839,55 @@
             }
           }
         },
+        "responses":{
+          "200":{
+            "description":"Successful Response",
+            "content":{
+              "application/json":{
+                "schema":{}
+              }
+            }
+          },
+          "422":{
+            "description":"Validation Error",
+            "content":{
+              "application/json":{
+                "schema":{
+                  "$ref":"#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/verification_mail":{
+      "post":{
+        "tags":[
+          "users"
+        ],
+        "summary":"Resend Verification Mail",
+        "description":"**Send again the email verification mail** to a user whose email is not verified, return **NULL upon success.**\n\n🔒 Users administrator only. Refused while the previous verification mail has not expired.",
+        "operationId":"resend_verification_mail",
+        "security":[
+          {
+            "BearerOrCookieAuth":[]
+          }
+        ],
+        "parameters":[
+          {
+            "name":"user_id",
+            "in":"path",
+            "required":true,
+            "schema":{
+              "type":"integer",
+              "description":"Internal, the unique numeric id of this user.",
+              "title":"User Id",
+              "example":1
+            },
+            "description":"Internal, the unique numeric id of this user."
+          }
+        ],
         "responses":{
           "200":{
             "description":"Successful Response",
@@ -2896,6 +2945,82 @@
                     "$ref":"#/components/schemas/ProjectTaxoStatsModel"
                   },
                   "title":"Response Project Set Get Stats"
+                }
+              }
+            }
+          },
+          "422":{
+            "description":"Validation Error",
+            "content":{
+              "application/json":{
+                "schema":{
+                  "$ref":"#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post":{
+        "tags":[
+          "projects"
+        ],
+        "summary":"Project Set Get Stats Post",
+        "description":"**Returns projects statistics**, i.e. used taxa and classification states, with filters in the JSON body.",
+        "operationId":"project_set_get_stats_post",
+        "security":[
+          {
+            "BearerOrCookieAuth":[]
+          }
+        ],
+        "parameters":[
+          {
+            "name":"ids",
+            "in":"query",
+            "required":true,
+            "schema":{
+              "type":"string",
+              "title":"Ids",
+              "description":"String containing the list of one or more project id separated by non-num char. \n \n **If several ids are provided**, one stat record will be returned per project.",
+              "example":"1"
+            },
+            "description":"String containing the list of one or more project id separated by non-num char. \n \n **If several ids are provided**, one stat record will be returned per project."
+          },
+          {
+            "name":"taxa_ids",
+            "in":"query",
+            "required":false,
+            "schema":{
+              "type":"string",
+              "title":"Taxa Ids",
+              "description":"**If several taxa_ids are provided**, one stat record will be returned per requested taxa, if populated.\n \n **If taxa_ids is all**, all valued taxa in the project(s) are returned.",
+              "default":"",
+              "example":"all"
+            },
+            "description":"**If several taxa_ids are provided**, one stat record will be returned per requested taxa, if populated.\n \n **If taxa_ids is all**, all valued taxa in the project(s) are returned."
+          }
+        ],
+        "requestBody":{
+          "required":true,
+          "content":{
+            "application/json":{
+              "schema":{
+                "$ref":"#/components/schemas/ProjectFilters"
+              }
+            }
+          }
+        },
+        "responses":{
+          "200":{
+            "description":"Successful Response",
+            "content":{
+              "application/json":{
+                "schema":{
+                  "type":"array",
+                  "items":{
+                    "$ref":"#/components/schemas/ProjectTaxoStatsModel"
+                  },
+                  "title":"Response Project Set Get Stats Post"
                 }
               }
             }
@@ -6887,6 +7012,58 @@
         }
       }
     },
+    "/jobs/unfinished_predictions":{
+      "get":{
+        "tags":[
+          "jobs"
+        ],
+        "summary":"Count Unfinished Prediction Jobs",
+        "description":"**Return the number of unfinished Prediction jobs** targeting the given project.\n\nA job is unfinished unless it is Finished or in Error.\n\nAny authenticated user is allowed, regardless of their rights on the project.",
+        "operationId":"count_unfinished_prediction_jobs",
+        "security":[
+          {
+            "BearerOrCookieAuth":[]
+          }
+        ],
+        "parameters":[
+          {
+            "name":"project_id",
+            "in":"query",
+            "required":true,
+            "schema":{
+              "type":"integer",
+              "title":"Project Id",
+              "description":"Internal, numeric id of the project targeted by the jobs.",
+              "example":1
+            },
+            "description":"Internal, numeric id of the project targeted by the jobs."
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"Successful Response",
+            "content":{
+              "application/json":{
+                "schema":{
+                  "type":"integer",
+                  "title":"Response Count Unfinished Prediction Jobs"
+                }
+              }
+            }
+          },
+          "422":{
+            "description":"Validation Error",
+            "content":{
+              "application/json":{
+                "schema":{
+                  "$ref":"#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/{job_id}/":{
       "get":{
         "tags":[
@@ -9977,13 +10154,6 @@
             "description":"What the job is doing. Could be 'P' for Pending (Waiting for an execution thread), 'S' for Starting, 'R' for Running (Being executed), 'A' for Asking (Needing user information before resuming), 'E' for Error (Stopped with error), 'F' for Finished (Done).",
             "example":"F",
             "type":"string",
-            "nullable":true
-          },
-          "step":{
-            "title":"step",
-            "description":"Where in the workflow the job is. ",
-            "example":"null",
-            "type":"integer",
             "nullable":true
           },
           "progress_pct":{
