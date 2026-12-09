@@ -120,7 +120,7 @@
             {% else %}
             {# new project admin is project creator #}
             <div class="row" data-block="member">
-              {{ member_cells('0',member = current_user,privilege='Manage', autocomplete=True,required=True) }}
+              {{ member_cells('0',member = current_user,privilege='Manage', autocomplete=True,contact=current_user,required=True) }}
             </div>
             {% endif %}
             </div>

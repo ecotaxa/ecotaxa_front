@@ -173,3 +173,16 @@ def test_edit_flashes_scnerased_on_cnn_image_position_change(
     with user_client.session_transaction() as sess:
         flashes = [msg for _cat, msg in sess.get("_flashes", [])]
     assert (str(py_messages["scnerased"]) in flashes) is expect_flash
+
+
+def test_create_renders_creator_as_default_contact(app, edit_backend):
+    from conftest import _client_as
+    from fakes import make_user
+
+    creator_client = _client_as(app, edit_backend, make_user(id=42, roles=(1,)))
+    rsp = creator_client.get("/gui/prj/create")
+    assert rsp.status_code == 200
+    page = rsp.get_data(as_text=True)
+    contact_input = page.split('id="members_contact_0"')[1].split(">")[0]
+    assert 'value="42"' in contact_input
+    assert "checked=true" in contact_input

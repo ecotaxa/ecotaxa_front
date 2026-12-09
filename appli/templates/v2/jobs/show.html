@@ -34,7 +34,7 @@ is-done
     {% if job and job.id  %}
 <div class="pt-0 pb-8 mx-2">
   {%set texterrors =_('This task has errors. Check the error messages below, fix these errors, go back to your project and restart your job.') %}
-  <div data-id="{{job.id}}" data-request="monitor" data-event="load" data-state="{{job.state}}" data-errors="{{texterrors}}"{{'data-out=true' if job.outfile else ''}} data-populate='{"errors":"job-errors","state":"job-state","taskstep":"job-taskstep","questiondata":"job-questiondata","answerdata":"job-answerdata"}'>
+  <div data-id="{{job.id}}" data-request="monitor" data-event="load" data-state="{{job.state}}" data-errors="{{texterrors}}"{{'data-out=true' if job.outfile else ''}} data-populate='{"errors":"job-errors","state":"job-state","questiondata":"job-questiondata","answerdata":"job-answerdata"}'>
   {%- if job.state !="E" and job.state!="F" -%}<div id="spinner-icon" class="hide mx-auto my-8"></div>
   {%elif job.state =='E' %}<div class="alert danger "><p>{{texterrors}}</p>{{erroraction|safe}}</div>
   {%elif job.state !='E' %}<div id="responsediv" class="{{'hide' if job.state!='F'}} mr-2 ">{{finalaction|safe}}</div>{%-endif%}
@@ -61,10 +61,6 @@ is-done
       <td><a href="mailto:{{ owner.email }}">{{ owner.name }}</a></td>
     </tr>
     <tr>
-      <th>{{_('Object')}}</th>
-      <td>{{target_}}</td>
-    </tr>
-    <tr>
       <th>{{_('State')}}</th>
       <td>{%set statetext = _(' waiting for an answer') %}<span id="job-state" data-text="{{statetext}}">{{ state2label[job.state]|safe }}</span>
         {% if job.state=="A" %}
@@ -75,10 +71,6 @@ is-done
           </a>
         {% endif %}
       </td>
-    </tr>
-    <tr>
-      <th>{{_('Step')}}</th>
-      <td><span id="job-taskstep">{{ job.taskstep if job.taskstep else ''}}</span></td>
     </tr>
     <tr>
       <th>{{_('Progress')}}</th>

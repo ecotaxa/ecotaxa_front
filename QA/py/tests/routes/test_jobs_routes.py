@@ -12,7 +12,6 @@ def _job(id=5, type="Subset", state="R", params=None, **kw):
         owner_id=42,
         type=type,
         state=state,
-        step=1,
         progress_pct=40,
         progress_msg="working",
         params=params if params is not None else {"prj_id": 1},
@@ -200,6 +199,7 @@ def test_job_show_starting_state(user_client, backend):
     assert "Starting" in body
     assert "is-starting" in body
     assert "Interrupt task" in body
+    assert "<th>Step</th>" not in body
 
 
 def test_job_listall_starting_state(user_client, backend):
@@ -220,6 +220,7 @@ def test_job_listall_starting_state(user_client, backend):
     body = rsp.get_data(as_text=True)
     assert "Starting" in body
     assert "is-starting" in body
+    assert "<th>Step</th>" not in body
 
 
 def test_job_emul_state_mapping():
