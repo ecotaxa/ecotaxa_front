@@ -48,6 +48,18 @@ function file(name, size) {
   return new File(['x'.repeat(size)], name);
 }
 
+// what <input webkitdirectory> gives (Firefox, no showDirectoryPicker): a flat FileList,
+// each File knowing its path from the chosen folder
+function folderList(paths) {
+  const dt = new DataTransfer();
+  paths.forEach(([rel, size]) => {
+    const f = file(rel.split('/').pop(), size);
+    Object.defineProperty(f, 'webkitRelativePath', { value: rel });
+    dt.items.add(f);
+  });
+  return dt.files;
+}
+
 async function zipEntries(name) {
   const root = await navigator.storage.getDirectory();
   const handle = await root.getFileHandle(name);
@@ -135,5 +147,26 @@ describe('JsDirToZip in a real browser', () => {
     await waitFor((e) => e.type === 'complete' && e.name === 'sendfile');
     // same name as the first time: the locked archives were released and removed
     expect(await zipEntries('again.zip')).toEqual(['a.tsv']);
+  });
+
+  // ecotaxa/ecotaxa#19: a local UVP6 folder, browsed in Firefox, never reached the upload
+  it('zips a nested folder given as a FileList (webkitdirectory)', async () => {
+    const { dz, events, waitFor } = start();
+    await ready(waitFor);
+    const list = folderList([
+      ['proj/ecotaxa_proj.tsv', 50],
+      ['proj/raw/b_mi_01_Images.zip', 50],
+      ['proj/raw/sub/0001.png', 50],
+      ['proj/raw/notes.txt', 10],
+    ]);
+    expect(list).toBeInstanceOf(FileList);
+    await dz.scanBrowse(list);
+    await waitFor((e) => e.type === 'complete' && e.name === 'endzip');
+    expect(events.filter((e) => e.type === 'reject').map((e) => e.path)).toEqual(['proj/raw/notes.txt']);
+    ModuleEventEmitter.emit('endzip', { name: 'endzip' }, dz.uuid);
+    await waitFor((e) => e.type === 'complete' && e.name === 'sendfile');
+    expect(await zipEntries('proj.zip')).toEqual([
+      'proj/ecotaxa_proj.tsv', 'proj/raw/b_mi_01_Images.zip', 'proj/raw/sub/0001.png',
+    ]);
   });
 });

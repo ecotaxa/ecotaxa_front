@@ -15,7 +15,7 @@ const dist = path.resolve(here, '../../appli/static/gui/dist');
 
 // two test groups:
 // - unit: fast, simulated DOM (happy-dom) - pure logic and DOM building
-// - browser: real headless Chromium - browser storage (OPFS), Workers, File, zip.js
+// - browser: real headless Chromium and Firefox - browser storage (OPFS), Workers, File, zip.js
 export default defineConfig({
   resolve: {
     alias: {
@@ -73,8 +73,11 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
+            // Firefox has no showDirectoryPicker: folders come from <input webkitdirectory> (ecotaxa/ecotaxa#19)
             instances: [{
               browser: 'chromium'
+            }, {
+              browser: 'firefox'
             }],
           },
         },
