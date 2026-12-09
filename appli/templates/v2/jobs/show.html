@@ -61,10 +61,6 @@ is-done
       <td><a href="mailto:{{ owner.email }}">{{ owner.name }}</a></td>
     </tr>
     <tr>
-      <th>{{_('Object')}}</th>
-      <td>{{target_}}</td>
-    </tr>
-    <tr>
       <th>{{_('State')}}</th>
       <td>{%set statetext = _(' waiting for an answer') %}<span id="job-state" data-text="{{statetext}}">{{ state2label[job.state]|safe }}</span>
         {% if job.state=="A" %}
