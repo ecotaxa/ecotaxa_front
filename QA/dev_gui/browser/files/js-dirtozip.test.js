@@ -169,4 +169,29 @@ describe('JsDirToZip in a real browser', () => {
       'proj/ecotaxa_proj.tsv', 'proj/raw/b_mi_01_Images.zip', 'proj/raw/sub/0001.png',
     ]);
   });
+
+  // ecotaxa/ecotaxa#19: the whole upload of a browsed folder, up to "done", through the
+  // real tus client and a fake tus server (vitest.config.mjs)
+  it('sends a browsed folder and tells when it is done', async () => {
+    const { dz, events, waitFor } = start();
+    await ready(waitFor);
+    await dz.scanBrowse(folderList([
+      ['proj/ecotaxa_proj.tsv', 50],
+      ['proj/raw/b_mi_01_Images.zip', 50],
+    ]));
+    await waitFor((e) => e.type === 'complete' && e.name === 'endzip');
+    ModuleEventEmitter.emit('endzip', { name: 'endzip' }, dz.uuid);
+    await waitFor((e) => e.type === 'complete' && e.name === 'sendfile');
+    const size = (await (await (await navigator.storage.getDirectory()).getFileHandle('proj.zip')).getFile()).size;
+    // what the UI does next: send, then, once terminated, init
+    ModuleEventEmitter.emit('sendfile', { name: 'sendfile', path: 'mydir' }, dz.uuid);
+    await waitFor((e) => e.type === 'complete' && e.name === 'terminate', 15000);
+    const received = (await (await fetch('/__test/tus')).json()).find((u) => u.meta.filename === 'proj.zip');
+    expect(received.meta.path).toBe('mydir/proj.zip');
+    expect([received.length, received.offset]).toEqual([size, size]);
+    ModuleEventEmitter.emit('init', { name: 'init', path: 'mydir/proj.zip' }, dz.uuid);
+    await waitFor((e) => e.type === 'complete' && e.name === 'ready' &&
+      events.some((m) => m.type === 'message' && m.message === 'Upload of mydir/proj.zip is done'));
+    expect(events.some((e) => e.name === 'errorfile' || e.name === 'uploaderror')).toBe(false);
+  });
 });

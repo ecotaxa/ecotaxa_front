@@ -44,6 +44,55 @@ export default defineConfig({
       if (id === '\0css-stub') return 'export default "";';
     },
   }, {
+    // a minimal tus server and unpack status, as the back answers them: uploads from the
+    // browser tests go through the real tus-js-client. GET /__test/tus lists what was received.
+    name: 'fake-tus',
+    configureServer(server) {
+      const uploads = {};
+      let next = 0;
+      server.middlewares.use((req, res, nextmw) => {
+        const url = req.url.split('?')[0];
+        const tus = { 'Tus-Resumable': '1.0.0', 'Cache-Control': 'no-store' };
+        if (url === '/__test/tus') {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify(Object.values(uploads)));
+        }
+        if (url === '/api/user_files/upload' && req.method === 'POST') {
+          const id = `u${++next}`;
+          const meta = Object.fromEntries((req.headers['upload-metadata'] || '').split(',')
+            .filter(Boolean).map((kv) => {
+              const [k, v = ''] = kv.trim().split(' ');
+              return [k, Buffer.from(v, 'base64').toString()];
+            }));
+          uploads[id] = { id, meta, length: Number(req.headers['upload-length']), offset: 0 };
+          res.writeHead(201, { ...tus, Location: `/api/user_files/upload/${id}` });
+          return res.end();
+        }
+        const m = url.match(/^\/api\/user_files\/upload\/(u\d+)$/);
+        if (m && uploads[m[1]]) {
+          const up = uploads[m[1]];
+          if (req.method === 'HEAD') {
+            res.writeHead(200, { ...tus, 'Upload-Offset': up.offset, 'Upload-Length': up.length });
+            return res.end();
+          }
+          if (req.method === 'PATCH') {
+            req.on('data', (chunk) => { up.offset += chunk.length; });
+            req.on('end', () => {
+              res.writeHead(204, { ...tus, 'Upload-Offset': up.offset });
+              res.end();
+            });
+            return;
+          }
+        }
+        if (url.startsWith('/api/user_files/unpack_status/')) {
+          // unpacked at once: no status left
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          return res.end('{"detail":"Not Found"}');
+        }
+        nextmw();
+      });
+    },
+  }, {
     // botdetect-clean.min.js is a UMD bundle: webpack reads it as CommonJS (default export =
     // module.exports); served as a native ES module it only sets the global self.BotDetect
     name: 'botdetect-shim',
