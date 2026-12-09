@@ -12,7 +12,6 @@ def _job(id=5, type="Subset", state="R", params=None, **kw):
         owner_id=42,
         type=type,
         state=state,
-        step=1,
         progress_pct=40,
         progress_msg="working",
         params=params if params is not None else {"prj_id": 1},
