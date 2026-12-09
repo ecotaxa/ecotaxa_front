@@ -64,7 +64,10 @@
             {%-endif-%}
             {% if createaccount == True or (user and user.mail_status!=True )-%}
             {{promail_required(type,'text-sm',user)}}
-            {%endif-%}</div>
+            {%endif-%}
+            {%- if api_email_verification and createaccount != True and user.id and user.id > 0 and user.mail_status != True and current_user.is_users_admin %}
+            <span class="button is-secondary text-sm mt-1" data-request="verificationmail" data-href="{{ url_for('gui_user_verification_mail', usrid=user.id) }}">{{ _('Resend verification mail') }}</span><div></div>
+            {%- endif %}</div>
             <div class="form-box">
             <label for="orcid">{{_('ORCID')}} <i data-for="help_profile_orcid" data-request="help"></i></label>
             <input type="text" id="orcid" name="orcid" class="form-input" value="{{ user.orcid }}" maxlength=20 placeholder="0000-0000-0000-0000"></div>

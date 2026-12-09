@@ -1,9 +1,6 @@
 {% from "./v2/macros/macros.html" import form_group_radio with context %}
 {% set mail_status = {True:_("Verified"),False:_("Waiting verification"), None:_("Not verified")}%}
 <div class="form-box"><label for="mail_status">{{_('Email status')}} <span class="ml-1 inline">{{mail_status[user.mail_status]}}</span></label>
-{%- if api_email_verification and user.id and user.id > 0 and user.mail_status != True %}
-<span class="button is-secondary text-sm ml-2" data-request="verificationmail" data-href="{{ url_for('gui_user_verification_mail', usrid=user.id) }}">{{ _('Resend verification mail') }}</span><div></div>
-{%- endif %}
 </div><div class="form-box">
   <label for="status">{{ _('Status') }}</label>
   <div class="form-group" role="group">

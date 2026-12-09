@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 11:05+0100\n"
+"POT-Creation-Date: 2026-12-09 11:22+0100\n"
 "PO-Revision-Date: 2022-09-23 13:54+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -256,8 +256,8 @@ msgstr ""
 #: appli/gui/project/projects_list_interface_json.py:469
 #: appli/gui/staticlistes.py:43 appli/gui/staticlistes.py:209
 #: appli/templates/v2/explore/_map_sample.html:13
-#: appli/templates/v2/jobs/listall.html:65 appli/templates/v2/jobs/show.html:90
-#: appli/templates/v2/jobs/show.html:107
+#: appli/templates/v2/jobs/listall.html:64 appli/templates/v2/jobs/show.html:82
+#: appli/templates/v2/jobs/show.html:99
 #: appli/templates/v2/partials/_collection_nav.html:24
 #: appli/templates/v2/partials/_project_nav.html:30
 msgid "View"
@@ -706,7 +706,7 @@ msgstr ""
 #: appli/templates/v2/project/merge.html:50
 #: appli/templates/v2/project/projectsettings.html:145
 #: appli/templates/v2/project/purge.html:27
-#: appli/templates/v2/users/_user.html:101
+#: appli/templates/v2/users/_user.html:104
 msgid "Cancel"
 msgstr ""
 
@@ -714,67 +714,67 @@ msgstr ""
 msgid "Ok"
 msgstr ""
 
-#: appli/gui/admin/main.py:230
+#: appli/gui/admin/main.py:227
 msgid "Verification mail sent"
 msgstr ""
 
-#: appli/gui/admin/main.py:513 appli/templates/v2/admin/messages.html:6
+#: appli/gui/admin/main.py:510 appli/templates/v2/admin/messages.html:6
 msgid "Messages"
 msgstr ""
 
-#: appli/gui/admin/main.py:517
+#: appli/gui/admin/main.py:514
 #: appli/templates/v2/help/_help_project_stats.html:34
 #: appli/templates/v2/project/_fullstats.html:79
 msgid "Users"
 msgstr ""
 
-#: appli/gui/admin/main.py:520 appli/gui/admin/main.py:534
-#: appli/gui/admin/main.py:548 appli/templates/v2/help/_help_my_files.html:5
+#: appli/gui/admin/main.py:517 appli/gui/admin/main.py:531
+#: appli/gui/admin/main.py:545 appli/templates/v2/help/_help_my_files.html:5
 msgid "List"
 msgstr ""
 
-#: appli/gui/admin/main.py:524 appli/gui/admin/main.py:538
-#: appli/gui/admin/main.py:552 appli/templates/v2/help/_help_my_files.html:10
+#: appli/gui/admin/main.py:521 appli/gui/admin/main.py:535
+#: appli/gui/admin/main.py:549 appli/templates/v2/help/_help_my_files.html:10
 msgid "Create"
 msgstr ""
 
-#: appli/gui/admin/main.py:531
+#: appli/gui/admin/main.py:528
 msgid "Guests"
 msgstr ""
 
-#: appli/gui/admin/main.py:545
+#: appli/gui/admin/main.py:542
 msgid "Organizations"
 msgstr ""
 
-#: appli/gui/admin/main.py:559 appli/templates/v2/partials/_navuser.html:16
+#: appli/gui/admin/main.py:556 appli/templates/v2/partials/_navuser.html:16
 msgid "Tasks"
 msgstr ""
 
-#: appli/gui/admin/main.py:560
+#: appli/gui/admin/main.py:557
 msgid "View all users tasks"
 msgstr ""
 
-#: appli/gui/admin/main.py:564
+#: appli/gui/admin/main.py:561
 msgid "Database"
 msgstr ""
 
-#: appli/gui/admin/main.py:567
+#: appli/gui/admin/main.py:564
 msgid "View DB Size"
 msgstr ""
 
-#: appli/gui/admin/main.py:571
+#: appli/gui/admin/main.py:568
 msgid "View DB Bloat"
 msgstr ""
 
-#: appli/gui/admin/main.py:575
+#: appli/gui/admin/main.py:572
 msgid "SQL Console"
 msgstr ""
 
-#: appli/gui/admin/main.py:579
+#: appli/gui/admin/main.py:576
 msgid "Recompute Projects and Taxo stat"
 msgstr ""
 
-#: appli/gui/admin/main.py:580
+#: appli/gui/admin/main.py:577
 msgid "can be long"
 msgstr ""
 
@@ -832,12 +832,12 @@ msgstr ""
 #: appli/gui/admin/users_list_interface_json.py:82
 #: appli/templates/v2/admin/activate.html:11
 #: appli/templates/v2/guests/_guest.html:34
-#: appli/templates/v2/users/_user.html:75
+#: appli/templates/v2/users/_user.html:78
 msgid "Organisation"
 msgstr ""
 
 #: appli/gui/admin/users_list_interface_json.py:35
-#: appli/templates/v2/jobs/listall.html:58
+#: appli/templates/v2/jobs/listall.html:57
 msgid "Creation date"
 msgstr ""
 
@@ -849,7 +849,7 @@ msgstr ""
 #: appli/gui/admin/users_list_interface_json.py:85
 #: appli/templates/v2/admin/activate.html:11
 #: appli/templates/v2/guests/_guest.html:35
-#: appli/templates/v2/users/_user.html:76
+#: appli/templates/v2/users/_user.html:79
 msgid "Country"
 msgstr ""
 
@@ -860,7 +860,7 @@ msgstr ""
 #: appli/gui/admin/users_list_interface_json.py:46
 #: appli/gui/project/projects_list_interface_json.py:40
 #: appli/gui/project/projects_list_interface_json.py:70
-#: appli/templates/v2/admin/_activate_status.html:8
+#: appli/templates/v2/admin/_activate_status.html:5
 #: appli/templates/v2/collection/_settings_aggregated.html:21
 #: appli/templates/v2/project/merge.html:31
 #: appli/templates/v2/project/projectsettings.html:43
@@ -1240,7 +1240,7 @@ msgid "Allow update of classification data"
 msgstr ""
 
 #: appli/gui/jobs/staticlistes.py:5
-#: appli/templates/v2/admin/_activate_status.html:10
+#: appli/templates/v2/admin/_activate_status.html:7
 msgid "Pending"
 msgstr ""
 
@@ -1252,7 +1252,7 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-#: appli/gui/jobs/staticlistes.py:8 appli/templates/v2/jobs/show.html:71
+#: appli/gui/jobs/staticlistes.py:8 appli/templates/v2/jobs/show.html:67
 msgid "Question"
 msgstr ""
 
@@ -1906,7 +1906,7 @@ msgid ""
 "Google Analytics will keep information during 26 Months."
 msgstr ""
 
-#: appli/templates/v2/privacy.html:137 appli/templates/v2/users/_user.html:92
+#: appli/templates/v2/privacy.html:137 appli/templates/v2/users/_user.html:95
 msgid "Security"
 msgstr ""
 
@@ -1958,7 +1958,7 @@ msgstr ""
 #: appli/templates/v2/security/forgotten.html:15
 #: appli/templates/v2/security/forgotten.html:18
 #: appli/templates/v2/users/_user.html:13
-#: appli/templates/v2/users/_user.html:84
+#: appli/templates/v2/users/_user.html:87
 msgid "a password is required"
 msgstr ""
 
@@ -1966,7 +1966,7 @@ msgstr ""
 #: appli/templates/v2/security/activate.html:13
 #: appli/templates/v2/users/_user.html:12
 #: appli/templates/v2/users/_user.html:13
-#: appli/templates/v2/users/_user.html:84
+#: appli/templates/v2/users/_user.html:87
 msgid "Password"
 msgstr ""
 
@@ -1995,23 +1995,19 @@ msgstr ""
 msgid "Email status"
 msgstr ""
 
-#: appli/templates/v2/admin/_activate_status.html:5
-msgid "Resend verification mail"
-msgstr ""
-
-#: appli/templates/v2/admin/_activate_status.html:10
+#: appli/templates/v2/admin/_activate_status.html:7
 msgid "Active"
 msgstr ""
 
-#: appli/templates/v2/admin/_activate_status.html:10
+#: appli/templates/v2/admin/_activate_status.html:7
 msgid "Inactive"
 msgstr ""
 
-#: appli/templates/v2/admin/_activate_status.html:10
+#: appli/templates/v2/admin/_activate_status.html:7
 msgid "Blocked"
 msgstr ""
 
-#: appli/templates/v2/admin/_activate_status.html:17
+#: appli/templates/v2/admin/_activate_status.html:14
 msgid "Comment about required modifications"
 msgstr ""
 
@@ -2081,7 +2077,7 @@ msgstr ""
 
 #: appli/templates/v2/admin/activate.html:11
 #: appli/templates/v2/help/_help_user_profile.html:9
-#: appli/templates/v2/users/_user.html:78
+#: appli/templates/v2/users/_user.html:81
 msgid "Planned usage of EcoTaxa"
 msgstr ""
 
@@ -2091,12 +2087,12 @@ msgstr ""
 #: appli/templates/v2/guests/_guest.html:47
 #: appli/templates/v2/organizations/_organization.html:21
 #: appli/templates/v2/project/projectsettings.html:145
-#: appli/templates/v2/users/_user.html:101
+#: appli/templates/v2/users/_user.html:104
 msgid "Save"
 msgstr ""
 
 #: appli/templates/v2/admin/activate.html:17
-#: appli/templates/v2/users/_user.html:101
+#: appli/templates/v2/users/_user.html:104
 msgid "Cancel, back to users list"
 msgstr ""
 
@@ -2567,12 +2563,12 @@ msgstr ""
 
 #: appli/templates/v2/guests/_guest.html:32
 #: appli/templates/v2/help/_help_user_profile.html:7
-#: appli/templates/v2/users/_user.html:69
+#: appli/templates/v2/users/_user.html:72
 msgid "ORCID"
 msgstr ""
 
 #: appli/templates/v2/guests/_guest.html:41
-#: appli/templates/v2/users/_user.html:95
+#: appli/templates/v2/users/_user.html:98
 msgid "Account info"
 msgstr ""
 
@@ -4332,23 +4328,19 @@ msgstr ""
 msgid "Owner"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:54 appli/templates/v2/jobs/show.html:68
+#: appli/templates/v2/jobs/listall.html:54 appli/templates/v2/jobs/show.html:64
 msgid "State"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:55 appli/templates/v2/jobs/show.html:80
-msgid "Step"
-msgstr ""
-
-#: appli/templates/v2/jobs/listall.html:57 appli/templates/v2/jobs/show.html:89
+#: appli/templates/v2/jobs/listall.html:56 appli/templates/v2/jobs/show.html:81
 msgid "Message"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:59
+#: appli/templates/v2/jobs/listall.html:58
 msgid "Last update"
 msgstr ""
 
-#: appli/templates/v2/jobs/listall.html:67
+#: appli/templates/v2/jobs/listall.html:66
 msgid "Task"
 msgstr ""
 
@@ -4464,51 +4456,47 @@ msgstr ""
 msgid "Class"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:64
-msgid "Object"
-msgstr ""
-
-#: appli/templates/v2/jobs/show.html:69
+#: appli/templates/v2/jobs/show.html:65
 msgid " waiting for an answer"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:74
+#: appli/templates/v2/jobs/show.html:70
 msgid "Force restart"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:84
+#: appli/templates/v2/jobs/show.html:76
 msgid "Progress"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:90 appli/templates/v2/jobs/show.html:107
+#: appli/templates/v2/jobs/show.html:82 appli/templates/v2/jobs/show.html:99
 msgid "Hide"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:90
+#: appli/templates/v2/jobs/show.html:82
 msgid " all errors"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:99
+#: appli/templates/v2/jobs/show.html:91
 msgid "Warnings"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:107
+#: appli/templates/v2/jobs/show.html:99
 msgid "internal details"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:109
+#: appli/templates/v2/jobs/show.html:101
 msgid "Input Parameters"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:113
+#: appli/templates/v2/jobs/show.html:105
 msgid "Question Data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:117
+#: appli/templates/v2/jobs/show.html:109
 msgid "Answer Data"
 msgstr ""
 
-#: appli/templates/v2/jobs/show.html:121
+#: appli/templates/v2/jobs/show.html:113
 msgid "View log file"
 msgstr ""
 
@@ -6074,11 +6062,15 @@ msgid ""
 "planned usage of EcoTaxa"
 msgstr ""
 
-#: appli/templates/v2/users/_user.html:79
+#: appli/templates/v2/users/_user.html:69
+msgid "Resend verification mail"
+msgstr ""
+
+#: appli/templates/v2/users/_user.html:82
 msgid "A few sentences describing how in which context you will use EcoTaxa"
 msgstr ""
 
-#: appli/templates/v2/users/_user.html:83
+#: appli/templates/v2/users/_user.html:86
 msgid "Your password"
 msgstr ""
 
@@ -7090,5 +7082,11 @@ msgstr ""
 #~ msgstr ""
 
 #~ msgid " is sent in chunks."
+#~ msgstr ""
+
+#~ msgid "Step"
+#~ msgstr ""
+
+#~ msgid "Object"
 #~ msgstr ""
 
