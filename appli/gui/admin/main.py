@@ -193,7 +193,10 @@ def gui_user_activate(
         if status_name != "" and status_name in ApiUserStatus.keys():
             user.status = ApiUserStatus[status_name]
         return render_template(
-            "v2/admin/activate.html", user=user, status_name=status_name
+            "v2/admin/activate.html",
+            user=user,
+            status_name=status_name,
+            api_email_verification=API_EMAIL_VERIFICATION,
         )
     from appli.gui.users.users import api_user_activate
 
