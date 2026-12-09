@@ -257,15 +257,15 @@
                   <!-- content from XHR call, same as refresh -->
                   Loading...
                 </div>
-                <div style="margin-top: 3px;">
-                  <a href="javascript:RefreshClassifTab();" class="btn btn-primary btn-xs" style="width: 45%;"
-                     title="It may slow the application.">Recalc. counts <span
-                      class="glyphicon glyphicon-repeat"></span></a>
-                  <button type="button" class="btn btn-xs btn-primary" id="zeroshowhide" onclick="ToggleZeroCount()"
-                          data-show="0">
-                    Hide empty categories
-                  </button>
-                </div>
+              </div>
+              <div id="classiftabfooter" style="margin-top: 3px; margin-left:3px; padding-bottom: 6px;">
+                <a href="javascript:RefreshClassifTab(true);" class="btn btn-primary btn-xs" style="width: 45%;"
+                   title="Align counts on filters.">Recalc. counts <span
+                    class="glyphicon glyphicon-repeat"></span></a>
+                <button type="button" class="btn btn-xs btn-primary" id="zeroshowhide" onclick="ToggleZeroCount()"
+                        data-show="0">
+                  Hide empty categories
+                </button>
               </div>
             </div>
             {# Filters #}
@@ -655,7 +655,7 @@
           });
       }
 
-      function RefreshClassifTab() {
+      function RefreshClassifTab(recalcCounts) {
           // Refresh (or load from 0) the category tree
           RestoreHighLigthID = $('#categtree .ui-state-highlight').data('taxoid');
           // Load present state of the tab's active category
@@ -673,8 +673,20 @@
               return $(this).data('taxoid');
           }).get();
           var PosScrollBar = $('#divclassiftab').scrollTop();
+          // Send the current filters, so the server can compute counts on them.
+          var req = {
+              taxo: $('#taxofilter').val(),
+              taxochild: $('#taxofilterchild').val(),
+              statusfilter: $('#statusfilter').val()
+          };
+          GetFiltersFromTab(req, {}, {});
+          if (recalcCounts) {
+              req['ForceRecalc'] = 'Y';
+          }
           // Launch a request to get table content
-          $("#categtree").load("/prjGetClassifTab/" + $("#projid").val(), {}, function () {
+          var $recalcIcon = $('#classiftabfooter .glyphicon-repeat').addClass('fa-spin');
+          $("#categtree").load("/prjGetClassifTab/" + $("#projid").val(), req, function () {
+              $recalcIcon.removeClass('fa-spin');
               MakeCateTreeClickableDroppable();
               {#    Restore le surlignage jaune dans l'arbre #}
               if (RestoreHighLigthID) {
@@ -1384,8 +1396,10 @@
 
       $(function () {
           // Narrow the category + select tab height, which makes it scrollable.
+          // Leave room for the footer so its buttons stay visible below the scrolling list.
           // TODO: Should be solvable with proper CSS
-          $("#divclassiftab").outerHeight($("#column-left").innerHeight() - $("#divclassiftab").position().top);
+          const footerHeight = $("#classiftabfooter").outerHeight(true);
+          $("#divclassiftab").outerHeight($("#column-left").innerHeight() - $("#divclassiftab").position().top - footerHeight);
       });
       {# Ready #}
 
@@ -1462,11 +1476,18 @@
               {# Gestion de la scrollbar de la liste taxo quand la souris est en bas ou en haut de la zone#}
               $(window).mousemove(function (e) {
                   var divclassiftab = $('#divclassiftab');
-                  var pagebottom = $(this).scrollTop() + $(this).innerHeight() - 50;
-                  if (e.pageX < 235) {
-                      if (e.pageY > pagebottom)
+                  var divoffset = divclassiftab.offset();
+                  if (!divoffset) {
+                      return;
+                  }
+                  // Only auto-scroll while the pointer is over the scrolling list itself,
+                  // not over the footer buttons below it.
+                  var divtop = divoffset.top;
+                  var divbottom = divtop + divclassiftab.outerHeight();
+                  if ((e.pageX < 235) && (e.pageY > divtop) && (e.pageY < divbottom)) {
+                      if (e.pageY > divbottom - 25)
                           divclassiftab.scrollTop(divclassiftab.scrollTop() + 10);
-                      if ((e.pageY > divclassiftab.offset().top) && (e.pageY < divclassiftab.offset().top + 25) && (e.pageX > 180))
+                      if ((e.pageY < divtop + 25) && (e.pageX > 180))
                           divclassiftab.scrollTop(divclassiftab.scrollTop() - 10);
                   }
               });
