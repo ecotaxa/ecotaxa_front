@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 12:04+0100\n"
+"POT-Creation-Date: 2026-12-09 11:05+0100\n"
 "PO-Revision-Date: 2022-11-23 10:53+0100\n"
 "Last-Translator: \n"
 "Language: zh\n"
@@ -749,66 +749,70 @@ msgstr "取消"
 msgid "Ok"
 msgstr "Ok"
 
-#: appli/gui/admin/main.py:487 appli/templates/v2/admin/messages.html:6
+#: appli/gui/admin/main.py:230
+msgid "Verification mail sent"
+msgstr ""
+
+#: appli/gui/admin/main.py:513 appli/templates/v2/admin/messages.html:6
 msgid "Messages"
 msgstr ""
 
-#: appli/gui/admin/main.py:491
+#: appli/gui/admin/main.py:517
 #: appli/templates/v2/help/_help_project_stats.html:34
 #: appli/templates/v2/project/_fullstats.html:79
 msgid "Users"
 msgstr ""
 
-#: appli/gui/admin/main.py:494 appli/gui/admin/main.py:508
-#: appli/gui/admin/main.py:522 appli/templates/v2/help/_help_my_files.html:5
+#: appli/gui/admin/main.py:520 appli/gui/admin/main.py:534
+#: appli/gui/admin/main.py:548 appli/templates/v2/help/_help_my_files.html:5
 msgid "List"
 msgstr ""
 
-#: appli/gui/admin/main.py:498 appli/gui/admin/main.py:512
-#: appli/gui/admin/main.py:526 appli/templates/v2/help/_help_my_files.html:10
+#: appli/gui/admin/main.py:524 appli/gui/admin/main.py:538
+#: appli/gui/admin/main.py:552 appli/templates/v2/help/_help_my_files.html:10
 #, fuzzy
 msgid "Create"
 msgstr "阅读更多"
 
-#: appli/gui/admin/main.py:505
+#: appli/gui/admin/main.py:531
 msgid "Guests"
 msgstr ""
 
-#: appli/gui/admin/main.py:519
+#: appli/gui/admin/main.py:545
 #, fuzzy
 msgid "Organizations"
 msgstr "选取一个分类"
 
-#: appli/gui/admin/main.py:533 appli/templates/v2/partials/_navuser.html:16
+#: appli/gui/admin/main.py:559 appli/templates/v2/partials/_navuser.html:16
 #, fuzzy
 msgid "Tasks"
 msgstr "状态"
 
-#: appli/gui/admin/main.py:534
+#: appli/gui/admin/main.py:560
 msgid "View all users tasks"
 msgstr ""
 
-#: appli/gui/admin/main.py:538
+#: appli/gui/admin/main.py:564
 msgid "Database"
 msgstr ""
 
-#: appli/gui/admin/main.py:541
+#: appli/gui/admin/main.py:567
 msgid "View DB Size"
 msgstr ""
 
-#: appli/gui/admin/main.py:545
+#: appli/gui/admin/main.py:571
 msgid "View DB Bloat"
 msgstr ""
 
-#: appli/gui/admin/main.py:549
+#: appli/gui/admin/main.py:575
 msgid "SQL Console"
 msgstr ""
 
-#: appli/gui/admin/main.py:553
+#: appli/gui/admin/main.py:579
 msgid "Recompute Projects and Taxo stat"
 msgstr ""
 
-#: appli/gui/admin/main.py:554
+#: appli/gui/admin/main.py:580
 msgid "can be long"
 msgstr ""
 
@@ -896,7 +900,7 @@ msgstr "状态"
 #: appli/gui/admin/users_list_interface_json.py:46
 #: appli/gui/project/projects_list_interface_json.py:40
 #: appli/gui/project/projects_list_interface_json.py:70
-#: appli/templates/v2/admin/_activate_status.html:5
+#: appli/templates/v2/admin/_activate_status.html:8
 #: appli/templates/v2/collection/_settings_aggregated.html:21
 #: appli/templates/v2/project/merge.html:31
 #: appli/templates/v2/project/projectsettings.html:43
@@ -1300,7 +1304,7 @@ msgid "Allow update of classification data"
 msgstr ""
 
 #: appli/gui/jobs/staticlistes.py:5
-#: appli/templates/v2/admin/_activate_status.html:7
+#: appli/templates/v2/admin/_activate_status.html:10
 msgid "Pending"
 msgstr ""
 
@@ -2106,21 +2110,25 @@ msgstr ""
 msgid "Email status"
 msgstr "状态"
 
-#: appli/templates/v2/admin/_activate_status.html:7
+#: appli/templates/v2/admin/_activate_status.html:5
+msgid "Resend verification mail"
+msgstr ""
+
+#: appli/templates/v2/admin/_activate_status.html:10
 #, fuzzy
 msgid "Active"
 msgstr "保存"
 
-#: appli/templates/v2/admin/_activate_status.html:7
+#: appli/templates/v2/admin/_activate_status.html:10
 #, fuzzy
 msgid "Inactive"
 msgstr "保存"
 
-#: appli/templates/v2/admin/_activate_status.html:7
+#: appli/templates/v2/admin/_activate_status.html:10
 msgid "Blocked"
 msgstr ""
 
-#: appli/templates/v2/admin/_activate_status.html:14
+#: appli/templates/v2/admin/_activate_status.html:17
 msgid "Comment about required modifications"
 msgstr ""
 
@@ -2417,9 +2425,9 @@ msgid "Erase collection"
 msgstr "新项目"
 
 #: appli/templates/v2/collection/erase.html:11
-#, fuzzy, python-format
+#, python-format
 msgid "%s Collection erased"
-msgstr "项目更新"
+msgstr "%s 集合已删除"
 
 #: appli/templates/v2/collection/erase.html:13
 #: appli/templates/v2/collection/erase.html:16
@@ -5841,9 +5849,9 @@ msgid "Nbr Obj"
 msgstr ""
 
 #: appli/templates/v2/project/merge.html:32
-#, fuzzy, python-format
+#, python-format
 msgid "%s Validated"
-msgstr "验证"
+msgstr "%s 已验证"
 
 #: appli/templates/v2/project/merge.html:32
 #, python-format
@@ -5992,14 +6000,14 @@ msgid "Delete objects or project"
 msgstr "新项目"
 
 #: appli/templates/v2/project/purge.html:12
-#, fuzzy, python-format
+#, python-format
 msgid "%s Object(s) deleted "
-msgstr "项目更新"
+msgstr "%s 个对象已删除"
 
 #: appli/templates/v2/project/purge.html:12
-#, fuzzy, python-format
+#, python-format
 msgid "%s Object(s) Histo"
-msgstr "新项目"
+msgstr "%s 条对象历史记录"
 
 #: appli/templates/v2/project/purge.html:12
 #, python-format
@@ -6007,9 +6015,9 @@ msgid "%s Image(s) in Database"
 msgstr ""
 
 #: appli/templates/v2/project/purge.html:12
-#, fuzzy, python-format
+#, python-format
 msgid "%s Files"
-msgstr "图像文件"
+msgstr "%s 个文件"
 
 #: appli/templates/v2/project/purge.html:19
 #, fuzzy
