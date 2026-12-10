@@ -189,6 +189,13 @@ def login_validate(email: str, password: str, remember: bool = False):
             if (
                 API_ACCOUNT_VALIDATION == True or API_EMAIL_VERIFICATION == True
             ) and isinstance(userdata, dict):
+                if "verification_mail_sent" in userdata:
+                    # account deactivated until its email is verified
+                    if userdata["verification_mail_sent"]:
+                        flash(py_user["statusnotauthorized"]["mailsent"], "warning")
+                    else:
+                        flash(py_user["statusnotauthorized"]["mailrecent"], "warning")
+                    return False, None
                 if int(userdata["status"]) == ApiUserStatus["pending"]:
                     return True, userdata
                 elif str(userdata["status"]) in py_user["statusnotauthorized"]:
@@ -196,7 +203,7 @@ def login_validate(email: str, password: str, remember: bool = False):
                         int(userdata["status"]) == ApiUserStatus["inactive"]
                         and userdata["mail_status"] == False
                     ):
-                        flash(py_user["statusnotauthorized"]["W"], "warning")
+                        flash(py_user["statusnotauthorized"]["waiting"], "warning")
                     else:
                         flash(py_user["statusnotauthorized"]["0"], "warning")
                         return False, userdata

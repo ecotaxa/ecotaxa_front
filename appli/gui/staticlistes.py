@@ -193,6 +193,12 @@ py_user = dict(
                 "Account waiting for validation. We will verify your informations and activate your account. You will be informed by email of any issue.",
             ),
             "waiting": _("Account is waiting for mail confirmation."),
+            "mailsent": _(
+                "Your email address is not verified yet. A verification email has just been sent to you: click on the link therein to activate your account. If you can't find it, look in your spam folder."
+            ),
+            "mailrecent": _(
+                "Your email address is not verified yet. A verification email was sent to you less than an hour ago: click on the link therein to activate your account. If you can't find it, look in your spam folder."
+            ),
             "emailchanged": _(
                 "You have changed your email address and need to verify this new address. A confirmation email has been sent to this new address. Click on the link therein to verify it. "
             ),
