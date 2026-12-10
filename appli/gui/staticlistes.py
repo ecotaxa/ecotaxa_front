@@ -163,6 +163,9 @@ py_user = dict(
             "create": _("Account created"),
             "update": _("Account updated"),
             "activate": _("Thank you for the confirmation. You can log in."),
+            "confirmedvalidation": _(
+                "Thank you, your email address is confirmed. If your account is not active yet, the users administrators have been asked to activate it: you will be informed by email."
+            ),
         },
         "mailsuccess": _(
             " A confirmation email has been sent to the email address provided. Click on the link therein to verify it."

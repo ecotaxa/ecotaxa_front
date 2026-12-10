@@ -353,7 +353,8 @@ def api_user_activate(
             #   message = None
             if token:
                 if API_ACCOUNT_VALIDATION:
-                    message = py_user["statusnotauthorized"]["0"]
+                    # email confirmed: an inactive account now waits for the users administrators
+                    message = py_user["profilesuccess"]["confirmedvalidation"]
                 else:
                     message = py_user["profilesuccess"]["activate"]
             elif status == ApiUserStatus["pending"]:
