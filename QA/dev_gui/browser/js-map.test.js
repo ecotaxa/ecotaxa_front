@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JsTomSelect } from '@modules/js-tom-select.js';
-import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_label, own_count_text, own_share } from '@modules/js-map.js';
+import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_parts, own_count_text, own_share } from '@modules/js-map.js';
 
 afterEach(() => {
   document.querySelectorAll('.test-page').forEach((el) => el.remove());
@@ -292,16 +292,18 @@ describe('js-map samples of the user apart', () => {
     return item;
   }
 
-  it('labels the yours and open samples of a point when logged in', () => {
-    const logged = mapItem(JSON.stringify({ yours: 'à vous', open: 'ouverts' }));
-    expect(point_label(logged, 12, 3)).toBe('12 échantillons: 3 à vous, 9 ouverts');
+  it('splits the public samples of a point and those of the user projects when logged in', () => {
+    const logged = mapItem(JSON.stringify({ yours: 'dans vos projets', open: 'publics' }));
+    expect(point_parts(logged, 12, 3)).toEqual([{ key: 'open', text: '9 publics' }, { key: 'own', text: '3 dans vos projets' }]);
+    // all in the user's projects: no empty public part
+    expect(point_parts(logged, 4, 4)).toEqual([{ key: 'own', text: '4 dans vos projets' }]);
     // nothing apart: no own sample, or a single sample
-    expect(point_label(logged, 12, 0)).toBe('12 échantillons');
-    expect(point_label(logged, 1, 1)).toBe('1 échantillon');
+    expect(point_parts(logged, 12, 0)).toEqual([{ key: 'all', text: '12 échantillons' }]);
+    expect(point_parts(logged, 1, 1)).toEqual([{ key: 'all', text: '1 échantillon' }]);
     // anonymous: just the number
-    expect(point_label(mapItem(), 12, 3)).toBe('12 échantillons');
+    expect(point_parts(mapItem(), 12, 3)).toEqual([{ key: 'all', text: '12 échantillons' }]);
     // default words when the translations are missing
-    expect(point_label(mapItem('{}'), 5, 2)).toBe('5 échantillons: 2 yours, 3 open');
+    expect(point_parts(mapItem('{}'), 5, 2)).toEqual([{ key: 'open', text: '3 public' }, { key: 'own', text: '2 in your projects' }]);
   });
 
   it('adds the number of yours beside the total when logged in', () => {

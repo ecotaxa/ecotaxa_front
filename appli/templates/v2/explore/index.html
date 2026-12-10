@@ -53,7 +53,7 @@
        data-samplestext="{{ _('samples') }}"
        data-legend='{{ {"sample": _("sample"), "own": _("your samples"), "many": _("grouped samples, size by number"), "selected": _("selected")}|tojson }}'
        {% if current_user.is_authenticated %}data-countown="explore-count-own"
-       data-owntext='{{ {"yours": _("yours"), "open": _("open")}|tojson }}'{% endif %}
+       data-owntext='{{ {"yours": _("in your projects"), "open": _("public")}|tojson }}'{% endif %}
        data-filterstext="explore-filters-text"
        data-projects="/gui/explore/map/projects"
        data-fitwidth="true"

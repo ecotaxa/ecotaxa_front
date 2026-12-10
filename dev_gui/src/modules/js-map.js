@@ -34,7 +34,9 @@ const COLORS = {
   'sample-stroke': '#ffffff',
   selected: '#1ffb53',
   // logged in, the samples of the user's projects: secondblue-400, apart from the navy ones
-  'sample-own': '#34a7ad'
+  'sample-own': '#34a7ad',
+  // the ring of the grouped samples with some of the user's: secondblue-300, lighter
+  'sample-own-ring': '#6ec8cf'
 };
 
 function map_colors(item) {
@@ -589,7 +591,7 @@ async function JsMap(item) {
         // those in a selected zone are not drawn: the selection draws its samples one by one
         style: ((style) => (feature, resolution) => (in_zones(feature.get('lonlat'), selected_zones) ? null : style(feature, resolution)))(
           own_style(ol, sized_style(ol, 3.5, point_shades(colors), colors['sample-stroke'], 0.75), 3.5,
-            colors['sample-own'], colors['sample-stroke'], 0.75))
+            colors['sample-own'], colors['sample-stroke'], 0.75, colors['sample-own-ring']))
       })
     ],
     controls: ol.control.defaults.defaults({
@@ -1206,7 +1208,8 @@ function count_label(item, nb) {
   return nb + ' ' + (nb === 1 ? (item.dataset.sampletext || 'sample') : (item.dataset.samplestext || 'samples'));
 }
 
-// logged in, the translated words of the user's samples and the open ones, as JSON in data-owntext, null else
+// logged in, the translated words of the samples of the user's projects (yours) and of the public ones (open),
+// as JSON in data-owntext, null else
 function own_texts(item) {
   if (!item.dataset.owntext) return null;
   try {
@@ -1216,18 +1219,29 @@ function own_texts(item) {
   }
 }
 
-// the number of samples of a point and, logged in with some of its samples yours, yours and open ones apart
-function point_label(item, nb, own = 0) {
-  const label = count_label(item, nb);
+// the parts of the tooltip of a point: its number of samples ('all') or, logged in for grouped samples some of them
+// in the user's projects, the public ones ('open') and those of the user's projects ('own'), the empty part left out
+function point_parts(item, nb, own = 0) {
   const texts = own_texts(item);
-  if (!texts || !own || nb === 1) return label;
-  return label + ': ' + own + ' ' + (texts.yours || 'yours') + ', ' + (nb - own) + ' ' + (texts.open || 'open');
+  if (!texts || !own || nb === 1) return [{
+    key: 'all',
+    text: count_label(item, nb)
+  }];
+  return [{
+    key: 'open',
+    nb: nb - own,
+    text: (nb - own) + ' ' + (texts.open || 'public')
+  }, {
+    key: 'own',
+    nb: own,
+    text: own + ' ' + (texts.yours || 'in your projects')
+  }].filter(part => part.nb > 0).map(({ key, text }) => ({ key, text }));
 }
 
 // logged in, the user's samples beside the total of the map
 function own_count_text(item, own) {
   const texts = own_texts(item);
-  return texts ? ' (' + own + ' ' + (texts.yours || 'yours') + ')' : '';
+  return texts ? ' (' + own + ' ' + (texts.yours || 'in your projects') + ')' : '';
 }
 
 // part of the user's samples in a point, rounded to 1/20 so that the ring styles are few, at least 1/20 when some
@@ -1236,9 +1250,9 @@ function own_share(own, nb) {
   return Math.max(1, Math.round(20 * Math.min(own, nb) / nb)) / 20;
 }
 
-// the user's samples apart: a single one with its own color, grouped ones with a ring arc of their share
-// around the base style
-function own_style(ol, base_style, base, color, stroke, width) {
+// the user's samples apart: a single one with its own color, grouped ones with a thin ring in that color and a thick
+// arc of their share around the base style
+function own_style(ol, base_style, base, color, stroke, width, ring_color = color) {
   const singles = {};
   const rings = {};
   return (feature) => {
@@ -1264,27 +1278,32 @@ function own_style(ol, base_style, base, color, stroke, width) {
     }
     const key = radius + '/' + share;
     if (!rings[key]) {
-      const ring = radius + 2;
-      const length = 2 * Math.PI * ring;
-      rings[key] = new ol.style.Style({
-        image: new ol.style.Circle({
-          radius: ring,
-          stroke: new ol.style.Stroke({
-            color: color,
-            width: 2.5,
-            lineDash: share < 1 ? [share * length, length] : undefined
+      // a ring of the given width against the point, over its outline: no space between
+      const circle = (ring_width, share_of_ring = 1) => {
+        const ring = radius - width / 2 + ring_width / 2;
+        const length = 2 * Math.PI * ring;
+        return new ol.style.Style({
+          image: new ol.style.Circle({
+            radius: ring,
+            stroke: new ol.style.Stroke({
+              color: ring_color,
+              width: ring_width,
+              lineDash: share_of_ring < 1 ? [share_of_ring * length, length] : undefined
+            })
           })
-        })
-      });
+        });
+      };
+      // a thin whole ring: some of the samples are the user's, even a few among many; a thick arc: their share
+      rings[key] = share < 1 ? [circle(2), circle(3.5, share)] : [circle(3.5)];
     }
-    return [style, rings[key]];
+    return [style, ...rings[key]];
   };
 }
 
 // the number of samples of the point under the mouse, in a tooltip
 function hover_count(ol, map, samples, item) {
   const tip = document.createElement('div');
-  tip.className = 'hidden bg-white text-stone-800 text-xs px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap';
+  tip.className = 'map-tip hidden bg-white text-stone-800 text-xs px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap';
   const overlay = new ol.Overlay({
     element: tip,
     positioning: 'bottom-center',
@@ -1303,7 +1322,15 @@ function hover_count(ol, map, samples, item) {
       layerFilter: (layer) => layer.getSource() === samples
     });
     if (!feature) return hide();
-    tip.textContent = point_label(item, feature.get('nb') || 1, feature.get('own'));
+    // public and own samples apart: one colored zone each (style.css)
+    const parts = point_parts(item, feature.get('nb') || 1, feature.get('own'));
+    tip.replaceChildren(...parts.map(part => {
+      const span = document.createElement('span');
+      span.className = 'map-tip-' + part.key;
+      span.textContent = part.text;
+      return span;
+    }));
+    tip.classList.toggle('map-tip-split', parts[0].key !== 'all');
     overlay.setPosition(evt.coordinate);
     tip.classList.remove('hidden');
     map.getTargetElement().style.cursor = 'pointer';
@@ -1454,7 +1481,7 @@ export {
   in_zones,
   zone_points,
   group_cell,
-  point_label,
+  point_parts,
   own_count_text,
   own_share
 }

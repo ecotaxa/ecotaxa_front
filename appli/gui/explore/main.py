@@ -102,6 +102,34 @@ def _granted_and_other_projects(
     )
 
 
+def _own_projects(granted: List[ProjectModel]) -> Set[int]:
+    """The projects of the user among the granted ones: those where the user has a privilege. An app admin is granted
+    every project, only those where they are a member count, as in the projects list (projects_access)."""
+    if not current_user.is_app_admin:
+        return {a_proj.projid for a_proj in granted}
+    from appli.gui.project.projects_list import projects_access
+
+    members, _others = _cached_granted_and_other_projects(
+        fields="projid,access,managers,annotators,viewers", others=False
+    )
+    # the API answers are boosted models: their to_dict is shallow, and fails on the fields not asked for
+    by_right = projects_access(
+        [
+            {
+                "projid": a_proj.projid,
+                **{
+                    right: [{"id": a_user.id} for a_user in getattr(a_proj, right, None) or []]
+                    for right in ("managers", "annotators", "viewers")
+                },
+            }
+            for a_proj in members
+        ]
+    )
+    return {a_projid for projids in by_right.values() for a_projid in projids} & {
+        a_proj.projid for a_proj in granted
+    }
+
+
 def _visible_projects(
     instrument_filter: str = "", fields: str = "projid,title,access"
 ) -> List[ProjectModel]:
@@ -217,11 +245,11 @@ def gui_explore_map_samples():
         granted, others = _cached_granted_and_other_projects(instrument_filter=instrum)
         visible = [a_proj.projid for a_proj in granted + others if readable(a_proj)]
         if logged:
-            own = {a_proj.projid for a_proj in granted if readable(a_proj)}
+            own = _own_projects([a_proj for a_proj in granted if readable(a_proj)])
         projids = visible if projids is None else [p for p in projids if p in visible]
     elif logged:
         granted, _others = _cached_granted_and_other_projects(fields="projid,access", others=False)
-        own = {a_proj.projid for a_proj in granted}
+        own = _own_projects(granted)
     if not projids:
         return Response("[]", mimetype="application/json")
     req = {

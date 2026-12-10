@@ -179,6 +179,28 @@ def test_own_projects_are_the_granted_readable_ones(user_client, backend):
     assert sent(points)["own_project_ids"] == "1+4"
 
 
+def test_own_projects_of_an_admin_are_those_with_a_privilege(admin_client, backend):
+    # an app admin is granted every project: only those where they are a member (id 1) are theirs
+    from fakes import make_min_user
+
+    admin = make_min_user(id=1)
+    projects = [
+        make_project(1, managers=[admin]),
+        make_project(2, managers=[], viewers=[admin]),
+        make_project(3, annotators=[admin]),
+        make_project(4),
+    ]
+
+    def search(**kw):
+        return [] if kw.get("not_granted") else projects
+
+    backend.on(ProjectsApi, "search_projects", side_effect=search)
+    points = backend.on(SamplesApi, "samples_map_points", returns=[sample(1)])
+    get_ids(admin_client)
+    assert sent(points)["project_ids"] == "1+2+3+4"
+    assert sent(points)["own_project_ids"] == "1+2+3"
+
+
 def test_no_own_projects_for_anonymous_users(anon_client, backend):
     # anonymous users get the open projects from both searches
     set_projects(backend, [make_project(1, access="2")])
