@@ -36,6 +36,7 @@ class SampleMapPointModel(object):
         'lat': 'float',
         'lon': 'float',
         'nb_samples': 'int',
+        'nb_own': 'int',
         'sample_id': 'int',
         'project_ids': 'list[int]'
     }
@@ -44,11 +45,12 @@ class SampleMapPointModel(object):
         'lat': 'lat',
         'lon': 'lon',
         'nb_samples': 'nb_samples',
+        'nb_own': 'nb_own',
         'sample_id': 'sample_id',
         'project_ids': 'project_ids'
     }
 
-    def __init__(self, lat=None, lon=None, nb_samples=None, sample_id=None, project_ids=None, local_vars_configuration=None):  # noqa: E501
+    def __init__(self, lat=None, lon=None, nb_samples=None, nb_own=0, sample_id=None, project_ids=None, local_vars_configuration=None):  # noqa: E501
         """SampleMapPointModel - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -57,6 +59,7 @@ class SampleMapPointModel(object):
         self._lat = None
         self._lon = None
         self._nb_samples = None
+        self._nb_own = None
         self._sample_id = None
         self._project_ids = None
         self.discriminator = None
@@ -64,6 +67,8 @@ class SampleMapPointModel(object):
         self.lat = lat
         self.lon = lon
         self.nb_samples = nb_samples
+        if nb_own is not None:
+            self.nb_own = nb_own
         self.sample_id = sample_id
         self.project_ids = project_ids
 
@@ -71,7 +76,7 @@ class SampleMapPointModel(object):
     def lat(self):
         """Gets the lat of this SampleMapPointModel.  # noqa: E501
 
-        Of the sample, or rounded for a group.  # noqa: E501
+        Of the sample, or the mean of the group's ones.  # noqa: E501
 
         :return: The lat of this SampleMapPointModel.  # noqa: E501
         :rtype: float
@@ -82,7 +87,7 @@ class SampleMapPointModel(object):
     def lat(self, lat):
         """Sets the lat of this SampleMapPointModel.
 
-        Of the sample, or rounded for a group.  # noqa: E501
+        Of the sample, or the mean of the group's ones.  # noqa: E501
 
         :param lat: The lat of this SampleMapPointModel.  # noqa: E501
         :type: float
@@ -96,7 +101,7 @@ class SampleMapPointModel(object):
     def lon(self):
         """Gets the lon of this SampleMapPointModel.  # noqa: E501
 
-        Of the sample, or rounded for a group.  # noqa: E501
+        Of the sample, or the mean of the group's ones.  # noqa: E501
 
         :return: The lon of this SampleMapPointModel.  # noqa: E501
         :rtype: float
@@ -107,7 +112,7 @@ class SampleMapPointModel(object):
     def lon(self, lon):
         """Sets the lon of this SampleMapPointModel.
 
-        Of the sample, or rounded for a group.  # noqa: E501
+        Of the sample, or the mean of the group's ones.  # noqa: E501
 
         :param lon: The lon of this SampleMapPointModel.  # noqa: E501
         :type: float
@@ -141,6 +146,29 @@ class SampleMapPointModel(object):
             raise ValueError("Invalid value for `nb_samples`, must not be `None`")  # noqa: E501
 
         self._nb_samples = nb_samples
+
+    @property
+    def nb_own(self):
+        """Gets the nb_own of this SampleMapPointModel.  # noqa: E501
+
+        Among nb_samples, the ones of the own projects.  # noqa: E501
+
+        :return: The nb_own of this SampleMapPointModel.  # noqa: E501
+        :rtype: int
+        """
+        return self._nb_own
+
+    @nb_own.setter
+    def nb_own(self, nb_own):
+        """Sets the nb_own of this SampleMapPointModel.
+
+        Among nb_samples, the ones of the own projects.  # noqa: E501
+
+        :param nb_own: The nb_own of this SampleMapPointModel.  # noqa: E501
+        :type: int
+        """
+
+        self._nb_own = nb_own
 
     @property
     def sample_id(self):

@@ -38,8 +38,9 @@ class SampleMapPointsReq(object):
         'south': 'float',
         'west': 'float',
         'east': 'float',
+        'own_project_ids': 'str',
         'max_samples': 'int',
-        'precision': 'int'
+        'cell_size': 'float'
     }
 
     attribute_map = {
@@ -48,11 +49,12 @@ class SampleMapPointsReq(object):
         'south': 'south',
         'west': 'west',
         'east': 'east',
+        'own_project_ids': 'own_project_ids',
         'max_samples': 'max_samples',
-        'precision': 'precision'
+        'cell_size': 'cell_size'
     }
 
-    def __init__(self, project_ids=None, north=None, south=None, west=None, east=None, max_samples=2000, precision=1, local_vars_configuration=None):  # noqa: E501
+    def __init__(self, project_ids=None, north=None, south=None, west=None, east=None, own_project_ids=None, max_samples=2000, cell_size=1, local_vars_configuration=None):  # noqa: E501
         """SampleMapPointsReq - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -63,8 +65,9 @@ class SampleMapPointsReq(object):
         self._south = None
         self._west = None
         self._east = None
+        self._own_project_ids = None
         self._max_samples = None
-        self._precision = None
+        self._cell_size = None
         self.discriminator = None
 
         self.project_ids = project_ids
@@ -72,10 +75,11 @@ class SampleMapPointsReq(object):
         self.south = south
         self.west = west
         self.east = east
+        self.own_project_ids = own_project_ids
         if max_samples is not None:
             self.max_samples = max_samples
-        if precision is not None:
-            self.precision = precision
+        if cell_size is not None:
+            self.cell_size = cell_size
 
     @property
     def project_ids(self):
@@ -195,6 +199,29 @@ class SampleMapPointsReq(object):
         self._east = east
 
     @property
+    def own_project_ids(self):
+        """Gets the own_project_ids of this SampleMapPointsReq.  # noqa: E501
+
+        The projects of the user, among project_ids, separated by non-num char. Their samples are counted apart, in nb_own.  # noqa: E501
+
+        :return: The own_project_ids of this SampleMapPointsReq.  # noqa: E501
+        :rtype: str
+        """
+        return self._own_project_ids
+
+    @own_project_ids.setter
+    def own_project_ids(self, own_project_ids):
+        """Sets the own_project_ids of this SampleMapPointsReq.
+
+        The projects of the user, among project_ids, separated by non-num char. Their samples are counted apart, in nb_own.  # noqa: E501
+
+        :param own_project_ids: The own_project_ids of this SampleMapPointsReq.  # noqa: E501
+        :type: str
+        """
+
+        self._own_project_ids = own_project_ids
+
+    @property
     def max_samples(self):
         """Gets the max_samples of this SampleMapPointsReq.  # noqa: E501
 
@@ -224,33 +251,30 @@ class SampleMapPointsReq(object):
         self._max_samples = max_samples
 
     @property
-    def precision(self):
-        """Gets the precision of this SampleMapPointsReq.  # noqa: E501
+    def cell_size(self):
+        """Gets the cell_size of this SampleMapPointsReq.  # noqa: E501
 
-        Number of decimals of the rounded latitude/longitude, when grouped.  # noqa: E501
+        Size in degrees of the latitude/longitude cells of the grid, when grouped. The cells are aligned on multiples of it.  # noqa: E501
 
-        :return: The precision of this SampleMapPointsReq.  # noqa: E501
-        :rtype: int
+        :return: The cell_size of this SampleMapPointsReq.  # noqa: E501
+        :rtype: float
         """
-        return self._precision
+        return self._cell_size
 
-    @precision.setter
-    def precision(self, precision):
-        """Sets the precision of this SampleMapPointsReq.
+    @cell_size.setter
+    def cell_size(self, cell_size):
+        """Sets the cell_size of this SampleMapPointsReq.
 
-        Number of decimals of the rounded latitude/longitude, when grouped.  # noqa: E501
+        Size in degrees of the latitude/longitude cells of the grid, when grouped. The cells are aligned on multiples of it.  # noqa: E501
 
-        :param precision: The precision of this SampleMapPointsReq.  # noqa: E501
-        :type: int
+        :param cell_size: The cell_size of this SampleMapPointsReq.  # noqa: E501
+        :type: float
         """
         if (self.local_vars_configuration.client_side_validation and
-                precision is not None and precision > 4):  # noqa: E501
-            raise ValueError("Invalid value for `precision`, must be a value less than or equal to `4`")  # noqa: E501
-        if (self.local_vars_configuration.client_side_validation and
-                precision is not None and precision < 0):  # noqa: E501
-            raise ValueError("Invalid value for `precision`, must be a value greater than or equal to `0`")  # noqa: E501
+                cell_size is not None and cell_size > 180.0):  # noqa: E501
+            raise ValueError("Invalid value for `cell_size`, must be a value less than or equal to `180.0`")  # noqa: E501
 
-        self._precision = precision
+        self._cell_size = cell_size
 
     def to_dict(self):
         """Returns the model properties as a dict"""

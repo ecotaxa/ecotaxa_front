@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JsTomSelect } from '@modules/js-tom-select.js';
-import { samples_filters, focus_target, point_radius, point_shade, selection_params, count_label, legend_entries } from '@modules/js-map.js';
+import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_label, own_count_text, own_share } from '@modules/js-map.js';
 
 afterEach(() => {
   document.querySelectorAll('.test-page').forEach((el) => el.remove());
@@ -227,12 +227,10 @@ describe('js-map grouped samples', () => {
     expect(point_radius(3.5, 1e9)).toBe(13.5);
   });
 
-  it('shades grouped samples by their number, single ones not at all', () => {
-    expect(point_shade(1)).toBe(0);
-    expect(point_shade(undefined)).toBe(0);
-    expect(point_shade(32)).toBeCloseTo(0.5);
-    expect(point_shade(1e9)).toBeCloseTo(1);
-    expect(point_shade(4)).toBeLessThan(point_shade(64));
+  it('colors a single sample lighter than the grouped ones, whatever their number', () => {
+    expect(point_step(1)).toBe(0);
+    expect(point_step(undefined)).toBe(0);
+    expect([2, 7, 512, 1e9].map(point_step)).toEqual([1, 1, 1, 1]);
   });
 
   it('labels the number of samples of a point, translated', () => {
@@ -251,5 +249,128 @@ describe('js-map grouped samples', () => {
     const labels = legend_entries({ sample: 'échantillon', many: 'groupes', selected: 'choisi' }, true).map(e => e.label);
     expect(labels).toEqual(['échantillon', 'groupes', 'choisi']);
     expect(legend_entries({}, false)[0].label).toBe('sample');
+  });
+});
+
+describe('js-map grouping by zoom step and zone on screen', () => {
+  it('halves the grouping cells at each zoom step', () => {
+    expect(zoom_step(undefined)).toBe(0);
+    expect(zoom_step(-1)).toBe(0);
+    expect(zoom_step(2.9)).toBe(2);
+    expect(cell_size(0)).toBe(90);
+    expect(cell_size(1)).toBe(45);
+    expect(cell_size(zoom_step(9.2))).toBeCloseTo(90 / 512);
+  });
+
+  it('knows when the view is still inside the fetched zone', () => {
+    const fetched = { N: 50, S: -10, W: -20, E: 40 };
+    expect(zone_inside({ N: 40, S: 0, W: -10, E: 30 }, fetched)).toBe(true);
+    expect(zone_inside({ N: 55, S: 0, W: -10, E: 30 }, fetched)).toBe(false);
+    expect(zone_inside({ N: 40, S: 0, W: -30, E: 30 }, fetched)).toBe(false);
+    // a missing side doesn't limit: inside only if the fetched zone doesn't limit it either
+    expect(zone_inside({ N: 40, S: 0 }, fetched)).toBe(false);
+    expect(zone_inside({ N: 40, S: 0, W: -10, E: 30 }, { S: -80 })).toBe(true);
+    expect(zone_inside({}, {})).toBe(true);
+  });
+
+  it('handles zones across the antimeridian', () => {
+    const across = { N: 10, S: -10, W: 170, E: -170 };
+    expect(zone_inside({ N: 5, S: -5, W: 175, E: -175 }, across)).toBe(true);
+    expect(zone_inside({ N: 5, S: -5, W: 172, E: 178 }, across)).toBe(true);
+    expect(zone_inside({ N: 5, S: -5, W: 160, E: -175 }, across)).toBe(false);
+    // same ends, but the long way around the world
+    expect(zone_inside({ N: 5, S: -5, W: -175, E: 175 }, across)).toBe(false);
+  });
+});
+
+describe('js-map samples of the user apart', () => {
+  function mapItem(owntext) {
+    const item = document.createElement('div');
+    item.dataset.sampletext = 'échantillon';
+    item.dataset.samplestext = 'échantillons';
+    if (owntext !== undefined) item.dataset.owntext = owntext;
+    return item;
+  }
+
+  it('labels the yours and open samples of a point when logged in', () => {
+    const logged = mapItem(JSON.stringify({ yours: 'à vous', open: 'ouverts' }));
+    expect(point_label(logged, 12, 3)).toBe('12 échantillons: 3 à vous, 9 ouverts');
+    // nothing apart: no own sample, or a single sample
+    expect(point_label(logged, 12, 0)).toBe('12 échantillons');
+    expect(point_label(logged, 1, 1)).toBe('1 échantillon');
+    // anonymous: just the number
+    expect(point_label(mapItem(), 12, 3)).toBe('12 échantillons');
+    // default words when the translations are missing
+    expect(point_label(mapItem('{}'), 5, 2)).toBe('5 échantillons: 2 yours, 3 open');
+  });
+
+  it('adds the number of yours beside the total when logged in', () => {
+    expect(own_count_text(mapItem(JSON.stringify({ yours: 'à vous' })), 30)).toBe(' (30 à vous)');
+    expect(own_count_text(mapItem(), 30)).toBe('');
+  });
+
+  it('rounds the share of yours to 1/20, at least 1/20 when some', () => {
+    expect(own_share(0, 12)).toBe(0);
+    expect(own_share(undefined, 12)).toBe(0);
+    expect(own_share(1, 1000)).toBe(0.05);
+    expect(own_share(3, 12)).toBe(0.25);
+    expect(own_share(12, 12)).toBe(1);
+  });
+
+  it('has a legend entry for the samples of the user when logged in', () => {
+    const keys = (entries) => entries.map(e => e.key);
+    expect(keys(legend_entries({}, true, true))).toEqual(['sample', 'own', 'many', 'selected']);
+    expect(keys(legend_entries({}, true))).toEqual(['sample', 'many', 'selected']);
+    expect(legend_entries({ own: 'vos échantillons' }, false, true)[1].label).toBe('vos échantillons');
+  });
+});
+
+describe('js-map change of view keeps the zone on screen', () => {
+  const north = { edge: 40 };
+  const south = { edge: -40 };
+  const lats = (points) => [Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[1]))];
+  const lons = (points) => [Math.min(...points.map(p => p[0])), Math.max(...points.map(p => p[0]))];
+
+  it('clips the zone to the latitudes the polar view shows', () => {
+    // world view on the North Atlantic, to the Arctic: from its edge, 40°, up to the zone top
+    const points = zone_points({ N: 70, S: 20, W: -60, E: 0 }, north);
+    expect(lats(points)).toEqual([40, 70]);
+    expect(lons(points)).toEqual([-60, 0]);
+    // the whole world: the whole disk
+    expect(lats(zone_points({}, north))).toEqual([40, 90]);
+    expect(lats(zone_points({ N: -50 }, south))).toEqual([-90, -50]);
+  });
+
+  it('gives nothing when the new view shows none of the zone', () => {
+    expect(zone_points({ N: 30, S: -30 }, north)).toBe(null);
+    expect(zone_points({ N: 30, S: -30 }, south)).toBe(null);
+  });
+
+  it('stops mercator before the poles, and goes across the antimeridian', () => {
+    // from the Arctic, pole on screen, to the world
+    expect(lats(zone_points({ S: 50 }))).toEqual([50, 85]);
+    expect(lons(zone_points({ N: 10, S: -10, W: 170, E: -170 }))).toEqual([170, 190]);
+  });
+});
+
+describe('js-map click on grouped samples', () => {
+  it('finds the cell of the group from its mean position', () => {
+    expect(group_cell([7.3, 43.12], 11.25)).toEqual({ N: 45, S: 33.75, W: 0, E: 11.25 });
+    expect(group_cell([-7.3, -43.12], 11.25)).toEqual({ N: -33.75, S: -45, W: -11.25, E: 0 });
+    // the world edges
+    expect(group_cell([179, 89], 45)).toEqual({ N: 90, S: 45, W: 135, E: 180 });
+    expect(group_cell([-180, -90], 90)).toEqual({ N: 0, S: -90, W: -180, E: -90 });
+  });
+});
+
+describe('js-map points of a selected zone', () => {
+  it('finds a point in one of the zones, across the antimeridian too', () => {
+    const zones = [{ N: 45, S: 30, W: -5, E: 35 }, { N: 10, S: -10, W: 170, E: -170 }];
+    expect(in_zones([10, 40], zones)).toBe(true);
+    expect(in_zones([175, 0], zones)).toBe(true);
+    expect(in_zones([-175, 0], zones)).toBe(true);
+    expect(in_zones([10, 50], zones)).toBe(false);
+    expect(in_zones([160, 0], zones)).toBe(false);
+    expect(in_zones([10, 40], [])).toBe(false);
   });
 });

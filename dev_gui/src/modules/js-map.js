@@ -26,14 +26,15 @@ const COLORS = {
   land: '#e7e5e4',
   border: '#a8a29e',
   graticule: 'rgba(87,83,78,0.35)',
-  // colors of the theme: navy mainblue-900 for the samples, done for the selection
+  // colors of the theme: mainblue for the samples, done for the selection
   // opaque: a translucent color turns muddy over the blue sea
-  sample: '#10203b',
-  // a single sample, a bit lighter: mainblue-700; the points darken to 'sample' with their number of samples.
-  // Both dark: the points must stand out on the light sea, the deep blue and the land
-  'sample-one': '#244d7c',
+  // by point_step: a single sample mainblue-700, grouped ones mainblue-900
+  'shade-0': '#244d7c',
+  'shade-1': '#10203b',
   'sample-stroke': '#ffffff',
-  selected: '#1ffb53'
+  selected: '#1ffb53',
+  // logged in, the samples of the user's projects: secondblue-400, apart from the navy ones
+  'sample-own': '#34a7ad'
 };
 
 function map_colors(item) {
@@ -99,6 +100,159 @@ function focus_target(entries, lonlats) {
     view: view
   };
 }
+// samples grouped by the back-end in cells of CELL_BASE / 2^step degrees, step the integer zoom of the view:
+// about 60px on screen at every step, finer at each zoom step. When few samples are in the zone,
+// the back-end returns them one by one.
+const CELL_BASE = 90;
+// the fetched zone is the view enlarged by this ratio on each side, panning a bit doesn't fetch again
+const ZONE_MARGIN = 0.25;
+
+function zoom_step(zoom) {
+  return Math.max(0, Math.floor(zoom || 0));
+}
+
+// grouping cell size of a zoom step, in degrees
+function cell_size(step) {
+  return CELL_BASE / 2 ** step;
+}
+
+function wrap_lon(lon) {
+  return ((lon + 180) % 360 + 360) % 360 - 180;
+}
+
+// the lon/lat zone of the view, {N, S, W, E}, a missing side doesn't limit, W > E across the antimeridian
+function view_zone(ol, map, view_name, margin = 0) {
+  const size = map.getSize();
+  if (!size || !size[0]) return {};
+  const [minx, miny, maxx, maxy] = map.getView().calculateExtent(size);
+  const dx = (maxx - minx) * margin;
+  const dy = (maxy - miny) * margin;
+  return extent_zone(ol, [minx - dx, miny - dy, maxx + dx, maxy + dy], view_name);
+}
+
+// the lon/lat zone of an extent in the projection of the view, {N, S, W, E} as view_zone gives it
+function extent_zone(ol, extent, view_name) {
+  const polar = POLAR[view_name];
+  const zone = {};
+  if (polar) {
+    const lonlat = ol.proj.transformExtent(extent, polar.code, 'EPSG:4326', 8);
+    if (ol.extent.containsCoordinate(extent, [0, 0])) {
+      // the pole is on screen: all the longitudes, up to the pole
+      if (polar.edge > 0) zone.S = lonlat[1];
+      else zone.N = lonlat[3];
+      return zone;
+    }
+    [zone.W, zone.S, zone.E, zone.N] = lonlat;
+    // a box across the antimeridian comes back as all the longitudes
+    if (zone.E - zone.W >= 359) {
+      delete zone.W;
+      delete zone.E;
+    }
+    return zone;
+  }
+  const world = ol.proj.get('EPSG:3857').getExtent();
+  extent = [extent[0], Math.max(extent[1], world[1]), extent[2], Math.min(extent[3], world[3])];
+  const lonlat = ol.proj.transformExtent(extent, 'EPSG:3857', 'EPSG:4326');
+  if (extent[1] > world[1]) zone.S = lonlat[1];
+  if (extent[3] < world[3]) zone.N = lonlat[3];
+  // the world repeats horizontally
+  if (lonlat[2] - lonlat[0] < 360) {
+    zone.W = wrap_lon(lonlat[0]);
+    zone.E = wrap_lon(lonlat[2]);
+  }
+  return zone;
+}
+
+function lon_span(zone) {
+  if (zone.W === undefined || zone.E === undefined) return 360;
+  return ((zone.E - zone.W) % 360 + 360) % 360;
+}
+
+function lon_inside(lon, zone) {
+  if (zone.W === undefined || zone.E === undefined) return true;
+  return ((lon - zone.W) % 360 + 360) % 360 <= lon_span(zone);
+}
+
+// is a [lon, lat] point in one of the lon/lat zones
+function in_zones(lonlat, zones) {
+  if (!lonlat || !zones.length) return false;
+  const point = { N: lonlat[1], S: lonlat[1], W: lonlat[0], E: lonlat[0] };
+  return zones.some(zone => zone_inside(point, zone));
+}
+
+// is the inner zone inside the outer one, {N, S, W, E} zones as view_zone gives them
+function zone_inside(inner, outer) {
+  if (outer.N !== undefined && (inner.N === undefined || inner.N > outer.N)) return false;
+  if (outer.S !== undefined && (inner.S === undefined || inner.S < outer.S)) return false;
+  if (outer.W === undefined || outer.E === undefined) return true;
+  if (inner.W === undefined || inner.E === undefined) return false;
+  return lon_inside(inner.W, outer) && lon_inside(inner.E, outer) && lon_span(inner) <= lon_span(outer);
+}
+
+// the edges of a lon/lat zone, densified, inside the latitudes of a view (polar: from its edge to the pole,
+// mercator: up to 85°), null if the view can't show any of it. Missing sides: the whole world on that side
+function zone_points(zone, polar = null) {
+  let south = zone.S === undefined ? -90 : zone.S;
+  let north = zone.N === undefined ? 90 : zone.N;
+  if (polar) {
+    if (polar.edge > 0) south = Math.max(south, polar.edge);
+    else north = Math.min(north, polar.edge);
+  } else {
+    south = Math.max(south, -85);
+    north = Math.min(north, 85);
+  }
+  if (south >= north) return null;
+  const west = zone.W === undefined ? -180 : zone.W;
+  let east = zone.E === undefined ? 180 : zone.E;
+  // across the antimeridian
+  if (east < west) east += 360;
+  const points = [];
+  for (let i = 0; i <= 32; i++) {
+    const lon = west + (east - west) * i / 32;
+    points.push([lon, south], [lon, north]);
+  }
+  for (let i = 1; i < 16; i++) {
+    const lat = south + (north - south) * i / 16;
+    points.push([west, lat], [east, lat]);
+  }
+  return points;
+}
+
+// the lat/lon cell of grouped samples, {N, S, W, E}: the back-end groups them in cells aligned on multiples of
+// the cell size, and the point is at the mean position of its samples, so inside its cell
+function group_cell(lonlat, cell) {
+  const [lon, lat] = lonlat;
+  const south = Math.floor(lat / cell) * cell;
+  const west = Math.floor(lon / cell) * cell;
+  return {
+    N: Math.min(90, south + cell),
+    S: Math.max(-90, south),
+    W: Math.max(-180, west),
+    E: Math.min(180, west + cell)
+  };
+}
+
+// a click on grouped samples zooms on their cell
+// the clicked coordinate tells which copy of the repeated world is displayed
+function zoom_group(ol, map, feature, clicked) {
+  const zone = group_cell(feature.get('lonlat'), feature.get('cell'));
+  const view = map.getView();
+  const projection = view.getProjection();
+  const mercator = projection.getCode() === 'EPSG:3857';
+  const max_lat = mercator ? 85 : 90;
+  const box = [zone.W, Math.max(zone.S, -max_lat), zone.E, Math.min(zone.N, max_lat)];
+  const extent = ol.proj.transformExtent(box, 'EPSG:4326', projection, 8);
+  if (mercator) {
+    const width = ol.extent.getWidth(projection.getExtent());
+    const shift = Math.round((clicked[0] - feature.getGeometry().getCoordinates()[0]) / width) * width;
+    extent[0] += shift;
+    extent[2] += shift;
+  }
+  view.fit(extent, {
+    duration: 300
+  });
+}
+
 const loadings = {};
 
 function load_script(url) {
@@ -395,6 +549,33 @@ async function JsMap(item) {
     }),
     wrapX: false
   });
+  // the layer of the samples, dimmed while its points wait for finer ones
+  let samples_layer = null;
+  // the lon/lat zones of the selected boxes and groups
+  let selected_zones = [];
+  // the opacity of the samples goes smoothly to its target, a new target replaces the running one
+  let fading = null;
+  function fade_samples(target, duration) {
+    if (fading && fading.target === target) return;
+    if (fading) cancelAnimationFrame(fading.frame);
+    const from = samples_layer.getOpacity();
+    if (from === target) {
+      fading = null;
+      return;
+    }
+    const start = performance.now();
+    fading = {
+      target: target
+    };
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      // ease out: fast at first, slow at the end
+      samples_layer.setOpacity(from + (target - from) * (1 - (1 - t) ** 3));
+      if (t < 1) fading.frame = requestAnimationFrame(step);
+      else fading = null;
+    };
+    fading.frame = requestAnimationFrame(step);
+  }
   const map = new ol.Map({
     target: item,
     layers: [
@@ -402,10 +583,13 @@ async function JsMap(item) {
       bathy,
       land,
       graticule,
-      new ol.layer.Vector({
+      samples_layer = new ol.layer.Vector({
         source: samples,
         // the points overlap a lot: outlined, bigger for the grouped samples
-        style: sized_style(ol, 3.5, colors['sample-one'], colors['sample-stroke'], 0.75, colors.sample)
+        // those in a selected zone are not drawn: the selection draws its samples one by one
+        style: ((style) => (feature, resolution) => (in_zones(feature.get('lonlat'), selected_zones) ? null : style(feature, resolution)))(
+          own_style(ol, sized_style(ol, 3.5, point_shades(colors), colors['sample-stroke'], 0.75), 3.5,
+            colors['sample-own'], colors['sample-stroke'], 0.75))
       })
     ],
     controls: ol.control.defaults.defaults({
@@ -437,7 +621,14 @@ async function JsMap(item) {
     refresh: () => {},
     clear: () => {}
   };
-  if (item.dataset.projects) selection = select_samples(ol, map, samples, item, colors.selected);
+  // a click on grouped samples, or a box, selects the samples one by one
+  if (item.dataset.projects) selection = select_samples(ol, map, samples, item, colors.selected, (feature) => group_samples(feature), (extent) => box_samples(extent), {
+    of_box: (extent) => extent_zone(ol, extent, view.name),
+    hide: (zones) => {
+      selected_zones = zones;
+      samples.changed();
+    }
+  });
   else popover(ol, map, item);
   hover_count(ol, map, samples, item);
   map_legend(ol, item, colors, Boolean(item.dataset.projects));
@@ -447,35 +638,165 @@ async function JsMap(item) {
   };
   const filters = item.dataset.filters ? document.getElementById(item.dataset.filters) : null;
   const count = item.dataset.count ? document.getElementById(item.dataset.count) : null;
+  const count_own = item.dataset.countown ? document.getElementById(item.dataset.countown) : null;
   let loading_samples = null;
-  // false if a more recent call replaced this one
-  async function load_samples(params = '') {
+  // the displayed answer: filters, view, zone and grouping step of the samples; single: no grouped samples in them
+  let fetched = null;
+  // a point of the map, placed for the view
+  function make_feature(sam, cell) {
+    const feature = new ol.Feature({
+      lonlat: [sam.long, sam.lat],
+      sampleid: sam.id,
+      // a point can be the samples of a lat/lon cell, when many
+      nb: sam.nb || 1,
+      projids: sam.projids || [sam.projid],
+      // logged in, among nb, the samples of the user's projects
+      own: sam.own || 0,
+      // grouping cell size, a click on grouped samples zooms on their cell
+      cell: cell
+    });
+    place_sample(ol, feature, view.name);
+    return feature;
+  }
+  // the samples of a lon/lat zone, one by one, with the applied filters, null if they can't be loaded
+  // beyond the back-end limit, they come grouped in cells 16 times finer than the given one
+  async function zone_samples(zone, cell_of_zone) {
+    const query = new URLSearchParams(fetched ? fetched.params : '');
+    Object.entries(zone).forEach(([side, value]) => query.set('View' + side, value));
+    const cell = cell_of_zone / 16;
+    query.set('cell_size', cell);
+    query.set('single', '1');
+    try {
+      const response = await fetch(item.dataset.samples + '?' + query.toString(), fetchSettings());
+      if (!response.ok) return null;
+      return (await response.json()).map(sam => make_feature(sam, cell));
+    } catch (err) {
+      return null;
+    }
+  }
+  // the samples of a point of grouped ones: those of its cell
+  function group_samples(feature) {
+    return zone_samples(group_cell(feature.get('lonlat'), feature.get('cell')), feature.get('cell'));
+  }
+  // the samples inside an extent of the view, grouped finer than the displayed points
+  function box_samples(extent) {
+    return zone_samples(extent_zone(ol, extent, view.name), cell_size(zoom_step(map.getView().getZoom())));
+  }
+  // the answers of the server, by filters, view and zoom step: zooming back, or to a prefetched step, shows them at once
+  // pending: their requests, a load waits for the one that covers it instead of asking again
+  const answers = new Map();
+  const pending = new Map();
+  const ANSWERS_MAX = 24;
+  const answer_key = (params, view_name, step) => params + '|' + view_name + '|' + step;
+  // the answer whose zone holds the given one, for the step or a lower one whose samples are all apart
+  function stored_answer(params, step, zone, store = answers) {
+    for (let s = step; s >= 0; s--) {
+      const answer = store.get(answer_key(params, view.name, s));
+      if (answer && (s === step || answer.single) && zone_inside(zone, answer.zone)) return answer;
+    }
+    return null;
+  }
+  // the samples of the filters (params) in the zone, grouped for the zoom step, null if they can't be loaded
+  function fetch_answer(params, zone, step, signal) {
+    const view_name = view.name;
+    const key = answer_key(params, view_name, step);
+    const cell = cell_size(step);
+    const query = new URLSearchParams(params);
+    Object.entries(zone).forEach(([side, value]) => query.set('View' + side, value.toFixed(4)));
+    query.set('cell_size', cell);
+    const request = {
+      zone: zone,
+      single: false
+    };
+    request.promise = fetch(item.dataset.samples + '?' + query.toString(), fetchSettings({
+      signal: signal
+    })).then(async response => {
+      if (!response.ok) return null;
+      const data = await response.json();
+      const answer = {
+        params: params,
+        view: view_name,
+        zone: zone,
+        step: step,
+        cell: cell,
+        data: data,
+        single: data.every(sam => (sam.nb || 1) === 1)
+      };
+      answers.delete(key);
+      answers.set(key, answer);
+      // the oldest go
+      if (answers.size > ANSWERS_MAX) answers.delete(answers.keys().next().value);
+      return answer;
+    }).catch(() => null).finally(() => {
+      if (pending.get(key) === request) pending.delete(key);
+    });
+    pending.set(key, request);
+    return request.promise;
+  }
+  // displays an answer of the server
+  function show_answer(answer) {
+    fetched = answer;
+    samples.clear();
+    samples.addFeatures(answer.data.map(sam => make_feature(sam, answer.cell)));
+    if (count) count.textContent = answer.data.reduce((sum, sam) => sum + (sam.nb || 1), 0);
+    if (count_own) count_own.textContent = own_count_text(item, answer.data.reduce((sum, sam) => sum + (sam.own || 0), 0));
+  }
+  // in the background, the next steps in and out of the view, for the zoom to show them at once
+  // zooming out once, the view at most doubles around the mouse: the zone is the view enlarged by its size
+  async function prefetch(params, step) {
+    const max_step = zoom_step(map.getView().getMaxZoom());
+    for (const [next, margin] of [[step + 1, ZONE_MARGIN], [step - 1, 1]]) {
+      if (next < 0 || next > max_step) continue;
+      const zone = view_zone(ol, map, view.name, margin);
+      if (stored_answer(params, next, zone) || stored_answer(params, next, zone, pending)) continue;
+      await fetch_answer(params, zone, next);
+    }
+  }
+  // the displayed points are right for this step of zoom
+  const fits_step = (step) => fetched && fetched.view === view.name && (step === fetched.step || (fetched.single && step > fetched.step));
+  // the samples of the filters (params), grouped for the zoom step; zoned: only in the zone of the view, else in the
+  // whole filters box. Without force, nothing is fetched while the displayed ones still fit the view
+  async function load_samples(params = fetched ? fetched.params : '', zoned = true, force = true) {
+    const step = zoom_step(map.getView().getZoom());
+    if (!force && fetched && fetched.params === params && fits_step(step) &&
+      zone_inside(view_zone(ol, map, view.name), fetched.zone)) {
+      // the displayed points still fit: back at once
+      fade_samples(1, 150);
+      if (zoned) prefetch(params, step);
+      return true;
+    }
     if (loading_samples) loading_samples.abort();
     const controller = new AbortController();
     loading_samples = controller;
-    let data = [];
-    try {
-      const response = await fetch(item.dataset.samples + (params ? '?' + params : ''), fetchSettings({
-        signal: controller.signal
-      }));
-      if (response.ok) data = await response.json();
-    } catch (err) {
-      // the map is displayed without samples
+    const view_now = view_zone(ol, map, view.name);
+    let answer = null;
+    if (zoned) {
+      answer = stored_answer(params, step, view_now);
+      // asked already, by a prefetch
+      const asked = answer ? null : stored_answer(params, step, view_now, pending);
+      if (asked) answer = await asked.promise;
+      if (controller.signal.aborted) return false;
     }
-    if (controller.signal.aborted) return false;
-    samples.clear();
-    samples.addFeatures(data.map(sam => {
-      const feature = new ol.Feature({
-        lonlat: [sam.long, sam.lat],
-        sampleid: sam.id,
-        // a point can be the samples of a lat/lon cell, when many
-        nb: sam.nb || 1,
-        projids: sam.projids || [sam.projid]
-      });
-      place_sample(ol, feature, view.name);
-      return feature;
-    }));
-    if (count) count.textContent = data.reduce((sum, sam) => sum + (sam.nb || 1), 0);
+    if (!answer) {
+      const zone = zoned ? view_zone(ol, map, view.name, ZONE_MARGIN) : {};
+      answer = await fetch_answer(params, zone, step, controller.signal);
+      if (controller.signal.aborted) return false;
+      // the map is displayed without samples
+      if (!answer) answer = {
+        params: params,
+        view: view.name,
+        zone: zone,
+        step: step,
+        cell: cell_size(step),
+        data: [],
+        single: true
+      };
+    }
+    loading_samples = null;
+    show_answer(answer);
+    // hidden while zooming (see hide_on_zoom): fading in with the new points
+    fade_samples(1, 150);
+    if (zoned) prefetch(params, step);
     return true;
   }
   await load_samples();
@@ -520,7 +841,31 @@ async function JsMap(item) {
   }
   map.getViewport().classList.remove('opacity-50');
   loading.remove();
-  if (filters) samples_filters(filters, map, selection, load_samples, document.getElementById(item.dataset.filterstext), focus);
+  // a new zoom step, or a view out of the fetched zone, fetches the samples again
+  map.on('moveend', () => load_samples(undefined, true, false));
+  // zooming, the points stay while their grouping fits the step, a stored answer replaces them at once,
+  // else they fade out until the server answers; panning keeps them
+  // the view is replaced by a change of projection: watched again
+  const hide_on_zoom = () => {
+    if (!fetched) return;
+    const step = zoom_step(map.getView().getZoom());
+    if (fits_step(step)) return fade_samples(1, 150);
+    const stored = stored_answer(fetched.params, step, view_zone(ol, map, view.name));
+    if (stored) {
+      show_answer(stored);
+      return fade_samples(1, 150);
+    }
+    fade_samples(0, 150);
+  };
+  let watched = map.getView();
+  watched.on('change:resolution', hide_on_zoom);
+  map.on('change:view', () => {
+    watched.un('change:resolution', hide_on_zoom);
+    watched = map.getView();
+    watched.on('change:resolution', hide_on_zoom);
+  });
+  // applied filters: their samples in the whole filters box, the map then focuses on them
+  if (filters) samples_filters(filters, map, selection, (params = '') => load_samples(params, false), document.getElementById(item.dataset.filterstext), focus);
 }
 
 // the samples of the map are reloaded with the values of the form, the selection doesn't survive
@@ -644,8 +989,11 @@ function views_switch(ol, map, layers, world_data, bathy_json, disk, samples, it
     button.classList.toggle('text-white', on);
     button.classList.toggle('hover:bg-stone-100', !on);
   }
-  async function set_view(name) {
+  // keep: the new view shows the zone of the current one, the part of it the new view can show
+  async function set_view(name, keep = false) {
     const button = control.querySelector('[data-view="' + name + '"]');
+    // the zone on screen, before the change of projection
+    const zone = keep ? view_zone(ol, map, view.name) : null;
     let projection = 'EPSG:3857';
     let polar = null;
     if (name !== 'world') {
@@ -677,8 +1025,12 @@ function views_switch(ol, map, layers, world_data, bathy_json, disk, samples, it
     }));
     view.name = name;
     samples.getFeatures().forEach(f => place_sample(ol, f, name));
-    refresh_selection();
-    if (name === 'world') fit_width();
+    refresh_selection(name);
+    const points = zone ? zone_points(zone, polar) : null;
+    if (points) {
+      const coords = points.map(lonlat => ol.proj.fromLonLat(lonlat, projection));
+      map.getView().fit(ol.extent.boundingExtent(coords));
+    } else if (name === 'world') fit_width();
     else map.getView().fit(disk_extent);
   }
   labels.forEach(([name, label]) => {
@@ -688,7 +1040,7 @@ function views_switch(ol, map, layers, world_data, bathy_json, disk, samples, it
     button.dataset.view = name;
     button.textContent = label;
     active(button, name === 'world');
-    button.addEventListener('click', () => set_view(name));
+    button.addEventListener('click', () => set_view(name, true));
     control.append(button);
   });
   return set_view;
@@ -709,24 +1061,36 @@ function point_radius(base, nb) {
   return base + Math.min(10, Math.log2(nb || 1));
 }
 
-// part of the 'many' color in a point, 0 for a sample, at most MAX_SHADE for the biggest groups
-const MAX_SHADE = 1;
+// lowest number of samples of each shade step of the points: a single sample, grouped ones
+const SHADE_STEPS = [1, 2];
 
-function point_shade(nb) {
-  return MAX_SHADE * Math.min(10, Math.log2(nb || 1)) / 10;
+// shade step of a point by its number of samples, 0 for a single sample, 1 for grouped ones
+function point_step(nb) {
+  let step = 0;
+  SHADE_STEPS.forEach((min, i) => {
+    if ((nb || 1) >= min) step = i;
+  });
+  return step;
 }
 
-// style function of the sample points, one style per size; with fill_many, the color varies a bit with the size
-function sized_style(ol, base, fill, stroke, width, fill_many = null) {
+// the colors of the shade steps, lightest first
+function point_shades(colors) {
+  return SHADE_STEPS.map((_min, i) => colors['shade-' + i]);
+}
+
+// style function of the sample points, one style per size; fill: a color, or the colors by shade step
+function sized_style(ol, base, fill, stroke, width) {
   const styles = {};
   return (feature) => {
     const nb = feature.get('nb');
     const radius = point_radius(base, nb);
-    if (!styles[radius]) styles[radius] = new ol.style.Style({
+    const step = Array.isArray(fill) ? point_step(nb) : 0;
+    const key = radius + '/' + step;
+    if (!styles[key]) styles[key] = new ol.style.Style({
       image: new ol.style.Circle({
         radius: radius,
         fill: new ol.style.Fill({
-          color: fill_many ? mix(ol, fill, fill_many, point_shade(nb)) : fill
+          color: Array.isArray(fill) ? fill[step] : fill
         }),
         stroke: new ol.style.Stroke({
           color: stroke,
@@ -734,7 +1098,7 @@ function sized_style(ol, base, fill, stroke, width, fill_many = null) {
         })
       })
     });
-    return styles[radius];
+    return styles[key];
   };
 }
 
@@ -749,40 +1113,49 @@ function popover(ol, map, item) {
     offset: [0, -8]
   });
   map.addOverlay(overlay);
-  map.on('click', async (evt) => {
+  // a single click only: a double click zooms in
+  map.on('singleclick', async (evt) => {
     const feature = map.forEachFeatureAtPixel(evt.pixel, (f) => f);
     if (!feature) {
       popup.classList.add('hidden');
       return;
     }
+    // grouped samples: zoom on them, the hover tooltip gives their number
+    if (feature.get('nb') > 1) {
+      popup.classList.add('hidden');
+      zoom_group(ol, map, feature, evt.coordinate);
+      return;
+    }
     // the event position handles the cyclic world better than the feature one
     overlay.setPosition(evt.coordinate);
     popup.classList.remove('hidden');
-    // grouped samples: just their number
-    if (feature.get('nb') > 1) {
-      popup.textContent = count_label(item, feature.get('nb'));
-      return;
-    }
     popup.textContent = '…';
     const response = await fetch(item.dataset.popover + feature.get('sampleid'), fetchSettings());
     popup.innerHTML = DOMPurify.sanitize(await response.text());
   });
 }
 
-// what the legend shows: a sample, the grouped samples and, when samples can be selected, the selection
-// labels are the translated ones of the map element, as JSON in data-legend
-function legend_entries(labels, with_selection) {
+// what the legend shows: a sample, logged in the user's samples, the grouped samples and, when samples can be
+// selected, the selection. Labels are the translated ones of the map element, as JSON in data-legend
+function legend_entries(labels, with_selection, with_own = false) {
   const entries = [{
-      key: 'sample',
-      nb: 1,
-      label: labels.sample || 'sample'
-    },
+    key: 'sample',
+    nb: 1,
+    label: labels.sample || 'sample'
+  }];
+  if (with_own) entries.push({
+    key: 'own',
+    nb: 1,
+    label: labels.own || 'your samples'
+  });
+  entries.push(
     {
       key: 'many',
       nb: 64,
-      label: labels.many || 'grouped samples, size and color by number'
-    }
-  ];
+      // small, medium and big groups, in their sizes
+      dots: [4, 32, 512],
+      label: labels.many || 'grouped samples, size by number'
+    });
   if (with_selection) entries.push({
     key: 'selected',
     nb: 1,
@@ -801,25 +1174,28 @@ function map_legend(ol, item, colors, with_selection) {
   }
   const legend = document.createElement('div');
   legend.className = 'flex flex-wrap justify-end gap-x-3 mt-1 font-mono text-[11px] leading-4 text-stone-500';
-  legend_entries(labels, with_selection).forEach(entry => {
+  legend_entries(labels, with_selection, Boolean(item.dataset.owntext)).forEach(entry => {
     const line = document.createElement('div');
     line.className = 'flex items-center gap-1';
-    const dot = document.createElement('span');
-    const radius = entry.key === 'selected' ? 5 : point_radius(3.5, entry.nb);
-    const fill = entry.key === 'selected' ? colors.selected : mix(ol, colors['sample-one'], colors.sample, point_shade(entry.nb));
-    dot.className = 'inline-block rounded-full shrink-0';
-    // the dots of the map, at their size, centered in a fixed width
-    Object.assign(dot.style, {
-      width: 2 * radius + 'px',
-      height: 2 * radius + 'px',
-      margin: '0 ' + Math.max(0, 7 - radius) + 'px',
-      background: ol.color.asString(fill),
-      border: '1px solid #ffffff',
-      boxShadow: '0 0 0 0.5px #a8a29e'
+    const dots = (entry.dots || [entry.nb]).map(nb => {
+      const dot = document.createElement('span');
+      const radius = entry.key === 'selected' ? 5 : point_radius(3.5, nb);
+      const fill = entry.key === 'selected' ? colors.selected : (entry.key === 'own' ? colors['sample-own'] : point_shades(colors)[point_step(nb)]);
+      dot.className = 'inline-block rounded-full shrink-0';
+      // the dots of the map, at their size, centered in a fixed width
+      Object.assign(dot.style, {
+        width: 2 * radius + 'px',
+        height: 2 * radius + 'px',
+        margin: '0 ' + Math.max(0, 7 - radius) + 'px',
+        background: ol.color.asString(fill),
+        border: '1px solid #ffffff',
+        boxShadow: '0 0 0 0.5px #a8a29e'
+      });
+      return dot;
     });
     const text = document.createElement('span');
     text.textContent = entry.label;
-    line.append(dot, text);
+    line.append(...dots, text);
     legend.append(line);
   });
   item.after(legend);
@@ -828,6 +1204,81 @@ function map_legend(ol, item, colors, with_selection) {
 // number of samples, with the translated words of the map element
 function count_label(item, nb) {
   return nb + ' ' + (nb === 1 ? (item.dataset.sampletext || 'sample') : (item.dataset.samplestext || 'samples'));
+}
+
+// logged in, the translated words of the user's samples and the open ones, as JSON in data-owntext, null else
+function own_texts(item) {
+  if (!item.dataset.owntext) return null;
+  try {
+    return JSON.parse(item.dataset.owntext);
+  } catch (err) {
+    return {};
+  }
+}
+
+// the number of samples of a point and, logged in with some of its samples yours, yours and open ones apart
+function point_label(item, nb, own = 0) {
+  const label = count_label(item, nb);
+  const texts = own_texts(item);
+  if (!texts || !own || nb === 1) return label;
+  return label + ': ' + own + ' ' + (texts.yours || 'yours') + ', ' + (nb - own) + ' ' + (texts.open || 'open');
+}
+
+// logged in, the user's samples beside the total of the map
+function own_count_text(item, own) {
+  const texts = own_texts(item);
+  return texts ? ' (' + own + ' ' + (texts.yours || 'yours') + ')' : '';
+}
+
+// part of the user's samples in a point, rounded to 1/20 so that the ring styles are few, at least 1/20 when some
+function own_share(own, nb) {
+  if (!own || !nb) return 0;
+  return Math.max(1, Math.round(20 * Math.min(own, nb) / nb)) / 20;
+}
+
+// the user's samples apart: a single one with its own color, grouped ones with a ring arc of their share
+// around the base style
+function own_style(ol, base_style, base, color, stroke, width) {
+  const singles = {};
+  const rings = {};
+  return (feature) => {
+    const style = base_style(feature);
+    const nb = feature.get('nb') || 1;
+    const share = own_share(feature.get('own'), nb);
+    if (!share) return style;
+    const radius = point_radius(base, nb);
+    if (nb === 1) {
+      if (!singles[radius]) singles[radius] = new ol.style.Style({
+        image: new ol.style.Circle({
+          radius: radius,
+          fill: new ol.style.Fill({
+            color: color
+          }),
+          stroke: new ol.style.Stroke({
+            color: stroke,
+            width: width
+          })
+        })
+      });
+      return singles[radius];
+    }
+    const key = radius + '/' + share;
+    if (!rings[key]) {
+      const ring = radius + 2;
+      const length = 2 * Math.PI * ring;
+      rings[key] = new ol.style.Style({
+        image: new ol.style.Circle({
+          radius: ring,
+          stroke: new ol.style.Stroke({
+            color: color,
+            width: 2.5,
+            lineDash: share < 1 ? [share * length, length] : undefined
+          })
+        })
+      });
+    }
+    return [style, rings[key]];
+  };
 }
 
 // the number of samples of the point under the mouse, in a tooltip
@@ -852,17 +1303,22 @@ function hover_count(ol, map, samples, item) {
       layerFilter: (layer) => layer.getSource() === samples
     });
     if (!feature) return hide();
-    tip.textContent = count_label(item, feature.get('nb') || 1);
+    tip.textContent = point_label(item, feature.get('nb') || 1, feature.get('own'));
     overlay.setPosition(evt.coordinate);
     tip.classList.remove('hidden');
     map.getTargetElement().style.cursor = 'pointer';
   });
   map.getViewport().addEventListener('mouseleave', hide);
+  // the points move or change with the view
+  map.on('movestart', hide);
 }
 
 // the clicked samples are displayed in the target element,
 // shift+click adds or removes samples, ctrl+drag selects the samples in a box
-function select_samples(ol, map, samples, item, color) {
+// expand: the samples of a point of grouped ones, one by one; expand_box: the samples inside an extent
+// zones: of_box, the lon/lat zone of an extent; hide, the displayed points in the zones of the selection are hidden
+function select_samples(ol, map, samples, item, color, expand = async () => null, expand_box = async () => null,
+  zones = { of_box: () => ({}), hide: () => {} }) {
   const target = document.getElementById(item.dataset.target);
   const selected = new ol.source.Vector();
   map.addLayer(new ol.layer.Vector({
@@ -871,11 +1327,22 @@ function select_samples(ol, map, samples, item, color) {
   }));
   // selected sample features by sample id
   let selection = new Map();
-  function redraw() {
+  // the selected samples, placed for the view: the displayed samples may have been fetched again since
+  function redraw(view_name) {
     selected.clear();
+    selection.forEach(f => place_sample(ol, f, view_name));
     selected.addFeatures(Array.from(selection.values()).map(f => f.clone()));
   }
-  async function show(features, toggle = false) {
+  // the pending request of the target, replaced by a newer selection
+  let request = null;
+  // the lon/lat zones of the selected boxes and groups, their samples drawn one by one
+  let selected_zones = [];
+  // zone: of the features, a box or a group
+  async function show(features, toggle = false, zone = null) {
+    if (request) request.abort();
+    request = null;
+    if (!toggle) selected_zones = [];
+    if (zone) selected_zones = selected_zones.concat([zone]);
     if (!toggle) selection = new Map();
     features.forEach(f => {
       const sampleid = f.get('sampleid');
@@ -883,6 +1350,8 @@ function select_samples(ol, map, samples, item, color) {
       else selection.set(sampleid, f);
     });
     features = Array.from(selection.values());
+    if (features.length === 0) selected_zones = [];
+    zones.hide(selected_zones);
     selected.clear();
     if (!target) return;
     if (features.length === 0) {
@@ -902,20 +1371,28 @@ function select_samples(ol, map, samples, item, color) {
     fd.append('resultwidth', target.clientWidth);
     fd.append('windowheight', window.innerHeight);
     target.innerHTML = '<div class="w-full flex justify-center py-4">' + html_spinner('text-stone-700', 'h-8 w-8') + '</div>';
+    const controller = new AbortController();
+    request = controller;
     try {
       const response = await fetch(item.dataset.projects, fetchSettings({
         method: 'POST',
-        body: fd
+        body: fd,
+        signal: controller.signal
       }));
-      target.innerHTML = DOMPurify.sanitize(await response.text());
+      const html = await response.text();
+      if (controller.signal.aborted) return;
+      target.innerHTML = DOMPurify.sanitize(html);
       // the table of the projects of several samples
       JsComponents.applyTo(target);
     } catch (err) {
-      target.textContent = '';
+      // replaced by a newer selection, which shows its own result
+      if (!controller.signal.aborted) target.textContent = '';
     }
+    if (request === controller) request = null;
   }
   // all the samples under the click, the points overlap a lot; with data-clickone only the top one
-  map.on('click', (evt) => {
+  // a single click only: a double click zooms in, it doesn't select
+  map.on('singleclick', (evt) => {
     const features = [];
     map.forEachFeatureAtPixel(evt.pixel, (f) => {
       features.push(f);
@@ -924,21 +1401,40 @@ function select_samples(ol, map, samples, item, color) {
     }, {
       layerFilter: (layer) => layer.getSource() === samples
     });
+    // the top point is grouped samples: zoom on their cell, and select them one by one
+    if (features.length && features[0].get('nb') > 1) {
+      const group = features[0];
+      zoom_group(ol, map, group, evt.coordinate);
+      const toggle = evt.originalEvent.shiftKey;
+      expand(group).then(members => (members && members.length ? show(members, toggle, group_cell(group.get('lonlat'), group.get('cell'))) : show([group], toggle)));
+      return;
+    }
     show(features, evt.originalEvent.shiftKey);
   });
   const dragbox = new ol.interaction.DragBox({
     condition: ol.events.condition.platformModifierKeyOnly
   });
   map.addInteraction(dragbox);
-  dragbox.on('boxend', () => {
-    const features = [];
-    samples.forEachFeatureIntersectingExtent(dragbox.getGeometry().getExtent(), (f) => {
-      features.push(f);
+  // the map zooms to the box, and its samples are selected one by one: a group point is at the mean position of
+  // its samples, some of them can be out of the box, others in the box with the point out of it
+  dragbox.on('boxend', async () => {
+    const extent = dragbox.getGeometry().getExtent();
+    // the samples of the box as the zoom level before the fit groups them
+    const members = expand_box(extent);
+    map.getView().fit(extent, {
+      duration: 300
     });
-    show(features);
+    const features = await members;
+    if (features) return show(features, false, zones.of_box(extent));
+    // not loaded: the displayed points in the box
+    const displayed = [];
+    samples.forEachFeatureIntersectingExtent(extent, (f) => {
+      displayed.push(f);
+    });
+    show(displayed);
   });
   return {
-    refresh: redraw,
+    refresh: (view_name) => redraw(view_name),
     clear: () => show([])
   };
 }
@@ -948,8 +1444,17 @@ export {
   samples_filters,
   focus_target,
   point_radius,
-  point_shade,
+  point_step,
   selection_params,
   count_label,
-  legend_entries
+  legend_entries,
+  zoom_step,
+  cell_size,
+  zone_inside,
+  in_zones,
+  zone_points,
+  group_cell,
+  point_label,
+  own_count_text,
+  own_share
 }

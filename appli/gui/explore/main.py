@@ -2,7 +2,8 @@
 # Explore page, v2: public map of the samples, with the selected samples below it
 import json
 import math
-from typing import List, Dict, Any, Optional, Tuple, Mapping
+import time
+from typing import List, Dict, Any, Optional, Tuple, Mapping, Set
 
 from flask import Response, render_template, request
 from flask_babel import _
@@ -45,10 +46,37 @@ def gui_explore():
     return render_template("v2/explore/index.html")
 
 
-def _visible_projects(
-    instrument_filter: str = "", fields: str = "projid,title,access"
-) -> List[ProjectModel]:
-    """The visible projects, granted or not, with only the given fields."""
+# the project lists of the map, by user and filters: each zoom or pan of the map asks for its samples, the project
+# searches cost far more than the samples query. Kept a short time, for new rights or projects to show soon
+PROJECTS_CACHE_SECONDS = 120
+_projects_cache: Dict[Tuple, Tuple[float, Tuple[List[ProjectModel], List[ProjectModel]]]] = {}
+
+
+def _cached_granted_and_other_projects(
+    instrument_filter: str = "", fields: str = "projid,title,access", others: bool = True
+) -> Tuple[List[ProjectModel], List[ProjectModel]]:
+    """_granted_and_other_projects, kept PROJECTS_CACHE_SECONDS for the user, not in tests."""
+    if app.testing:
+        return _granted_and_other_projects(instrument_filter, fields, others)
+    user = current_user.id if current_user.is_authenticated else None
+    key = (user, instrument_filter, fields, others)
+    now = time.monotonic()
+    cached = _projects_cache.get(key)
+    if cached is not None and now - cached[0] < PROJECTS_CACHE_SECONDS:
+        return cached[1]
+    found = _granted_and_other_projects(instrument_filter, fields, others)
+    # the expired entries go, the cache stays small
+    for a_key in [k for k, (when, _) in _projects_cache.items() if now - when >= PROJECTS_CACHE_SECONDS]:
+        del _projects_cache[a_key]
+    _projects_cache[key] = (now, found)
+    return found
+
+
+def _granted_and_other_projects(
+    instrument_filter: str = "", fields: str = "projid,title,access", others: bool = True
+) -> Tuple[List[ProjectModel], List[ProjectModel]]:
+    """The visible projects with only the given fields: the granted ones and, unless others is False, the other ones.
+    An anonymous user gets the same projects from both searches."""
     with ApiClient(ProjectsApi, request) as api:
         try:
             filters = {}
@@ -59,75 +87,158 @@ def _visible_projects(
             projects: List[ProjectModel] = api.search_projects(
                 title_filter="%", fields=fields, **filters
             )
-            otherprojects: List[ProjectModel] = api.search_projects(
-                title_filter="%", not_granted=True, fields=fields, **filters
+            otherprojects: List[ProjectModel] = (
+                api.search_projects(
+                    title_filter="%", not_granted=True, fields=fields, **filters
+                )
+                if others
+                else []
             )
         except ApiException:
-            return []
-    return [prj for prj in projects + otherprojects if prj.access != "0"]
+            return [], []
+    return (
+        [prj for prj in projects if prj.access != "0"],
+        [prj for prj in otherprojects if prj.access != "0"],
+    )
 
 
-def _map_bounds(args: Mapping[str, str]) -> Dict[str, float]:
+def _visible_projects(
+    instrument_filter: str = "", fields: str = "projid,title,access"
+) -> List[ProjectModel]:
+    """The visible projects, granted or not, with only the given fields."""
+    granted, others = _granted_and_other_projects(instrument_filter, fields)
+    return granted + others
+
+
+def _map_bounds(args: Mapping[str, str], prefix: str = "Map") -> Dict[str, float]:
     """
-    The usable bounds among MapN, MapS, MapW and MapE: a missing or invalid one doesn't filter.
+    The usable bounds among <prefix>N, S, W and E, keyed N, S, W, E: a missing or invalid one doesn't filter.
     """
     bounds = {}
-    for name in ("MapN", "MapS", "MapW", "MapE"):
+    for side in "NSWE":
         try:
-            value = float(args.get(name, ""))
+            value = float(args.get(prefix + side, ""))
         except ValueError:
             continue
         if math.isfinite(value):
-            bounds[name] = value
+            bounds[side] = value
     return bounds
 
 
-def _map_precision(bounds: Dict[str, float]) -> int:
+def _lon_intervals(bounds: Dict[str, float]) -> List[Tuple[float, float]]:
+    """The longitudes of the bounds as intervals in [-180, 180], two of them across the antimeridian."""
+    west, east = bounds.get("W", -180.0), bounds.get("E", 180.0)
+    if west > east:
+        return [(west, 180.0), (-180.0, east)]
+    return [(west, east)]
+
+
+def _intersect_bounds(
+    first: Dict[str, float], second: Dict[str, float]
+) -> Optional[Dict[str, float]]:
     """
-    Decimals of the lat/lon grid grouping the samples, when they are many: finer in a small box.
+    The box inside both, the most restrictive bound wins, None if they don't overlap.
+    A missing side doesn't limit. West greater than East is a box across the antimeridian.
     """
-    if len(bounds) == 4:
-        lat_span = abs(bounds["MapN"] - bounds["MapS"])
-        lon_span = (bounds["MapE"] - bounds["MapW"]) % 360
-        if lat_span < 10 and lon_span < 10:
-            return 2
-    return 1
+    box: Dict[str, float] = {}
+    norths = [b["N"] for b in (first, second) if "N" in b]
+    souths = [b["S"] for b in (first, second) if "S" in b]
+    if norths:
+        box["N"] = min(norths)
+    if souths:
+        box["S"] = max(souths)
+    if "N" in box and "S" in box and box["S"] > box["N"]:
+        return None
+    pieces = sorted(
+        (max(a1, a2), min(b1, b2))
+        for a1, b1 in _lon_intervals(first)
+        for a2, b2 in _lon_intervals(second)
+        if max(a1, a2) <= min(b1, b2)
+    )
+    if not pieces:
+        return None
+    if len(pieces) == 1:
+        west, east = pieces[0]
+        if west > -180:
+            box["W"] = west
+        if east < 180:
+            box["E"] = east
+    else:
+        # one of the boxes crosses the antimeridian: the box across it from the eastern piece to the western one
+        box["W"], box["E"] = pieces[-1][0], pieces[0][1]
+    return box
 
 
 # up to this number of samples on the map, every sample is a point, else they are grouped
 MAP_MAX_SAMPLES = 2000
+# the samples of a clicked group, one by one: up to the back-end limit
+MAP_MAX_SINGLE = 20000
+# largest grouping cell accepted by the back-end, in degrees
+MAX_CELL_SIZE = 180.0
+
+
+def _cell_size(value: str) -> Optional[float]:
+    """The asked grouping cell size in degrees, None for the back-end default."""
+    try:
+        size = float(value)
+    except ValueError:
+        return None
+    if not math.isfinite(size) or size <= 0:
+        return None
+    return min(size, MAX_CELL_SIZE)
 
 
 @app.route("/gui/explore/map/samples/")
 def gui_explore_map_samples():
     """
-    The points of the map: readable samples with coordinates, filtered on projects, instrument and lat/lon box.
+    The points of the map: readable samples with coordinates, filtered on projects, instrument and lat/lon box,
+    inside the zone on screen (View* bounds) when given. Grouped by the back-end in cells of cell_size degrees
+    when many.
     """
+    # the filters box and the zone on screen, the most restrictive bound wins
+    box = _intersect_bounds(_map_bounds(request.args), _map_bounds(request.args, "View"))
+    if box is None:
+        return Response("[]", mimetype="application/json")
     instrum = gvg("instrum")
     projids = None
     if gvg("projid"):
         projids = [int(x) for x in gvg("projid").split(",") if x.strip().isdigit()]
+    # logged in, the samples of the user's projects (any right) are counted apart
+    logged = current_user.is_authenticated
+    own: Set[int] = set()
     if projids is None or instrum:
-        # anonymous users can only read samples of open projects, a public one refuses the whole search
-        visible = [
-            a_proj.projid
-            for a_proj in _visible_projects(instrument_filter=instrum)
-            if can_read_visible_project(a_proj)
-            and (not instrum or a_proj.instrument == instrum)
-        ]
+
+        def readable(a_proj: ProjectModel) -> bool:
+            # anonymous users can only read samples of open projects, a public one refuses the whole search
+            return can_read_visible_project(a_proj) and (
+                not instrum or a_proj.instrument == instrum
+            )
+
+        granted, others = _cached_granted_and_other_projects(instrument_filter=instrum)
+        visible = [a_proj.projid for a_proj in granted + others if readable(a_proj)]
+        if logged:
+            own = {a_proj.projid for a_proj in granted if readable(a_proj)}
         projids = visible if projids is None else [p for p in projids if p in visible]
+    elif logged:
+        granted, _others = _cached_granted_and_other_projects(fields="projid,access", others=False)
+        own = {a_proj.projid for a_proj in granted}
     if not projids:
         return Response("[]", mimetype="application/json")
-    bounds = _map_bounds(request.args)
     req = {
         "project_ids": "+".join([str(p) for p in projids]),
-        "north": bounds.get("MapN"),
-        "south": bounds.get("MapS"),
-        "west": bounds.get("MapW"),
-        "east": bounds.get("MapE"),
-        "max_samples": MAP_MAX_SAMPLES,
-        "precision": _map_precision(bounds),
+        "north": box.get("N"),
+        "south": box.get("S"),
+        "west": box.get("W"),
+        "east": box.get("E"),
+        # single: the samples of a clicked group, one by one
+        "max_samples": MAP_MAX_SINGLE if gvg("single") else MAP_MAX_SAMPLES,
     }
+    cell_size = _cell_size(gvg("cell_size"))
+    if cell_size is not None:
+        req["cell_size"] = cell_size
+    own_ids = [p for p in projids if p in own]
+    if own_ids:
+        req["own_project_ids"] = "+".join([str(p) for p in own_ids])
     with ApiClient(SamplesApi, request) as api:
         try:
             # every sample when few, else grouped by lat/lon, inside the box
@@ -141,6 +252,7 @@ def gui_explore_map_samples():
             "lat": pt.lat,
             "long": pt.lon,
             "nb": pt.nb_samples,
+            "own": pt.nb_own or 0,
             "projids": pt.project_ids,
         }
         for pt in map_points

@@ -267,7 +267,7 @@ class SamplesApi(object):
     def samples_map_points(self, sample_map_points_req, **kwargs):  # noqa: E501
         """Samples Map Points  # noqa: E501
 
-        **Located samples of projects, for a map.**  Samples with a latitude and a longitude, inside the optional box. Up to `max_samples` matching samples, every sample is returned with `nb_samples` 1. Beyond, they are grouped by latitude and longitude rounded to `precision` decimals: one point per cell, with its number of samples, lowest sample id and projects.  # noqa: E501
+        **Located samples of projects, for a map.**  Samples with a latitude and a longitude, inside the optional box. Up to `max_samples` matching samples, every sample is returned with `nb_samples` 1. Beyond, they are grouped in the cells of a latitude/longitude grid of `cell_size` degrees: one point per cell, at the mean position of its samples, with their number, the lowest sample id and the projects. `nb_own` counts, among them, the samples of `own_project_ids`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.samples_map_points(sample_map_points_req, async_req=True)
@@ -292,7 +292,7 @@ class SamplesApi(object):
     def samples_map_points_with_http_info(self, sample_map_points_req, **kwargs):  # noqa: E501
         """Samples Map Points  # noqa: E501
 
-        **Located samples of projects, for a map.**  Samples with a latitude and a longitude, inside the optional box. Up to `max_samples` matching samples, every sample is returned with `nb_samples` 1. Beyond, they are grouped by latitude and longitude rounded to `precision` decimals: one point per cell, with its number of samples, lowest sample id and projects.  # noqa: E501
+        **Located samples of projects, for a map.**  Samples with a latitude and a longitude, inside the optional box. Up to `max_samples` matching samples, every sample is returned with `nb_samples` 1. Beyond, they are grouped in the cells of a latitude/longitude grid of `cell_size` degrees: one point per cell, at the mean position of its samples, with their number, the lowest sample id and the projects. `nb_own` counts, among them, the samples of `own_project_ids`.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.samples_map_points_with_http_info(sample_map_points_req, async_req=True)

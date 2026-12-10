@@ -42,7 +42,7 @@
     </div>
   </form>
   </div>
-  <span class="text-sm text-stone-500"><span id="explore-count"></span> {{ _('samples') }}</span>
+  <span class="text-sm text-stone-500"><span id="explore-count"></span> {{ _('samples') }}{% if current_user.is_authenticated %}<span id="explore-count-own"></span>{% endif %}</span>
   <div id="explore-filters-text" class="filter-tags flex flex-wrap items-center gap-1" data-remove="{{ _('Remove') }}"></div>
   </div>
   <div id="explore-map" class="js js-map w-full h-[70vh] relative mt-2 border border-stone-200 rounded"
@@ -51,7 +51,9 @@
        data-count="explore-count"
        data-sampletext="{{ _('sample') }}"
        data-samplestext="{{ _('samples') }}"
-       data-legend='{{ {"sample": _("sample"), "many": _("grouped samples, size and color by number"), "selected": _("selected")}|tojson }}'
+       data-legend='{{ {"sample": _("sample"), "own": _("your samples"), "many": _("grouped samples, size by number"), "selected": _("selected")}|tojson }}'
+       {% if current_user.is_authenticated %}data-countown="explore-count-own"
+       data-owntext='{{ {"yours": _("yours"), "open": _("open")}|tojson }}'{% endif %}
        data-filterstext="explore-filters-text"
        data-projects="/gui/explore/map/projects"
        data-fitwidth="true"
