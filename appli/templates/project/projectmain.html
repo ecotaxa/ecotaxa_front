@@ -252,19 +252,29 @@
                   </span>
                 </div><!-- /input-group -->
               </div>
-              <div id='divclassiftab' style="width: 255px;overflow-y:auto;">
-                <div id="categtree">
-                  <!-- content from XHR call, same as refresh -->
-                  Loading...
+              <div id="divclassiftab-container">
+                <div id='divclassiftab' style="width: 255px;overflow-y:auto;">
+                  <div id="categtree">
+                    <!-- content from XHR call, same as refresh -->
+                    Loading...
+                  </div>
+                </div>
+                <div id="classiftab-spinner" aria-hidden="true">
+                  <i class="fa fa-spinner fa-spin fa-3x fa-fw"></i>
                 </div>
               </div>
               <div id="classiftabfooter" style="margin-top: 3px; margin-left:3px; padding-bottom: 6px;">
-                <a href="javascript:RefreshClassifTab(true);" class="btn btn-primary btn-xs" style="width: 45%;"
-                   title="Align counts on filters.">Recalc. counts <span
-                    class="glyphicon glyphicon-repeat"></span></a>
-                <button type="button" class="btn btn-xs btn-primary" id="zeroshowhide" onclick="ToggleZeroCount()"
-                        data-show="0">
-                  Hide empty categories
+                <button type="button" class="recalc-toggle" id="recalccounts"
+                        data-recalc="1" aria-pressed="true" onclick="ToggleRecalcCounts()"
+                        title="Showing filtered counts (auto-updated with filters). Click to switch to project counts.">
+                  <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+                  <span class="recalclabel">Filtered counts</span>
+                </button>
+                <button type="button" class="zero-toggle" id="zeroshowhide"
+                        data-show="1" aria-pressed="true" onclick="ToggleZeroCount()"
+                        title="Empty categories are shown. Click to hide categories with 0 objects.">
+                  <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+                  <span class="zerolabel">Empty categories</span>
                 </button>
               </div>
             </div>
@@ -343,6 +353,163 @@
 
         #column-right {
             margin-left: 260px;
+        }
+
+        #column-left .bodyleft,
+        #myTabs {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #myTabs > .nav-tabs {
+            flex: 0 0 auto;
+        }
+
+        /* Keep tabs side-by-side even when viewport width < 768px (e.g. dev tools docked on the side) */
+        #myTabs > .nav-tabs.nav-justified > li {
+            display: table-cell;
+            width: 1%;
+        }
+
+        #myTabs > .nav-tabs.nav-justified > li > a {
+            margin-bottom: 0;
+            border-bottom: 1px solid #ddd;
+            border-radius: 4px 4px 0 0;
+        }
+
+        #myTabs > .nav-tabs.nav-justified > .active > a,
+        #myTabs > .nav-tabs.nav-justified > .active > a:hover,
+        #myTabs > .nav-tabs.nav-justified > .active > a:focus {
+            border-bottom-color: #fff;
+        }
+
+        #myTabs > .tab-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #TabA.active {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        #TabA > div:first-child,
+        #classiftabfooter {
+            flex: 0 0 auto;
+        }
+
+        #classiftabfooter {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 4px;
+            width: 252px;
+        }
+
+        #recalccounts,
+        #zeroshowhide {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 5px;
+            flex: 1 1 auto;
+            white-space: nowrap;
+            font-size: 11px;
+            line-height: 1.2;
+            padding: 3px 4px;
+            background: transparent;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        #recalccounts[data-recalc="1"],
+        #zeroshowhide[data-show="1"] {
+            color: #222;
+        }
+
+        #recalccounts:hover,
+        #zeroshowhide:hover {
+            background-color: #f0f0f0;
+            border-color: #adadad;
+        }
+
+        #classiftabfooter .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 28px;
+            height: 15px;
+            border-radius: 15px;
+            background-color: #bbb;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+            transition: background-color 0.2s ease;
+            flex: 0 0 auto;
+        }
+
+        #classiftabfooter .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background-color: #fff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        #recalccounts[data-recalc="1"] .toggle-switch,
+        #zeroshowhide[data-show="1"] .toggle-switch {
+            background-color: #337ab7;
+        }
+
+        #recalccounts[data-recalc="1"] .toggle-knob,
+        #zeroshowhide[data-show="1"] .toggle-knob {
+            transform: translateX(13px);
+        }
+
+        #divclassiftab-container {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            width: 255px;
+        }
+
+        #divclassiftab {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        #classiftab-spinner {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.6);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #classiftab-spinner.is-loading {
+            display: flex;
+        }
+
+        #TabB.active {
+            flex: 1 1 auto;
+            min-height: 0;
         }
 
         #divheadinfo {
@@ -520,9 +687,11 @@
           if (TxtFilter != "")
               TxtFilter = "Filter: " + TxtFilter;
           var jqpageoffset = $("#pageoffset");
-          if (TxtFilter != PrevTxtFilter) {
+          var filtersChanged = (TxtFilter != PrevTxtFilter);
+          var isInitialLoad = (PrevTxtFilter === "INITIAL");
+          if (filtersChanged) {
               {# Si une condition change on revient page 1 #}
-              if (PrevTxtFilter != "INITIAL") // Mais pas sur le premier load de page qui peut être avec une URL qui met un filtre
+              if (!isInitialLoad) // Mais pas sur le premier load de page qui peut être avec une URL qui met un filtre
                   jqpageoffset.val(0);
               PrevTxtFilter = TxtFilter;
           }
@@ -565,6 +734,9 @@
           // Launch real load
           AsyncSingleLoadRightPane(jqcolumnright, req);
           $('#headersubtitle').html(TxtFilter);
+          if (filtersChanged && !isInitialLoad && $('#recalccounts').attr('data-recalc') === '1') {
+              RefreshClassifTab(true);
+          }
       }
 
       function UpdateRightPaneProgress(req) {
@@ -655,7 +827,25 @@
           });
       }
 
+      function ToggleRecalcCounts() {
+          var btn = $('#recalccounts');
+          // Filtered counts are active when data-recalc="1";
+          // clicking switches to unfiltered project counts, and vice versa.
+          var useFiltered = btn.attr('data-recalc') !== '1';
+          btn.attr('data-recalc', useFiltered ? '1' : '0')
+              .attr('aria-pressed', useFiltered ? 'true' : 'false')
+              .attr('title', useFiltered
+                  ? 'Showing filtered counts (auto-updated with filters). Click to switch to project counts.'
+                  : 'Showing project counts (unfiltered). Click to switch to filtered counts.');
+          RefreshClassifTab(useFiltered);
+      }
+
+      var classifTabLoadingCount = 0;
+
       function RefreshClassifTab(recalcCounts) {
+          if (typeof recalcCounts === 'undefined') {
+              recalcCounts = $('#recalccounts').attr('data-recalc') === '1';
+          }
           // Refresh (or load from 0) the category tree
           RestoreHighLigthID = $('#categtree .ui-state-highlight').data('taxoid');
           // Load present state of the tab's active category
@@ -664,11 +854,6 @@
               // During initial load, the state might be in hidden param.
               RestoreActiveTaxoID = $('#taxofilter').val();
           }
-          var HiddenItems = $('#categtree td').filter(function () {
-              return $(this).css('display') === 'none';
-          }).map(function () {
-              return $(this).data('taxoid');
-          }).get();
           var HorizArrow = $('#categtree td span.glyphicon-triangle-right').closest('td').map(function () {
               return $(this).data('taxoid');
           }).get();
@@ -684,9 +869,13 @@
               req['ForceRecalc'] = 'Y';
           }
           // Launch a request to get table content
-          var $recalcIcon = $('#classiftabfooter .glyphicon-repeat').addClass('fa-spin');
+          classifTabLoadingCount++;
+          $('#classiftab-spinner').addClass('is-loading');
           $("#categtree").load("/prjGetClassifTab/" + $("#projid").val(), req, function () {
-              $recalcIcon.removeClass('fa-spin');
+              classifTabLoadingCount = Math.max(0, classifTabLoadingCount - 1);
+              if (classifTabLoadingCount === 0) {
+                  $('#classiftab-spinner').removeClass('is-loading');
+              }
               MakeCateTreeClickableDroppable();
               {#    Restore le surlignage jaune dans l'arbre #}
               if (RestoreHighLigthID) {
@@ -696,14 +885,14 @@
               if (RestoreActiveTaxoID) {
                   $('td[data-taxoid=' + RestoreActiveTaxoID + ']').addClass('activeTaxo');
               }
-              $.each(HiddenItems, function (k, v) {
-                  {# Masque ceux qui etaient déjà cachés #}
-                  $('.classiftab td[data-taxoid=' + v + ']').css('display', 'none');
-              });
               $.each(HorizArrow, function (k, v) {
                   {# Masque ceux qui etaient déjà cachés #}
                   $('.classiftab td[data-taxoid=' + v + '] span.glyphicon-triangle-bottom').removeClass("glyphicon-triangle-bottom").addClass("glyphicon-triangle-right");
+                  $('#divclassiftab .visib' + v).hide();
               });
+              if ($('#zeroshowhide').attr("data-show") === "0") {
+                  $("#categtree .zerocount").hide();
+              }
               $('#divclassiftab').scrollTop(PosScrollBar);
           });
 
@@ -1112,6 +1301,7 @@
           if (taxofiltervalue == false) {
               $("#taxofilter").val("");
               $("#taxofilterlabel").val("");
+              $("#taxofilterchild").val("");
               if (taxofilterlabel == -1) LoadRightPane();
               return;
           }
@@ -1394,13 +1584,6 @@
 
       }
 
-      $(function () {
-          // Narrow the category + select tab height, which makes it scrollable.
-          // Leave room for the footer so its buttons stay visible below the scrolling list.
-          // TODO: Should be solvable with proper CSS
-          const footerHeight = $("#classiftabfooter").outerHeight(true);
-          $("#divclassiftab").outerHeight($("#column-left").innerHeight() - $("#divclassiftab").position().top - footerHeight);
-      });
       {# Ready #}
 
       $(document).ready(function () {
@@ -1579,13 +1762,17 @@
 
       function ToggleZeroCount() {
           const zsh = $('#zeroshowhide');
-          if (zsh.attr("data-show") === "0") {
-              $(".zerocount").hide();
-              zsh.attr("data-show", "1").text("Show empty categories");
-          } else {
+          const showZero = zsh.attr("data-show") !== "1";
+          if (showZero) {
               $(".zerocount").show();
-              zsh.attr("data-show", "0").text("Hide empty categories");
+          } else {
+              $(".zerocount").hide();
           }
+          zsh.attr("data-show", showZero ? "1" : "0")
+              .attr("aria-pressed", showZero ? "true" : "false")
+              .attr("title", showZero
+                  ? "Empty categories are shown. Click to hide categories with 0 objects."
+                  : "Empty categories are hidden. Click to show all categories.");
       }
 
       $(document).ready(function () {
@@ -1593,12 +1780,6 @@
           $('#myTabs .nav-tabs a').click(function (e) {
               e.preventDefault();
               $(this).tab('show');
-          });
-
-          $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-              if ($(e.target).attr('href') == '#TabB') {# Doit être fait dans le changement de tab car au debut l'onglet n'est pas visible et le calcul est faut #}
-                  // TODO: Should be solvable with proper CSS
-                  $("#TabB").outerHeight($("#column-left").innerHeight() - $("#TabB").position().top);
           });
       });
 

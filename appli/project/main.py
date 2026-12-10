@@ -7,7 +7,6 @@ from json import JSONDecodeError
 from typing import List, Dict, Any, Optional
 
 from flask import render_template, g, flash, json, request, url_for
-
 from flask_login import current_user, login_required
 from hyphenator import Hyphenator
 
@@ -25,7 +24,6 @@ from appli.constants import (
 from appli.project.taxo_guide import getGuideSheets
 from appli.project.widgets import ClassificationPageStats, PopoverPane
 from appli.search.leftfilters import getcommonfilters
-
 ######################################################################################################################
 from appli.utils import ApiClient, format_date_time, ScaleForDisplay, DecodeEqualList, object_set_fields_args
 from to_back.ecotaxa_cli_py import ApiException
@@ -45,11 +43,12 @@ from to_back.ecotaxa_cli_py.models import (
     ProjectTaxoStatsModel,
 )
 
+
 ######################################################################################################################
 
 
 def GetFieldListFromModel(
-    proj_model: ProjectModel, presentation_field: str
+        proj_model: ProjectModel, presentation_field: str
 ) -> OrderedDict:
     """
     For a given presentation field, return an ordered dict of correspondence
@@ -421,7 +420,7 @@ def indexPrj(PrjId):
         "editamassf": "javascript:GotoWithFilter('/prj/editdatamass/%d')" % PrjId,
         "resettopredicted": "/prj/resettopredicted/%d" % PrjId,
         "resettopredictedf": "javascript:GotoWithFilter('/prj/resettopredicted/%d')"
-        % PrjId,
+                             % PrjId,
         "purge": "/prjPurge/%d" % PrjId,
         "purgef": "javascript:GotoWithFilter('/prjPurge/%d')" % PrjId,
     }
@@ -436,14 +435,14 @@ def indexPrj(PrjId):
         "edit": "/gui/prj/edit/%d" % PrjId,
         "subset": "/gui/job/create/Subset?projid=%d" % PrjId,
         "subsetf": "javascript:GotoWithFilter('/gui/job/create/Subset?projid=%d')"
-        % PrjId,
+                   % PrjId,
         "merge": "/gui/prj/merge/%d" % PrjId,
         "annot": "/gui/prj/editannot/%d" % PrjId,
         "editamass": "/gui/prj/editdatamass/%d" % PrjId,
         "editamassf": "javascript:GotoWithFilter('/gui/prj/editdatamass/%d')" % PrjId,
         "resettopredicted": "/gui/prj/resettopredicted/%d" % PrjId,
         "resettopredictedf": "javascript:GotoWithFilter('/gui/prj/resettopredicted/%d')"
-        % PrjId,
+                             % PrjId,
         "purge": "/gui/prj/purge/%d" % PrjId,
         "purgef": "javascript:GotoWithFilter('/gui/prj/purge/%d')" % PrjId,
     }
@@ -526,8 +525,8 @@ def indexPrj(PrjId):
 def _manager_mail(prj_title, prj_id):
     base_url = request.host_url[:-1]
     mail_body = (
-        "Please provide me privileges to project : '%s' at this address : %s "
-        % (prj_title, base_url + url_for("indexPrj", PrjId=int(prj_id)))
+            "Please provide me privileges to project : '%s' at this address : %s "
+            % (prj_title, base_url + url_for("indexPrj", PrjId=int(prj_id)))
     )
     mail_link = urllib.parse.urlencode(
         {"body": mail_body, "subject": "EcoTaxa project access request"},
@@ -544,10 +543,10 @@ class LatinHyphenator(object):
     def __init__(self):
         self.nator = Hyphenator(
             filename=os.path.dirname(__file__)
-            + os.sep
-            + ".."
-            + os.sep
-            + "hyphen_la.dic"
+                     + os.sep
+                     + ".."
+                     + os.sep
+                     + "hyphen_la.dic"
         )
         self.cache = {}
 
@@ -574,10 +573,10 @@ MAX_LEN_BEFORE_HYPHEN = 12
 
 # noinspection PyPep8Naming
 def FormatNameForVignetteDisplay(
-    category_name: Optional[str],
-    taxostatus: Optional[str],
-    hyphenator,
-    cache: Dict[str, str],
+        category_name: Optional[str],
+        taxostatus: Optional[str],
+        hyphenator,
+        cache: Dict[str, str],
 ) -> str:
     if category_name is None:
         category_name = ""
@@ -636,7 +635,7 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
     for col in sharedfilter.FilterList:
         filtres[col] = gvp(col, "")
     if (
-        g.PublicViewMode or read_only
+            g.PublicViewMode or read_only
     ):  # Si c'est une lecture publique, ou dans la page Explore
         filtres["statusfilter"] = "V"  # Ne voir que les objets validés
 
@@ -742,13 +741,13 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
             api_sortby = prefix_db_col(sortby, col_2_free)
             if api_sortby:
                 sort_col_signed = (
-                    "-" if sortorder.lower() == "desc" else ""
-                ) + api_sortby
+                                      "-" if sortorder.lower() == "desc" else ""
+                                  ) + api_sortby
             else:
                 if simsearch_seed is not None:
                     sort_col_signed = (
-                        "-" if sortorder.lower() != "desc" else ""
-                    ) + sortby
+                                          "-" if sortorder.lower() != "desc" else ""
+                                      ) + sortby
         # fields in query string, or in body when the list is too long for the URL
         fields_args = object_set_fields_args(filtres, ",".join(api_cols))
         while True:
@@ -789,7 +788,7 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
     # noinspection PyBroadException
     try:
         PageWidth = (
-            int(gvp("resultwidth")) - 40
+                int(gvp("resultwidth")) - 40
         )  # on laisse un peu de marge à droite et la scrollbar
         if PageWidth < 200:
             PageWidth = 200
@@ -822,7 +821,7 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
         taxostatus: Optional[str] = dtl["txo.taxostatus"]
         imgcount: int = dtl["obj.imgcount"]
         if (
-            origwidth is None
+                origwidth is None
         ):  # pas d'image associée, pas trés normal mais arrive pour les subset sans images
             origwidth = width = 80
             origheight = height = 40
@@ -831,7 +830,7 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
             width = origwidth * zoom // 100
             height = origheight * zoom // 100
         if (
-            max(width, height) < 75
+                max(width, height) < 75
         ):  # en dessous de 75 px de coté on ne fait plus le scaling
             if max(origwidth, origheight) < 75:
                 width = origwidth  # si l'image originale est petite on l'affiche telle quelle
@@ -862,7 +861,7 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
             trcount += 1
             fitheight += fitcurrentlinemaxheight
             if (images_per_page == 0) and (
-                fitheight > WindowHeight
+                    fitheight > WindowHeight
             ):  # en mode fit quand la page est pleine
                 if fitlastclosedtr > 0:  # dans tous les cas on laisse une ligne
                     del html[fitlastclosedtr:]
@@ -927,7 +926,7 @@ def LoadRightPaneForProj(PrjId: int, read_only: bool, force_first_page: bool):
                     )
             elif fld == "obj.orig_id":
                 before_brs = (
-                    "<div style='word-break: break-all;'>%s</div>" % dtl["obj.orig_id"]
+                        "<div style='word-break: break-all;'>%s</div>" % dtl["obj.orig_id"]
                 )
             else:
                 bottom_txts.append("%s : %s" % (disp, ScaleForDisplay(dtl[fld])))
@@ -1019,6 +1018,8 @@ def prjGetClassifTab(PrjId):
     filtres: Dict[str, str] = {
         col: request.values.get(col, "") for col in sharedfilter.FilterList
     }
+    if not filtres.get("taxo"):
+        filtres["taxochild"] = ""  # Should not happen but it's better to be safe
     if publicViewMode:
         filtres["statusfilter"] = "V"
     has_filters = any(filtres.values())
@@ -1029,25 +1030,38 @@ def prjGetClassifTab(PrjId):
             {name: value for name, value in filtres.items() if value},
         )
 
-    # Get used taxa inside the project, restricted to the current filters if any.
+    # Get used taxa inside the project. Counts are aligned on the current
+    # filters only when the user opted in (recalc toggle), otherwise they stay
+    # frozen on the unfiltered project counts.
+    force_recalc = request.values.get("ForceRecalc", "") == "Y"
     stats: List[ProjectTaxoStatsModel]
     with ApiClient(ProjectsApi, request) as api:
-        if has_filters:
-            stats = api.project_set_get_stats_post(
+        stats = api.project_set_get_stats(ids=str(proj.projid), taxa_ids="all")
+        filtered_stats = (
+            api.project_set_get_stats_post(
                 ids=str(proj.projid),
                 project_filters=filtres,
                 taxa_ids="all",
             )
-        else:
-            stats = api.project_set_get_stats(ids=str(proj.projid), taxa_ids="all")
+            if force_recalc and has_filters
+            else stats
+        )
+    all_used_taxa = {
+        stat.used_taxa[0] for stat in stats if stat.used_taxa[0] != -1
+    }  # filter unclassified
     populated_taxa = {
-        stat.used_taxa[0]: stat for stat in stats if stat.used_taxa[0] != -1
+        stat.used_taxa[0]: stat for stat in filtered_stats if stat.used_taxa[0] != -1
     }  # filter unclassified
 
     # Get info on them + the ones from project configuration
     with ApiClient(TaxonomyTreeApi, request) as api:
         taxa_ids = "+".join(
-            [str(x) for x in set(proj.init_classif_list).union(populated_taxa.keys())]
+            [
+                str(x)
+                for x in set(proj.init_classif_list)
+            .union(all_used_taxa)
+            .union(populated_taxa.keys())
+            ]
         )
         taxa: List[TaxonModel] = api.query_taxa_set(ids=taxa_ids)
     taxa.sort(key=lambda r: r.name)
@@ -1069,9 +1083,9 @@ def prjGetClassifTab(PrjId):
     for a_taxon in taxa:
         prev_id = None
         for taxon_id, taxon_name, taxon_status in zip(
-            reversed(a_taxon.id_lineage),
-            reversed(a_taxon.lineage),
-            reversed(a_taxon.lineage_status),
+                reversed(a_taxon.id_lineage),
+                reversed(a_taxon.lineage),
+                reversed(a_taxon.lineage_status),
         ):
             if taxon_id not in taxotree:
                 taxotree[taxon_id] = [taxon_id, taxon_name, prev_id, taxon_status]
@@ -1135,7 +1149,7 @@ def prjGetClassifTab(PrjId):
                 for a_child_in in children:
                     child_to_mark = res_by_id[a_child_in]
                     child_to_mark["parentclasses"] = (
-                        to_mark["parentclasses"] + " visib%d" % an_id
+                            to_mark["parentclasses"] + " visib%d" % an_id
                     )
                 next_to_mark.update(children)
         nodes_to_mark = next_to_mark

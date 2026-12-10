@@ -190,3 +190,125 @@ def test_objects_api_get_object_set_image_rank(monkeypatch):
     api.get_object_set(1, {}, img_order=2)
     assert captured["resource_path"] == "/object_set/{project_id}/query"
     assert ("img_order", 2) in captured["query_params"]
+
+
+def test_prj_get_classif_tab_with_filters_mixes_unfiltered_and_filtered_stats(user_client, backend):
+    from fakes import make_project, model, populate
+    from to_back.ecotaxa_cli_py.api import ProjectsApi, TaxonomyTreeApi
+    from to_back.ecotaxa_cli_py.models import ProjectTaxoStatsModel, TaxonModel
+
+    populate(backend)
+    backend.on(ProjectsApi, "project_query", returns=make_project(1, init_classif_list=[]))
+    unfiltered = backend.on(
+        ProjectsApi,
+        "project_set_get_stats",
+        returns=[
+            model(ProjectTaxoStatsModel, projid=1, used_taxa=[45], nb_unclassified=0, nb_validated=10, nb_dubious=0, nb_predicted=5),
+            model(ProjectTaxoStatsModel, projid=1, used_taxa=[46], nb_unclassified=0, nb_validated=7, nb_dubious=1, nb_predicted=2),
+        ],
+    )
+    filtered = backend.on(
+        ProjectsApi,
+        "project_set_get_stats_post",
+        returns=[
+            model(ProjectTaxoStatsModel, projid=1, used_taxa=[45], nb_unclassified=0, nb_validated=3, nb_dubious=0, nb_predicted=1),
+        ],
+    )
+    query_taxa = backend.on(
+        TaxonomyTreeApi,
+        "query_taxa_set",
+        returns=[
+            model(
+                TaxonModel,
+                id=45,
+                name="Copepoda",
+                display_name="Copepoda",
+                id_lineage=[45],
+                lineage=["Copepoda"],
+                lineage_status=["A"],
+                status="A",
+                renm_id=None,
+            ),
+            model(
+                TaxonModel,
+                id=46,
+                name="Diatoma",
+                display_name="Diatoma",
+                id_lineage=[46],
+                lineage=["Diatoma"],
+                lineage_status=["A"],
+                status="A",
+                renm_id=None,
+            ),
+        ],
+    )
+
+    rsp = user_client.post("/prjGetClassifTab/1", data={"taxo": "45", "ForceRecalc": "Y"})
+    assert rsp.status_code == 200
+    html = rsp.data.decode()
+
+    unfiltered.assert_called_once_with(ids="1", taxa_ids="all")
+    filtered.assert_called_once()
+    queried_ids = set(query_taxa.call_args.kwargs["ids"].split("+"))
+    assert queried_ids == {"45", "46"}
+
+    # Both categories appear in the tree
+    assert 'data-taxoid="45"' in html
+    assert 'data-taxoid="46"' in html
+    assert "Copepoda" in html
+    assert "Diatoma" in html
+    # Taxon 45 has filtered counts (3 validated, 1 predicted), not unfiltered (10, 5)
+    assert '<span class="counter label label-success">3</span>' in html
+    assert '<span class="counternotv label label-info">1</span>' in html
+    assert '<span class="counter label label-success">10</span>' not in html
+    # Taxon 46 is present with zerocount and 0 validated
+    assert "zerocount" in html
+    assert '<span class="counter label label-success">0</span>' in html
+
+
+@pytest.mark.parametrize(
+    "form_data",
+    [
+        {},
+        {"taxo": "", "taxochild": "N", "ForceRecalc": "Y"},
+    ],
+)
+def test_prj_get_classif_tab_without_filters_does_not_call_post_stats(user_client, backend, form_data):
+    from fakes import make_project, model, populate
+    from to_back.ecotaxa_cli_py.api import ProjectsApi, TaxonomyTreeApi
+    from to_back.ecotaxa_cli_py.models import ProjectTaxoStatsModel, TaxonModel
+
+    populate(backend)
+    backend.on(ProjectsApi, "project_query", returns=make_project(1, init_classif_list=[]))
+    unfiltered = backend.on(
+        ProjectsApi,
+        "project_set_get_stats",
+        returns=[
+            model(ProjectTaxoStatsModel, projid=1, used_taxa=[45], nb_unclassified=0, nb_validated=10, nb_dubious=0, nb_predicted=5),
+        ],
+    )
+    filtered = backend.on(ProjectsApi, "project_set_get_stats_post", returns=[])
+    backend.on(
+        TaxonomyTreeApi,
+        "query_taxa_set",
+        returns=[
+            model(
+                TaxonModel,
+                id=45,
+                name="Copepoda",
+                display_name="Copepoda",
+                id_lineage=[45],
+                lineage=["Copepoda"],
+                lineage_status=["A"],
+                status="A",
+                renm_id=None,
+            ),
+        ],
+    )
+
+    rsp = user_client.post("/prjGetClassifTab/1", data=form_data)
+    assert rsp.status_code == 200
+    unfiltered.assert_called_once_with(ids="1", taxa_ids="all")
+    filtered.assert_not_called()
+    html = rsp.data.decode()
+    assert '<span class="counter label label-success">10</span>' in html
