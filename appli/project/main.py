@@ -1015,14 +1015,17 @@ def prjGetClassifTab(PrjId):
     publicViewMode = proj.highest_right == ""
 
     # Current filters, sent by the page.
+    # Taxonomy and status filters are intentionally ignored for the left pane:
+    # the tree shows all categories with their per-status counts.
+    excluded_filters = {"taxo", "taxochild", "statusfilter"}
     filtres: Dict[str, str] = {
-        col: request.values.get(col, "") for col in sharedfilter.FilterList
+        col: request.values.get(col, "")
+        for col in sharedfilter.FilterList
+        if col not in excluded_filters
     }
-    if not filtres.get("taxo"):
-        filtres["taxochild"] = ""  # Should not happen but it's better to be safe
+    has_filters = any(filtres.values())
     if publicViewMode:
         filtres["statusfilter"] = "V"
-    has_filters = any(filtres.values())
     if request.values.get("ForceRecalc", "") == "Y":
         app.logger.warning(
             "prjGetClassifTab project %s received filters: %s",

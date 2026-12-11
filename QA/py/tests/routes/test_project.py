@@ -243,12 +243,20 @@ def test_prj_get_classif_tab_with_filters_mixes_unfiltered_and_filtered_stats(us
         ],
     )
 
-    rsp = user_client.post("/prjGetClassifTab/1", data={"taxo": "45", "ForceRecalc": "Y"})
+    rsp = user_client.post(
+        "/prjGetClassifTab/1",
+        data={"samples": "10", "taxo": "45", "taxochild": "Y", "statusfilter": "V", "ForceRecalc": "Y"},
+    )
     assert rsp.status_code == 200
     html = rsp.data.decode()
 
     unfiltered.assert_called_once_with(ids="1", taxa_ids="all")
     filtered.assert_called_once()
+    sent_filters = filtered.call_args.kwargs["project_filters"]
+    assert sent_filters["samples"] == "10"
+    assert "taxo" not in sent_filters
+    assert "taxochild" not in sent_filters
+    assert "statusfilter" not in sent_filters
     queried_ids = set(query_taxa.call_args.kwargs["ids"].split("+"))
     assert queried_ids == {"45", "46"}
 
@@ -271,6 +279,9 @@ def test_prj_get_classif_tab_with_filters_mixes_unfiltered_and_filtered_stats(us
     [
         {},
         {"taxo": "", "taxochild": "N", "ForceRecalc": "Y"},
+        {"taxo": "45", "taxochild": "Y", "ForceRecalc": "Y"},
+        {"statusfilter": "V", "ForceRecalc": "Y"},
+        {"taxo": "45", "statusfilter": "P", "ForceRecalc": "Y"},
     ],
 )
 def test_prj_get_classif_tab_without_filters_does_not_call_post_stats(user_client, backend, form_data):

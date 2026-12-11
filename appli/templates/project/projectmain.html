@@ -590,6 +590,7 @@
       var PendingChanges = {}; // key=object id, value=taxo id, 'V' is implied
       var PendingChangesTaxoName = {};  // key=taxo id, value=taxo name
       var PrevTxtFilter = "INITIAL";
+      var PrevTabFilters = "INITIAL";
       var RightPanelScrollPosAfterLoad = 0;
       DragInProgress = false;
       drag_start_time = null;
@@ -633,6 +634,13 @@
           if (jqstatusfilter.val() != "")
               TxtFilter += InGreyButton("Status=" + jqstatusfilter.find("option:selected").text(), "$(\"#statusfilter\").val(null)");
 
+          var tabReq = {};
+          GetFiltersFromTab(tabReq, {}, {});
+          var curTabFilters = JSON.stringify(tabReq);
+          var tabFiltersChanged = (curTabFilters !== PrevTabFilters);
+          if (tabFiltersChanged) {
+              PrevTabFilters = curTabFilters;
+          }
           // enrich req with filters
           var labels = {};
           var clearers = {};
@@ -734,7 +742,7 @@
           // Launch real load
           AsyncSingleLoadRightPane(jqcolumnright, req);
           $('#headersubtitle').html(TxtFilter);
-          if (filtersChanged && !isInitialLoad && $('#recalccounts').attr('data-recalc') === '1') {
+          if (tabFiltersChanged && !isInitialLoad && $('#recalccounts').attr('data-recalc') === '1') {
               RefreshClassifTab(true);
           }
       }
@@ -858,12 +866,8 @@
               return $(this).data('taxoid');
           }).get();
           var PosScrollBar = $('#divclassiftab').scrollTop();
-          // Send the current filters, so the server can compute counts on them.
-          var req = {
-              taxo: $('#taxofilter').val(),
-              taxochild: $('#taxofilterchild').val(),
-              statusfilter: $('#statusfilter').val()
-          };
+          // Send the current filters (excluding taxonomy and status), so the server can compute counts on them.
+          var req = {};
           GetFiltersFromTab(req, {}, {});
           if (recalcCounts) {
               req['ForceRecalc'] = 'Y';
