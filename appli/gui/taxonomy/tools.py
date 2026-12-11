@@ -102,9 +102,12 @@ def read_taxo_recast(target_id: int, operation: str, is_collection: bool):
         try:
             with ApiClient(CollectionsApi, request) as capi:
                 collection = capi.get_collection(collection_id=target_id)
-            project_ids = ",".join([str(pid) for pid in collection.project_ids])
         except ApiException as ae:
-            new_ui_error(ae)
+            return new_ui_error(ae)
+        # the recast is edited for the DwC export: managers only, not readers
+        if not getattr(collection, "can_be_administered", False):
+            return new_ui_error(ApiException(status=403, reason="Not authorized"))
+        project_ids = ",".join([str(pid) for pid in collection.project_ids])
 
     else:
         project_ids = str(target_id)

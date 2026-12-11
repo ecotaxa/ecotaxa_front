@@ -1,7 +1,7 @@
 from typing import List, Optional
 from flask import request, render_template, Response, redirect, url_for, flash
 from flask_login import current_user, login_required
-from appli import app, gvg
+from appli import app, gvg, gvp
 from appli.gui.jobs.Job import Job
 from appli.gui.commontools import is_partial_request, py_get_messages
 
@@ -32,11 +32,37 @@ def gui_job_create(job_type: str):
             status=404,
             reason=py_messages["jobtypeunknown"],
         )
+    refused = _refuse_collection_reader()
+    if refused is not None:
+        return refused
     if request.method == "GET":
         return job_cls.initial_dialog()
     else:
         # POST, so either an initial submit or a subsequent one in case of validation problem
         return job_cls.create_or_update()
+
+
+def _refuse_collection_reader():
+    """
+    Jobs on a collection (exports) need to administer it: a caller who may only read
+    it (e.g. an associate user) is sent to its about page. A missing or unreadable
+    collection goes on as before.
+    """
+    collid = gvg("collection_id", "") if request.method == "GET" else gvp("collection_id", "")
+    if not str(collid).isdigit() or int(collid) == 0:
+        return None
+    from appli.gui.collection.settings import can_administer, refuse_administration
+    from to_back.ecotaxa_cli_py.api import CollectionsApi
+
+    try:
+        with ApiClient(CollectionsApi, request) as api:
+            collection = api.get_collection(int(collid))
+    except ApiException:
+        # the job's own flow reports it
+        return None
+    if can_administer(collection):
+        return None
+    return refuse_administration(int(collid))
 
 
 @app.route("/gui/job/show/<int:job_id>", methods=["GET", "POST"])

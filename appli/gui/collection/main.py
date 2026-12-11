@@ -17,7 +17,7 @@ def gui_collection_noright(collection_id):
 def gui_collection_view(collection_id):
     from appli.gui.collection.settings import collection_edit
 
-    return collection_edit(collection_id)
+    return collection_edit(collection_id, view=True)
 
 
 @app.route("/collection/", methods=["GET"])

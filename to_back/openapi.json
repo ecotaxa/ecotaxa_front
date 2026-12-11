@@ -32,7 +32,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/openid/callback":{
@@ -52,7 +53,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/openid/logout":{
@@ -72,7 +74,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/login":{
@@ -117,7 +120,8 @@
             }
           }
         },
-        "deprecated":true
+        "deprecated":true,
+        "x-access-rule":"PUBLIC"
       }
     },
     "/token":{
@@ -159,7 +163,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/token/refresh":{
@@ -201,7 +206,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/token/revoke":{
@@ -241,7 +247,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/users":{
@@ -311,7 +318,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN_FILTER"
       }
     },
     "/users/me":{
@@ -338,7 +346,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/users/{user_id}":{
@@ -397,7 +406,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       },
       "get":{
         "tags":[
@@ -446,7 +456,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/users/create":{
@@ -521,7 +532,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN_OR_REGISTRANT"
       }
     },
     "/users/my_preferences/{project_id}":{
@@ -586,7 +598,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       },
       "put":{
         "tags":[
@@ -657,7 +670,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/users/search":{
@@ -713,7 +727,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/users/admins":{
@@ -739,7 +754,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/users/user_admins":{
@@ -770,7 +786,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/users/activate/{user_id}/{status}":{
@@ -858,7 +875,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN_OPT"
       }
     },
     "/users/{user_id}/verification_mail":{
@@ -907,7 +925,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       }
     },
     "/users/reset_user_password":{
@@ -982,7 +1001,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PASSWORD_RESET"
       }
     },
     "/organizations/search":{
@@ -1037,7 +1057,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/organizations/edmo_search":{
@@ -1104,7 +1125,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN_OR_REGISTRANT"
       }
     },
     "/organizations/ror_search":{
@@ -1171,7 +1193,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN_OR_REGISTRANT"
       }
     },
     "/organizations":{
@@ -1232,7 +1255,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN_OPT"
       }
     },
     "/organizations/create":{
@@ -1294,7 +1318,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN_OR_REGISTRANT"
       }
     },
     "/organizations/{organization_id}":{
@@ -1353,7 +1378,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       }
     },
     "/guests":{
@@ -1423,7 +1449,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       }
     },
     "/guests/create":{
@@ -1471,7 +1498,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"USERS_ADMIN_OPT"
       }
     },
     "/guests/{guest_id}":{
@@ -1530,7 +1558,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       },
       "get":{
         "tags":[
@@ -1579,7 +1608,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       }
     },
     "/guests/search":{
@@ -1635,7 +1665,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"USERS_ADMIN"
       }
     },
     "/collections/create":{
@@ -1684,7 +1715,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/collections":{
@@ -1693,7 +1725,7 @@
           "collections"
         ],
         "summary":"List Collections",
-        "description":"**Search for collections.**\n\nNote: Only collections where the current user is manager are returned. All collections are returned if the user is application administrator",
+        "description":"**Search for collections.**\n\nNote: Only collections where the current user manages every project, or is an associate user, are returned. All collections are returned if the user is application administrator. `can_be_administered` tells which ones the user may update, delete and export.",
         "operationId":"list_collections",
         "security":[
           {
@@ -1754,7 +1786,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"COLLECTION_READ_FILTER"
       }
     },
     "/collections/search":{
@@ -1763,7 +1796,7 @@
           "collections"
         ],
         "summary":"Search Collections",
-        "description":"**Search for collections.**\n\nNote: Only manageable collections are returned.",
+        "description":"**Search for collections.**\n\nNote: Only collections where the current user manages every project, or is an associate user, are returned. `can_be_administered` tells which ones the user may update, delete and export.",
         "operationId":"search_collections",
         "security":[
           {
@@ -1823,7 +1856,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"COLLECTION_READ_FILTER"
       }
     },
     "/collections/by_title":{
@@ -1869,7 +1903,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/collections/by_short_title":{
@@ -1915,7 +1950,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/collections/aggregated_projects_properties":{
@@ -1967,7 +2003,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/collections/{collection_id}":{
@@ -1976,7 +2013,7 @@
           "collections"
         ],
         "summary":"Get Collection",
-        "description":"Returns **information about the collection** corresponding to the given id.\n\nNote: The collection is returned only if manageable.",
+        "description":"Returns **information about the collection** corresponding to the given id.\n\nNote: The collection is returned only if manageable, or to its associate users. `can_be_administered` tells if the user may update, delete and export it.",
         "operationId":"get_collection",
         "security":[
           {
@@ -2018,7 +2055,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"COLLECTION_READ_HIDE"
       },
       "put":{
         "tags":[
@@ -2075,7 +2113,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"COLLECTION_MANAGE"
       },
       "patch":{
         "tags":[
@@ -2132,7 +2171,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"COLLECTION_MANAGE"
       },
       "delete":{
         "tags":[
@@ -2183,7 +2223,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"COLLECTION_MANAGE_HIDE"
       }
     },
     "/collections/export/darwin_core":{
@@ -2230,7 +2271,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"COLLECTION_MANAGE"
       }
     },
     "/projects":{
@@ -2365,7 +2407,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/projects/search":{
@@ -2540,7 +2583,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/projects/create":{
@@ -2589,7 +2633,11 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":{
+          "clone (on the source project)":"PROJECT_MANAGE",
+          "create":"LOGGED_IN"
+        }
       }
     },
     "/projects/{project_id}/subset":{
@@ -2650,7 +2698,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/projects/{project_id}":{
@@ -2715,6 +2764,10 @@
               }
             }
           }
+        },
+        "x-access-rule":{
+          "default":"PROJECT_READ",
+          "when managing / updating":"PROJECT_MANAGE_OPT"
         }
       },
       "delete":{
@@ -2789,7 +2842,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       },
       "put":{
         "tags":[
@@ -2846,7 +2900,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       },
       "patch":{
         "tags":[
@@ -2903,7 +2958,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/projects/{project_id}/collections":{
@@ -2958,7 +3014,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/project_set/taxo_stats":{
@@ -3026,7 +3083,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       },
       "post":{
         "tags":[
@@ -3102,7 +3160,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/project_set/user_stats":{
@@ -3175,7 +3234,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/project_set/column_stats":{
@@ -3283,7 +3343,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ_LOGGED"
       }
     },
     "/projects/{project_id}/merge":{
@@ -3358,7 +3419,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/projects/{project_id}/check":{
@@ -3417,7 +3479,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ_LOGGED"
       }
     },
     "/projects/{project_id}/stats":{
@@ -3480,7 +3543,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ_LOGGED"
       }
     },
     "/projects/{project_id}/recompute_geo":{
@@ -3529,7 +3593,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/projects/{project_id}/recompute_sunpos":{
@@ -3581,7 +3646,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/file_import/{project_id}":{
@@ -3642,7 +3708,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/simple_import/{project_id}":{
@@ -3715,7 +3782,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/projects/{project_id}/prediction_settings":{
@@ -3776,7 +3844,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/object_set/{project_id}/similarity_search/{object_id}":{
@@ -3862,7 +3931,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/samples/search":{
@@ -3929,7 +3999,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       },
       "post":{
         "tags":[
@@ -3978,7 +4049,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/samples/map_points":{
@@ -4029,7 +4101,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/sample_set/taxo_stats":{
@@ -4101,7 +4174,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/sample_set/update":{
@@ -4150,7 +4224,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/sample/{sample_id}":{
@@ -4201,7 +4276,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/acquisitions/search":{
@@ -4256,7 +4332,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/acquisition_set/update":{
@@ -4305,7 +4382,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/acquisition/{acquisition_id}":{
@@ -4356,7 +4434,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/instruments/":{
@@ -4410,7 +4489,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/instruments/cnn_networks":{
@@ -4473,7 +4553,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/process_set/update":{
@@ -4522,7 +4603,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/process/{process_id}":{
@@ -4573,7 +4655,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/object_set/{project_id}/query":{
@@ -4700,7 +4783,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/object_set/{project_id}/summary":{
@@ -4772,7 +4856,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/object_set/{project_id}/reset_to_predicted":{
@@ -4831,7 +4916,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/object_set/{project_id}/revert_to_history":{
@@ -4917,7 +5003,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/object_set/{project_id}/reclassify":{
@@ -5004,7 +5091,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/object_set/update":{
@@ -5053,7 +5141,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/object_set/classify":{
@@ -5102,7 +5191,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/object_set/classify_auto":{
@@ -5151,7 +5241,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/object_set/classify_auto_multiple":{
@@ -5200,7 +5291,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/object_set/parents":{
@@ -5257,7 +5349,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_READ_LOGGED"
       }
     },
     "/object_set/export":{
@@ -5304,7 +5397,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_EXPORT"
       }
     },
     "/object_set/export/general":{
@@ -5351,7 +5445,11 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":{
+          "with images":"PROJECT_EXPORT_FULL",
+          "without images":"PROJECT_EXPORT"
+        }
       }
     },
     "/object_set/export/summary":{
@@ -5398,7 +5496,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_EXPORT"
       }
     },
     "/object_set/export/backup":{
@@ -5445,7 +5544,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_EXPORT_FULL"
       }
     },
     "/object_set/predict":{
@@ -5492,7 +5592,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_ANNOTATE"
       }
     },
     "/object_set/predictions":{
@@ -5549,7 +5650,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_READ_LOGGED"
       }
     },
     "/object_set/":{
@@ -5618,7 +5720,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/object/{object_id}":{
@@ -5669,7 +5772,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/object/{object_id}/history":{
@@ -5748,7 +5852,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/taxa":{
@@ -5774,7 +5879,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/taxa/status":{
@@ -5801,7 +5907,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/taxa/reclassification_stats":{
@@ -5887,7 +5994,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/taxa/reclassification_history/{project_id}":{
@@ -5943,7 +6051,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ"
       }
     },
     "/taxon/{taxon_id}":{
@@ -6025,7 +6134,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/taxon/{taxon_id}/usage":{
@@ -6080,7 +6190,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/taxon_set/search":{
@@ -6148,7 +6259,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/taxon_set/query":{
@@ -6203,7 +6315,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/taxon_set/wormsification":{
@@ -6258,7 +6371,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/taxon/central/{taxon_id}":{
@@ -6313,7 +6427,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/taxon/central":{
@@ -6426,7 +6541,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/taxa/stats/push_to_central":{
@@ -6453,7 +6569,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/taxa/pull_from_central":{
@@ -6482,7 +6599,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/searchworms/{name}":{
@@ -6536,7 +6654,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/addworms/":{
@@ -6583,7 +6702,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN_OPT"
       }
     },
     "/taxo_recast":{
@@ -6628,7 +6748,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       },
       "get":{
         "tags":[
@@ -6703,7 +6824,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_READ_LOGGED"
       }
     },
     "/taxo_recast/search":{
@@ -6771,7 +6893,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/taxo_worms":{
@@ -6827,7 +6950,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/admin/db/query":{
@@ -6876,7 +7000,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"APP_ADMIN"
       }
     },
     "/admin/technical_export":{
@@ -6928,7 +7053,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PROJECT_MANAGE"
       }
     },
     "/admin/technical_import":{
@@ -6994,7 +7120,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"APP_ADMIN"
       }
     },
     "/jobs/":{
@@ -7076,7 +7203,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/jobs/unfinished_predictions":{
@@ -7128,7 +7256,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/jobs/{job_id}/":{
@@ -7179,7 +7308,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"JOB_OWNER"
       }
     },
     "/jobs/{job_id}/answer":{
@@ -7240,7 +7370,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"JOB_OWNER"
       }
     },
     "/jobs/{job_id}/restart":{
@@ -7289,7 +7420,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"JOB_OWNER"
       }
     },
     "/jobs/{job_id}/log":{
@@ -7338,7 +7470,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"JOB_OWNER"
       }
     },
     "/jobs/{job_id}/file":{
@@ -7390,7 +7523,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"JOB_OWNER"
       }
     },
     "/jobs/{job_id}":{
@@ -7439,7 +7573,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"JOB_OWNER"
       }
     },
     "/common_files/":{
@@ -7489,7 +7624,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/user_files/unpack_status/{upload_id}":{
@@ -7540,7 +7676,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/user_files/{sub_path}":{
@@ -7588,7 +7725,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/user_files/":{
@@ -7637,7 +7775,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/user_files/mv/":{
@@ -7685,7 +7824,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/user_files/rm/":{
@@ -7733,7 +7873,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/user_files/create/":{
@@ -7781,7 +7922,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/status":{
@@ -7807,7 +7949,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"PUBLIC"
       }
     },
     "/error":{
@@ -7832,7 +7975,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/noop":{
@@ -7867,7 +8011,8 @@
           {
             "BearerOrCookieAuth":[]
           }
-        ]
+        ],
+        "x-access-rule":"LOGGED_IN"
       }
     },
     "/constants":{
@@ -7889,7 +8034,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/ml_models":{
@@ -7915,7 +8061,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     },
     "/migrated_ids":{
@@ -8001,7 +8148,8 @@
               }
             }
           }
-        }
+        },
+        "x-access-rule":"PUBLIC"
       }
     }
   },
@@ -8788,6 +8936,12 @@
             "type":"boolean",
             "title":"Is the collection private.",
             "description":"The most restrictive access among the projects in the collection",
+            "default":false
+          },
+          "can_be_administered":{
+            "type":"boolean",
+            "title":"Can be administered",
+            "description":"The caller may update, delete and export this collection. Always false from the routes by title.",
             "default":false
           }
         },

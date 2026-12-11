@@ -152,7 +152,7 @@ def make_project(projid=1, status="Annotate", **kw):
     return model(ProjectModel, **base)
 
 
-def make_collection(id=1, title="My collection", project_ids=(1,)):
+def make_collection(id=1, title="My collection", project_ids=(1,), can_be_administered=True):
     from to_back.ecotaxa_cli_py.models import CollectionModel
 
     return model(
@@ -175,6 +175,7 @@ def make_collection(id=1, title="My collection", project_ids=(1,)):
         associate_organisations=[],
         display_order=None,
         is_private=False,
+        can_be_administered=can_be_administered,
     )
 
 

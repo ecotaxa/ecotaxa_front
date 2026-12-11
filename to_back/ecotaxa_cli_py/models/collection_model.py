@@ -50,7 +50,8 @@ class CollectionModel(object):
         'associate_users': 'list[MinUserModel]',
         'associate_organisations': 'list[OrganizationModel]',
         'display_order': 'dict(str, object)',
-        'is_private': 'bool'
+        'is_private': 'bool',
+        'can_be_administered': 'bool'
     }
 
     attribute_map = {
@@ -71,10 +72,11 @@ class CollectionModel(object):
         'associate_users': 'associate_users',
         'associate_organisations': 'associate_organisations',
         'display_order': 'display_order',
-        'is_private': 'is_private'
+        'is_private': 'is_private',
+        'can_be_administered': 'can_be_administered'
     }
 
-    def __init__(self, id=None, external_id=None, external_id_system=None, title=None, short_title=None, citation=None, license=None, abstract=None, description=None, project_ids=None, provider_user=None, contact_user=None, creator_users=[], creator_organisations=[], associate_users=[], associate_organisations=[], display_order=None, is_private=False, local_vars_configuration=None):  # noqa: E501
+    def __init__(self, id=None, external_id=None, external_id_system=None, title=None, short_title=None, citation=None, license=None, abstract=None, description=None, project_ids=None, provider_user=None, contact_user=None, creator_users=[], creator_organisations=[], associate_users=[], associate_organisations=[], display_order=None, is_private=False, can_be_administered=False, local_vars_configuration=None):  # noqa: E501
         """CollectionModel - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -98,6 +100,7 @@ class CollectionModel(object):
         self._associate_organisations = None
         self._display_order = None
         self._is_private = None
+        self._can_be_administered = None
         self.discriminator = None
 
         self.id = id
@@ -126,6 +129,8 @@ class CollectionModel(object):
             self.display_order = display_order
         if is_private is not None:
             self.is_private = is_private
+        if can_be_administered is not None:
+            self.can_be_administered = can_be_administered
 
     @property
     def id(self):
@@ -546,6 +551,29 @@ class CollectionModel(object):
         """
 
         self._is_private = is_private
+
+    @property
+    def can_be_administered(self):
+        """Gets the can_be_administered of this CollectionModel.  # noqa: E501
+
+        The caller may update, delete and export this collection. Always false from the routes by title.  # noqa: E501
+
+        :return: The can_be_administered of this CollectionModel.  # noqa: E501
+        :rtype: bool
+        """
+        return self._can_be_administered
+
+    @can_be_administered.setter
+    def can_be_administered(self, can_be_administered):
+        """Sets the can_be_administered of this CollectionModel.
+
+        The caller may update, delete and export this collection. Always false from the routes by title.  # noqa: E501
+
+        :param can_be_administered: The can_be_administered of this CollectionModel.  # noqa: E501
+        :type: bool
+        """
+
+        self._can_be_administered = can_be_administered
 
     def to_dict(self):
         """Returns the model properties as a dict"""

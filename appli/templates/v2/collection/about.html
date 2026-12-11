@@ -40,3 +40,13 @@
 <span class="w-auto ml-auto float-right clear-both  mb-6">
 <a href="{{url_for("gui_prj_about",projid=target_coll.id )}}" class="btn is-about" >{{_('about')}}</a></span>-->
 {%- endif -%}
+{%- block body -%}{%- if not partial and target_coll -%}
+{#- full page: the collection's page for a caller who may read it but not administer it -#}
+<div class="container mx-auto px-4 block mb-24" data-block="collection_about">
+  <div class="w-100 mx-auto py-4 block text-left relative" id="collection-about-header">
+    <h1 class="text-2xl font-semibold">{{ target_coll.title }}</h1>
+  </div>
+  {{ collection_settings() }}
+  <div class="mx-auto"><a class="button is-secondary inverse" href="{{ url_for("gui_collection")}}">{{ _("Back to collections list") }}</a></div>
+</div>
+{%- endif -%}{%- endblock -%}

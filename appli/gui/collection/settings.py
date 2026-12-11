@@ -108,11 +108,31 @@ def get_collection(collection_id) -> Optional[CollectionModel]:
             return None
 
 
-def collection_about(collection_id, partial: bool = True):
-    collection = get_collection(collection_id)
+def can_administer(collection: CollectionModel) -> bool:
+    """
+    The caller may update, erase and export the collection (back-end flag,
+    False for a reader only, e.g. an associate user without Manage on its projects).
+    """
+    return bool(getattr(collection, "can_be_administered", False))
+
+
+def refuse_administration(collection_id: int):
+    """
+    A readable collection the caller may not change: its about page, not noright.
+    """
+    flash(py_messages["notauthorized"], "error")
+    return redirect(url_for("gui_collection_about", collection_id=collection_id))
+
+
+def _render_about(collection: Optional[CollectionModel], partial: bool):
     return render_template(
         "v2/collection/about.html", target_coll=collection, partial=partial
     )
+
+
+def collection_about(collection_id, partial: bool = True):
+    collection = get_collection(collection_id)
+    return _render_about(collection, partial)
 
 
 def collection_create() -> str:
@@ -256,16 +276,21 @@ def collection_aggregated(project_ids: str, simulate: str = "") -> dict:
     return ret
 
 
-def collection_edit(collection_id: int, new: bool = False):
-    # Security & sanity checks
-    # get target_proj
-
+def collection_edit(collection_id: int, new: bool = False, view: bool = False):
+    """
+    Settings of the collection. view: the collection's page, its about page for a
+    caller who may only read it; otherwise such a caller is sent there.
+    """
     from appli.gui.collection.staticlistes import py_messages as coll_messages
 
     collection = get_collection(collection_id)
     if collection is None:
         flash(coll_messages["selectothercollection"], "info")
         return redirect(url_for("gui_collection_noright", collection_id=collection_id))
+    if not can_administer(collection):
+        if view:
+            return _render_about(collection, partial=False)
+        return refuse_administration(collection_id)
     # data structure used in both display & submit
     if gvp("save") == "Y":
         # Load posted variables
@@ -398,6 +423,8 @@ def collection_erase(collection_id: int, erase: bool = False):
     target_coll = get_collection(collection_id)
     if target_coll is None:
         return redirect(url_for("gui_collection_noright", collection_id=collection_id))
+    if not can_administer(target_coll):
+        return refuse_administration(collection_id)
     if erase:
         with ApiClient(CollectionsApi, request) as api:
             try:

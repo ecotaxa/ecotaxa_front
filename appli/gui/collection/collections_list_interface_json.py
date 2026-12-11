@@ -92,7 +92,12 @@ def render_for_js(colljs: list, columns: dict) -> list:
                 # if subfield  append object which will be formatted by the js component
                 attrvalue: Any
                 if key == "select":
-                    if "select" in column and column["select"] == "select":
+                    if (
+                        "select" in column
+                        and column["select"] == "select"
+                        and coll.get("can_be_administered", False)
+                    ):
+                        # readers only (e.g. associate users) get no Edit
                         select = dict({"edit": _("Edit")})
                         attrvalue = select
                     else:

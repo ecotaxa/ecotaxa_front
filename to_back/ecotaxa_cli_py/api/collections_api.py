@@ -731,7 +731,7 @@ class CollectionsApi(object):
     def get_collection(self, collection_id, **kwargs):  # noqa: E501
         """Get Collection  # noqa: E501
 
-        Returns **information about the collection** corresponding to the given id.  Note: The collection is returned only if manageable.  # noqa: E501
+        Returns **information about the collection** corresponding to the given id.  Note: The collection is returned only if manageable, or to its associate users. `can_be_administered` tells if the user may update, delete and export it.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_collection(collection_id, async_req=True)
@@ -756,7 +756,7 @@ class CollectionsApi(object):
     def get_collection_with_http_info(self, collection_id, **kwargs):  # noqa: E501
         """Get Collection  # noqa: E501
 
-        Returns **information about the collection** corresponding to the given id.  Note: The collection is returned only if manageable.  # noqa: E501
+        Returns **information about the collection** corresponding to the given id.  Note: The collection is returned only if manageable, or to its associate users. `can_be_administered` tells if the user may update, delete and export it.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.get_collection_with_http_info(collection_id, async_req=True)
@@ -845,7 +845,7 @@ class CollectionsApi(object):
     def list_collections(self, **kwargs):  # noqa: E501
         """List Collections  # noqa: E501
 
-        **Search for collections.**  Note: Only collections where the current user is manager are returned. All collections are returned if the user is application administrator  # noqa: E501
+        **Search for collections.**  Note: Only collections where the current user manages every project, or is an associate user, are returned. All collections are returned if the user is application administrator. `can_be_administered` tells which ones the user may update, delete and export.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_collections(async_req=True)
@@ -871,7 +871,7 @@ class CollectionsApi(object):
     def list_collections_with_http_info(self, **kwargs):  # noqa: E501
         """List Collections  # noqa: E501
 
-        **Search for collections.**  Note: Only collections where the current user is manager are returned. All collections are returned if the user is application administrator  # noqa: E501
+        **Search for collections.**  Note: Only collections where the current user manages every project, or is an associate user, are returned. All collections are returned if the user is application administrator. `can_be_administered` tells which ones the user may update, delete and export.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.list_collections_with_http_info(async_req=True)
@@ -1087,7 +1087,7 @@ class CollectionsApi(object):
     def search_collections(self, title, **kwargs):  # noqa: E501
         """Search Collections  # noqa: E501
 
-        **Search for collections.**  Note: Only manageable collections are returned.  # noqa: E501
+        **Search for collections.**  Note: Only collections where the current user manages every project, or is an associate user, are returned. `can_be_administered` tells which ones the user may update, delete and export.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.search_collections(title, async_req=True)
@@ -1113,7 +1113,7 @@ class CollectionsApi(object):
     def search_collections_with_http_info(self, title, **kwargs):  # noqa: E501
         """Search Collections  # noqa: E501
 
-        **Search for collections.**  Note: Only manageable collections are returned.  # noqa: E501
+        **Search for collections.**  Note: Only collections where the current user manages every project, or is an associate user, are returned. `can_be_administered` tells which ones the user may update, delete and export.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.search_collections_with_http_info(title, async_req=True)

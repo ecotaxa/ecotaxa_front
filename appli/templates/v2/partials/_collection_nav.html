@@ -30,6 +30,8 @@
       </a></li>-->
       {% endif %}
 
+{#- readers only (e.g. associate users): no exports, settings nor tools, the back refuses them -#}
+{%- if targetcoll.can_be_administered or current_user.is_app_admin -%}
 <li><div>{{_('Export')}}</div><ul aria-expanded=false><li>
   <li>
         <a href="{{url_for("gui_job_create",job_type="DarwinCoreExport",target_type='collection',collection_id=targetcoll.id)}}" >
@@ -51,11 +53,14 @@
 <ul aria-expanded=false><li>  <a href="{{url_for("gui_collection_erase",collection_id=targetcoll.id) }}" >
     {{_('Erase collection')}}
   </a>
-</li></ul></li><!--<li>
+</li></ul></li>
+{%- else -%}
+<li>
       <a href="{{url_for('gui_collection_about',collection_id=targetcoll.id)}}" >
         {{_('About')}}
       </a>
-    </li>-->{%-endmacro-%}
+    </li>
+{%- endif -%}{%-endmacro-%}
 {% if collection_id or (targetcoll and targetcoll.id|int > 0) %}
         <a href="{{ url_for("gui_collection")}}" title="{{_('collections list')}}" class="text-lg uppercase">
           &laquo;
