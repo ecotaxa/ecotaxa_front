@@ -9,9 +9,11 @@
     <label for="password" class="over required">Password</label>
     <input type="password" name="password" id="password" class="form-input" data-action="wrapeye" placeholder="your password" required>
     </div>
-    <div class="h-6 py-0 -mt-4 mb-0"><a class="leading-6 text-xs italic float-right clear-right" href="{{url_for('gui_me_forgotten')}}">{{ _('forgot password?')}}</a>
+    {#- below the password, aligned with the inputs: remember me on the left, forgot password on the right -#}
+    <div class="flex items-center justify-between gap-4 md:px-2 mt-2 mb-2">
       <label for="remember" class="font-normal leading-6">
-        <input  id="remember" name="remember" class="ml-1 mr-2" type="checkbox" value="y">{{ _('remember me')}}</label>
+        <input id="remember" name="remember" class="mr-2" type="checkbox" value="y">{{ _('remember me')}}</label>
+      <a class="leading-6 text-xs italic" href="{{url_for('gui_me_forgotten')}}">{{ _('forgot password?')}}</a>
     </div>
 </fieldset>
 <input type="hidden" name="next" value="{{next if next != None else ''}}">
