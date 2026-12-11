@@ -14,7 +14,7 @@ from to_back.ecotaxa_cli_py.models import SampleMapPointModel
 URL = "/gui/explore/map/samples/"
 
 
-def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None, own=0):
+def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None, own=0, name=None):
     return model(
         SampleMapPointModel,
         sample_id=sampleid,
@@ -23,6 +23,7 @@ def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None, own=0):
         nb_samples=nb,
         nb_own=own,
         project_ids=projids if projids is not None else [projid],
+        orig_id=name,
     )
 
 
@@ -118,12 +119,16 @@ def test_points_keep_counts_and_projects(user_client, backend):
     backend.on(
         SamplesApi,
         "samples_map_points",
-        returns=[sample(1, lat=10, lon=20), sample(5, lat=-10.5, lon=175, nb=3, projids=[1, 2], own=2)],
+        returns=[
+            sample(1, lat=10, lon=20, name="st12_d50"),
+            sample(5, lat=-10.5, lon=175, nb=3, projids=[1, 2], own=2),
+        ],
     )
     rsp = user_client.get(URL, query_string={"projid": "1,2"})
+    # a single sample has its name, a group none
     assert json.loads(rsp.data) == [
-        {"id": 1, "lat": 10, "long": 20, "nb": 1, "own": 0, "projids": [1]},
-        {"id": 5, "lat": -10.5, "long": 175, "nb": 3, "own": 2, "projids": [1, 2]},
+        {"id": 1, "lat": 10, "long": 20, "nb": 1, "own": 0, "projids": [1], "name": "st12_d50"},
+        {"id": 5, "lat": -10.5, "long": 175, "nb": 3, "own": 2, "projids": [1, 2], "name": None},
     ]
 
 
