@@ -8,13 +8,16 @@
           <div class="form-box">
           <label for="name">{{_('Name')}}</label>
           {%- if createaccount -%}
-          {{inputdict('name','name','',type="organisation",label=_('Name'),required=True,autocomplete=True,data=' data-create=true data-edmotarget=edmo ')}}
+          {{inputdict('name','name','',type="organisation",label=_('Name'),required=True,autocomplete=True,data=' data-create=true data-edmotarget=edmo data-rortarget=ror ')}}
           {%- else -%}
           <input type="text" id="name" name="name" class="form-input" value="{{ organization.name if organization}}" required data-required="{{_('a name is required')}}" placeholder="{{_('Name')}}">
           {%- endif -%}</div>
           <div class="form-box">
             <label for="edmo"><a href="https://edmo.seadatanet.org/search" target="_blank">{{_('EDMO ID')}}</a> <i data-for="help_organization_edmo" data-request="help"></i></label>
             <input type="text" id="edmo" name="edmo" class="form-input" value="{{ edmo if edmo }}" maxlength=250 pattern="[0-9]*" placeholder="{{_('EDMO ID')}}"></div>
+          <div class="form-box">
+            <label for="ror"><a href="https://ror.org/search" target="_blank">{{_('ROR ID')}}</a></label>
+            <input type="text" id="ror" name="ror" class="form-input" value="{{ ror if ror }}" maxlength=9 pattern="0[a-z0-9]{6}[0-9]{2}" placeholder="{{_('ROR ID')}}"></div>
            </fieldset>
       <fieldset>
 <div class="w-full text-left mb-8">

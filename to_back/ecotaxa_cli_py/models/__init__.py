@@ -86,6 +86,7 @@ from to_back.ecotaxa_cli_py.models.project_set_column_stats_model import Project
 from to_back.ecotaxa_cli_py.models.project_summary_model import ProjectSummaryModel
 from to_back.ecotaxa_cli_py.models.project_taxo_stats_model import ProjectTaxoStatsModel
 from to_back.ecotaxa_cli_py.models.project_user_stats_model import ProjectUserStatsModel
+from to_back.ecotaxa_cli_py.models.ror_organization_model import ROROrganizationModel
 from to_back.ecotaxa_cli_py.models.recast_operation import RecastOperation
 from to_back.ecotaxa_cli_py.models.refresh_req import RefreshReq
 from to_back.ecotaxa_cli_py.models.reset_password_req import ResetPasswordReq

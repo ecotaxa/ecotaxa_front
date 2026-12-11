@@ -180,11 +180,15 @@ function createJsTomSelect() {
               const search = query.trim().toLowerCase();
               return (option) => ((option.text || option['text+codes'] || '') + ' ' + (option.codes || '')).toLowerCase().includes(search) ? 1 : 0;
             },
-            // EDMO code of the chosen organization in the field data-edmotarget, if any
+            // EDMO code and ROR id of the chosen organization in the fields data-edmotarget and data-rortarget, if any.
+            // A suggestion from EDMO or ROR sets both, so that a code from a previous choice does not stay.
             onChange: function(value) {
-              const codefield=(item.dataset.edmotarget)?item.form.querySelector('#'+item.dataset.edmotarget):null;
               const chosen=this.options[value];
-              if (codefield && chosen && chosen.code) codefield.value=chosen.code;
+              if (!chosen || (!chosen.code && !chosen.ror)) return;
+              [['edmotarget', chosen.code], ['rortarget', chosen.ror]].forEach(([target, code]) => {
+                const codefield=(item.dataset[target])?item.form.querySelector('#'+item.dataset[target]):null;
+                if (codefield) codefield.value=code || '';
+              });
             },
           }
         };
@@ -335,7 +339,7 @@ function createJsTomSelect() {
         }
         if (type === models.organisation) {
           import('../modules/js-edmo-search.js').then(({searchOrganizations}) => searchOrganizations(query, token, ('edmotarget' in item.dataset))
-            .then(found => callback(found.map(org => ({id: org.name, text: org.name, codes: org.label, code: org.code}))))).catch(() => callback());
+            .then(found => callback(found.map(org => ({id: org.name, text: org.name, codes: org.label, code: org.code, ror: org.ror}))))).catch(() => callback());
           return;
         }
         let url = option.url;

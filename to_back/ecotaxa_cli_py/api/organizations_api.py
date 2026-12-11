@@ -39,7 +39,7 @@ class OrganizationsApi(object):
     def create_organization(self, organization_model, **kwargs):  # noqa: E501
         """Create Organization  # noqa: E501
 
-        **Create a new organization**, return **NULL upon success.**  🔒 Depending on logged user, different authorizations apply: - An administrator or user administrator can create organizations. - Any other logged user can create one, e.g. when updating one's profile. - An unlogged user creating an account can create one, with the token received by email.  For these last two, an organization they created before and that no person nor collection uses yet is replaced by the new one.  # noqa: E501
+        **Create a new organization**, return **NULL upon success.**  🔒 Depending on logged user, different authorizations apply: - An administrator or user administrator can create organizations. - Any other logged user can create one, e.g. when updating one's profile. - An unlogged user creating an account can create one, with the token received by email.  For these last two, an organization they created before and that no person nor collection uses yet is replaced by the new one.  The organization is looked up in EDMO, else in ROR, by the code in its directories or by its exact name: when found, it gets the official name and the edmo:<code> or ror:<id> reference.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_organization(organization_model, async_req=True)
@@ -65,7 +65,7 @@ class OrganizationsApi(object):
     def create_organization_with_http_info(self, organization_model, **kwargs):  # noqa: E501
         """Create Organization  # noqa: E501
 
-        **Create a new organization**, return **NULL upon success.**  🔒 Depending on logged user, different authorizations apply: - An administrator or user administrator can create organizations. - Any other logged user can create one, e.g. when updating one's profile. - An unlogged user creating an account can create one, with the token received by email.  For these last two, an organization they created before and that no person nor collection uses yet is replaced by the new one.  # noqa: E501
+        **Create a new organization**, return **NULL upon success.**  🔒 Depending on logged user, different authorizations apply: - An administrator or user administrator can create organizations. - Any other logged user can create one, e.g. when updating one's profile. - An unlogged user creating an account can create one, with the token received by email.  For these last two, an organization they created before and that no person nor collection uses yet is replaced by the new one.  The organization is looked up in EDMO, else in ROR, by the code in its directories or by its exact name: when found, it gets the official name and the edmo:<code> or ror:<id> reference.  # noqa: E501
         This method makes a synchronous HTTP request by default. To make an
         asynchronous HTTP request, please pass async_req=True
         >>> thread = api.create_organization_with_http_info(organization_model, async_req=True)
@@ -495,6 +495,125 @@ class OrganizationsApi(object):
             post_params=form_params,
             files=local_var_files,
             response_type='list[OrganizationModel]',  # noqa: E501
+            auth_settings=auth_settings,
+            async_req=local_var_params.get('async_req'),
+            _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501
+            _preload_content=local_var_params.get('_preload_content', True),
+            _request_timeout=local_var_params.get('_request_timeout'),
+            collection_formats=collection_formats)
+
+    def search_ror_organizations(self, name, **kwargs):  # noqa: E501
+        """Search Ror Organizations  # noqa: E501
+
+        **Search for organizations in ROR** (Research Organization Registry), returns their ROR id and official name.  Meant for suggesting an official organization when creating a new one, when it is not in EDMO. Empty list if ROR is not reachable.  🔒 Any logged user, or an unlogged user creating an account, with the token received by email.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.search_ror_organizations(name, async_req=True)
+        >>> result = thread.get()
+
+        :param async_req bool: execute request asynchronously
+        :param str name: Part of the name, at least 3 characters, case-insensitive. (required)
+        :param str token: token in the url to validate request
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :return: list[ROROrganizationModel]
+                 If the method is called asynchronously,
+                 returns the request thread.
+        """
+        kwargs['_return_http_data_only'] = True
+        return self.search_ror_organizations_with_http_info(name, **kwargs)  # noqa: E501
+
+    def search_ror_organizations_with_http_info(self, name, **kwargs):  # noqa: E501
+        """Search Ror Organizations  # noqa: E501
+
+        **Search for organizations in ROR** (Research Organization Registry), returns their ROR id and official name.  Meant for suggesting an official organization when creating a new one, when it is not in EDMO. Empty list if ROR is not reachable.  🔒 Any logged user, or an unlogged user creating an account, with the token received by email.  # noqa: E501
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+        >>> thread = api.search_ror_organizations_with_http_info(name, async_req=True)
+        >>> result = thread.get()
+
+        :param async_req bool: execute request asynchronously
+        :param str name: Part of the name, at least 3 characters, case-insensitive. (required)
+        :param str token: token in the url to validate request
+        :param _return_http_data_only: response data without head status code
+                                       and headers
+        :param _preload_content: if False, the urllib3.HTTPResponse object will
+                                 be returned without reading/decoding response
+                                 data. Default is True.
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :return: tuple(list[ROROrganizationModel], status_code(int), headers(HTTPHeaderDict))
+                 If the method is called asynchronously,
+                 returns the request thread.
+        """
+
+        local_var_params = locals()
+
+        all_params = [
+            'name',
+            'token'
+        ]
+        all_params.extend(
+            [
+                'async_req',
+                '_return_http_data_only',
+                '_preload_content',
+                '_request_timeout'
+            ]
+        )
+
+        for key, val in six.iteritems(local_var_params['kwargs']):
+            if key not in all_params:
+                raise ApiTypeError(
+                    "Got an unexpected keyword argument '%s'"
+                    " to method search_ror_organizations" % key
+                )
+            local_var_params[key] = val
+        del local_var_params['kwargs']
+        # verify the required parameter 'name' is set
+        if self.api_client.client_side_validation and ('name' not in local_var_params or  # noqa: E501
+                                                        local_var_params['name'] is None):  # noqa: E501
+            raise ApiValueError("Missing the required parameter `name` when calling `search_ror_organizations`")  # noqa: E501
+
+        collection_formats = {}
+
+        path_params = {}
+
+        query_params = []
+        if 'name' in local_var_params and local_var_params['name'] is not None:  # noqa: E501
+            query_params.append(('name', local_var_params['name']))  # noqa: E501
+        if 'token' in local_var_params and local_var_params['token'] is not None:  # noqa: E501
+            query_params.append(('token', local_var_params['token']))  # noqa: E501
+
+        header_params = {}
+
+        form_params = []
+        local_var_files = {}
+
+        body_params = None
+        # HTTP header `Accept`
+        header_params['Accept'] = self.api_client.select_header_accept(
+            ['application/json'])  # noqa: E501
+
+        # Authentication setting
+        auth_settings = ['BearerOrCookieAuth']  # noqa: E501
+
+        return self.api_client.call_api(
+            '/organizations/ror_search', 'GET',
+            path_params,
+            query_params,
+            header_params,
+            body=body_params,
+            post_params=form_params,
+            files=local_var_files,
+            response_type='list[ROROrganizationModel]',  # noqa: E501
             auth_settings=auth_settings,
             async_req=local_var_params.get('async_req'),
             _return_http_data_only=local_var_params.get('_return_http_data_only'),  # noqa: E501

@@ -23,6 +23,26 @@ def test_create_organization_with_edmo(user_client, backend):
     assert kw["token"] is None
 
 
+def test_create_organization_with_ror(user_client, backend):
+    populate(backend)
+    create = backend.on(OrganizationsApi, "create_organization", returns=12)
+    rsp = user_client.post(
+        "/gui/persons/create?type=organization",
+        data={"name": "New Org", "edmo": "1278", "ror": " 02EN5VM52 "},
+    )
+    assert rsp.get_json()["success"] is True
+    assert create.call_args.kwargs["organization_model"].directories == "edmo:1278,ror:02en5vm52"
+
+
+def test_create_organization_bad_ror(user_client, backend):
+    populate(backend)
+    create = backend.on(OrganizationsApi, "create_organization", returns=12)
+    rsp = user_client.post("/gui/persons/create?type=organization", data={"name": "Org", "edmo": "", "ror": "abc"})
+    assert rsp.status_code == 422
+    assert rsp.get_json()["error"] == 1
+    create.assert_not_called()
+
+
 def test_create_organization_from_registration(app, anon_client, backend):
     populate(backend)
     create = backend.on(OrganizationsApi, "create_organization", returns=13)
@@ -78,6 +98,21 @@ def test_admin_edits_organization_keeps_other_directories(admin_client, backend)
     assert rsp.status_code == 302
     sent = update.call_args.kwargs["organization_model"]
     assert sent["name"] == "IMEV2" and sent["directories"] == "edmo:2,ror:abc"
+
+
+@pytest.mark.parametrize(
+    "ror, directories",
+    [("05f82e368", "edmo:2,ror:05f82e368"), ("", "edmo:2")],
+)
+def test_admin_edits_organization_ror(admin_client, backend, ror, directories):
+    populate(backend)
+    backend.on(
+        OrganizationsApi, "get_organizations", returns=[model(OrganizationModel, id=3, name="IMEV", directories="edmo:1,ror:abc")]
+    )
+    update = backend.on(OrganizationsApi, "update_organization", returns=3)
+    rsp = admin_client.post("/gui/admin/organizations/edit/3", data={"name": "IMEV2", "edmo": "2", "ror": ror})
+    assert rsp.status_code == 302
+    assert update.call_args.kwargs["organization_model"]["directories"] == directories
 
 
 def _guest_form(**kw):
