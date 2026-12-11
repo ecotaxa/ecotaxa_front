@@ -38,7 +38,8 @@ class SampleMapPointModel(object):
         'nb_samples': 'int',
         'nb_own': 'int',
         'sample_id': 'int',
-        'project_ids': 'list[int]'
+        'project_ids': 'list[int]',
+        'orig_id': 'str'
     }
 
     attribute_map = {
@@ -47,10 +48,11 @@ class SampleMapPointModel(object):
         'nb_samples': 'nb_samples',
         'nb_own': 'nb_own',
         'sample_id': 'sample_id',
-        'project_ids': 'project_ids'
+        'project_ids': 'project_ids',
+        'orig_id': 'orig_id'
     }
 
-    def __init__(self, lat=None, lon=None, nb_samples=None, nb_own=0, sample_id=None, project_ids=None, local_vars_configuration=None):  # noqa: E501
+    def __init__(self, lat=None, lon=None, nb_samples=None, nb_own=0, sample_id=None, project_ids=None, orig_id=None, local_vars_configuration=None):  # noqa: E501
         """SampleMapPointModel - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -62,6 +64,7 @@ class SampleMapPointModel(object):
         self._nb_own = None
         self._sample_id = None
         self._project_ids = None
+        self._orig_id = None
         self.discriminator = None
 
         self.lat = lat
@@ -71,6 +74,7 @@ class SampleMapPointModel(object):
             self.nb_own = nb_own
         self.sample_id = sample_id
         self.project_ids = project_ids
+        self.orig_id = orig_id
 
     @property
     def lat(self):
@@ -219,6 +223,29 @@ class SampleMapPointModel(object):
             raise ValueError("Invalid value for `project_ids`, must not be `None`")  # noqa: E501
 
         self._project_ids = project_ids
+
+    @property
+    def orig_id(self):
+        """Gets the orig_id of this SampleMapPointModel.  # noqa: E501
+
+        The name of the sample when the point is a single one, else none.  # noqa: E501
+
+        :return: The orig_id of this SampleMapPointModel.  # noqa: E501
+        :rtype: str
+        """
+        return self._orig_id
+
+    @orig_id.setter
+    def orig_id(self, orig_id):
+        """Sets the orig_id of this SampleMapPointModel.
+
+        The name of the sample when the point is a single one, else none.  # noqa: E501
+
+        :param orig_id: The orig_id of this SampleMapPointModel.  # noqa: E501
+        :type: str
+        """
+
+        self._orig_id = orig_id
 
     def to_dict(self):
         """Returns the model properties as a dict"""

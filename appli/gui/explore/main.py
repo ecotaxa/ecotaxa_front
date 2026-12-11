@@ -282,6 +282,8 @@ def gui_explore_map_samples():
             "nb": pt.nb_samples,
             "own": pt.nb_own or 0,
             "projids": pt.project_ids,
+            # the name of a single sample, shown on hover
+            "name": pt.orig_id,
         }
         for pt in map_points
     ]

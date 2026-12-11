@@ -476,14 +476,16 @@ a.contact[data-contact] {@apply  text-secondblue-800 hover:bg-secondblue-100 hov
 /*tooltips */
 [data-title]:hover:after , [data-title]:active:after, .tooltip {@apply  absolute top-0 -mt-6 -ml-6  whitespace-nowrap w-auto left-0 block z-[999999999] content-[attr(data-title)] rounded font-sans tracking-normal text-xs font-light bg-info-900 rounded text-stone-50 px-2 py-0.5 drop-shadow;}
 /* map colors, read by js-map.js when the map is created; the sea goes from ocean (shore) to ocean-deep (10000m) */
-.js-map {--map-ocean:#dbeafe;--map-ocean-deep:#3b82f6;--map-land:#e7e5e4;--map-border:#a8a29e;--map-graticule:rgba(87,83,78,0.35);--map-shade-0:theme('colors.mainblue.700');--map-shade-1:theme('colors.mainblue.900');--map-sample-stroke:#ffffff;--map-selected:theme('colors.done.medium');--map-sample-own:theme('colors.secondblue.400');--map-sample-own-ring:theme('colors.secondblue.300')}
+.js-map {--map-ocean:#dbeafe;--map-ocean-deep:#3b82f6;--map-land:#e7e5e4;--map-border:#a8a29e;--map-graticule:rgba(87,83,78,0.35);--map-shade-0:theme('colors.mainblue.700');--map-shade-1:theme('colors.mainblue.900');--map-sample-stroke:#ffffff;--map-selected:theme('colors.done.medium');--map-sample-own:theme('colors.secondblue.400');--map-sample-own-ring:theme('colors.secondblue.300');--map-sample-leg:rgba(68,64,60,0.6)}
 .js-map .ol-mouse-position {@apply top-2 right-2 px-2 py-0.5 rounded shadow-sm bg-white/90 text-stone-800 font-mono text-xs whitespace-pre pointer-events-none}
 .js-map .ol-mouse-position:empty {@apply hidden}
-/* tooltip of grouped samples, logged in: the public ones on dark blue, those of the user's projects in their color */
-.js-map .map-tip.map-tip-split {@apply flex p-0 overflow-hidden text-white}
-.js-map .map-tip-split > span {@apply px-1.5 py-0.5}
-.js-map .map-tip-open {background:var(--map-shade-1)}
-.js-map .map-tip-own {background:var(--map-sample-own)}
+/* tooltip of the samples under the mouse, a line per point; logged in, the public ones of a group on dark blue,
+   the user's samples in their color */
+.js-map .map-tip.map-tip-split {@apply flex flex-col p-0 overflow-hidden}
+.js-map .map-tip-row {@apply flex}
+.js-map .map-tip-split .map-tip-row > span {@apply flex-auto px-1.5 py-0.5}
+.js-map .map-tip-open {@apply text-white;background:var(--map-shade-1)}
+.js-map .map-tip-own {@apply text-white;background:var(--map-sample-own)}
 /* explore: filters in line once opened by their button, see samples_filters in js-map.js */
 #explore-filters {@apply hidden}
 [aria-expanded="true"] + #explore-filters {@apply flex}

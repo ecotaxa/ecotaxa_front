@@ -36,7 +36,9 @@ const COLORS = {
   // logged in, the samples of the user's projects: secondblue-400, apart from the navy ones
   'sample-own': '#34a7ad',
   // the ring of the grouped samples with some of the user's: secondblue-300, lighter
-  'sample-own-ring': '#6ec8cf'
+  'sample-own-ring': '#6ec8cf',
+  // the lines from the place of piled samples to their spread points
+  'sample-leg': 'rgba(68,64,60,0.6)'
 };
 
 function map_colors(item) {
@@ -555,6 +557,13 @@ async function JsMap(item) {
   let samples_layer = null;
   // the lon/lat zones of the selected boxes and groups
   let selected_zones = [];
+  // the ids of the selected samples: their single points are drawn by the selection only
+  let selected_ids = new Set();
+  // the style of the displayed points
+  const sample_style = own_style(ol, sized_style(ol, 3.5, point_shades(colors), colors['sample-stroke'], 0.75), 3.5,
+    colors['sample-own'], colors['sample-stroke'], 0.75, colors['sample-own-ring']);
+  // the samples piled at the same place, spread around it under the mouse
+  let spread = null;
   // the opacity of the samples goes smoothly to its target, a new target replaces the running one
   let fading = null;
   function fade_samples(target, duration) {
@@ -588,10 +597,11 @@ async function JsMap(item) {
       samples_layer = new ol.layer.Vector({
         source: samples,
         // the points overlap a lot: outlined, bigger for the grouped samples
-        // those in a selected zone are not drawn: the selection draws its samples one by one
-        style: ((style) => (feature, resolution) => (in_zones(feature.get('lonlat'), selected_zones) ? null : style(feature, resolution)))(
-          own_style(ol, sized_style(ol, 3.5, point_shades(colors), colors['sample-stroke'], 0.75), 3.5,
-            colors['sample-own'], colors['sample-stroke'], 0.75, colors['sample-own-ring']))
+        // those in a selected zone, or selected, are not drawn: the selection draws its samples one by one
+        // the user's samples over the others at the same place
+        renderOrder: own_on_top,
+        style: (feature, resolution) => (in_zones(feature.get('lonlat'), selected_zones) ||
+          ((feature.get('nb') || 1) === 1 && selected_ids.has(feature.get('sampleid'))) ? null : sample_style(feature, resolution))
       })
     ],
     controls: ol.control.defaults.defaults({
@@ -626,13 +636,19 @@ async function JsMap(item) {
   // a click on grouped samples, or a box, selects the samples one by one
   if (item.dataset.projects) selection = select_samples(ol, map, samples, item, colors.selected, (feature) => group_samples(feature), (extent) => box_samples(extent), {
     of_box: (extent) => extent_zone(ol, extent, view.name),
-    hide: (zones) => {
+    hide: (zones, ids) => {
       selected_zones = zones;
+      selected_ids = ids;
       samples.changed();
+      // the spread samples take the selection colors
+      if (spread) spread.source.changed();
     }
-  });
+  }, colors['sample-own']);
   else popover(ol, map, item);
-  hover_count(ol, map, samples, item);
+  const sample_sources = [samples, selection.source].filter(Boolean);
+  spread = spread_piles(ol, map, sample_sources, (feature) => (selected_ids.has(feature.get('sampleid')) && selection.style ?
+    selection.style(feature) : sample_style(feature)), colors['sample-leg']);
+  hover_count(ol, map, sample_sources.concat([spread.source]), item, spread);
   map_legend(ol, item, colors, Boolean(item.dataset.projects));
   // name of the displayed view, the samples are placed for it
   const view = {
@@ -654,6 +670,8 @@ async function JsMap(item) {
       projids: sam.projids || [sam.projid],
       // logged in, among nb, the samples of the user's projects
       own: sam.own || 0,
+      // the name of a single sample, shown on hover
+      name: sam.name || null,
       // grouping cell size, a click on grouped samples zooms on their cell
       cell: cell
     });
@@ -1117,7 +1135,8 @@ function popover(ol, map, item) {
   map.addOverlay(overlay);
   // a single click only: a double click zooms in
   map.on('singleclick', async (evt) => {
-    const feature = map.forEachFeatureAtPixel(evt.pixel, (f) => f);
+    // a sample point, a spread one for its sample
+    const feature = map.forEachFeatureAtPixel(evt.pixel, (f) => (f.get('sampleid') !== undefined ? f.get('origin') || f : undefined));
     if (!feature) {
       popup.classList.add('hidden');
       return;
@@ -1219,10 +1238,16 @@ function own_texts(item) {
   }
 }
 
-// the parts of the tooltip of a point: its number of samples ('all') or, logged in for grouped samples some of them
-// in the user's projects, the public ones ('open') and those of the user's projects ('own'), the empty part left out
-function point_parts(item, nb, own = 0) {
+// the parts of the tooltip of a point: the name of a single sample when known, else its number of samples ('all') or,
+// logged in for grouped samples some of them in the user's projects, the public ones ('open') and those of the user's
+// projects ('own'), the empty part left out
+function point_parts(item, nb, own = 0, name = null) {
   const texts = own_texts(item);
+  // a single sample shows its name when known, on the background of the user's samples when one of them
+  if (nb === 1 && name) return [{
+    key: texts && own ? 'own' : 'all',
+    text: name
+  }];
   if (!texts || !own || nb === 1) return [{
     key: 'all',
     text: count_label(item, nb)
@@ -1300,8 +1325,131 @@ function own_style(ol, base_style, base, color, stroke, width, ring_color = colo
   };
 }
 
-// the number of samples of the point under the mouse, in a tooltip
-function hover_count(ol, map, samples, item) {
+// drawing order of the points: those with samples of the user's projects last, so over the others; the top point is
+// the first one under the mouse, in the tooltip and spread first
+function own_on_top(a, b) {
+  return (a.get('own') ? 1 : 0) - (b.get('own') ? 1 : 0);
+}
+
+// the offsets in pixels of n samples piled at one place, spread around it: a circle, a spiral when many
+// the selected points are 5px wide: about 13px apart
+function spread_offsets(n) {
+  if (n <= 8) {
+    const radius = Math.max(16, 13 * n / (2 * Math.PI));
+    return Array.from({ length: n }, (_, i) => {
+      const angle = -Math.PI / 2 + 2 * Math.PI * i / n;
+      return [radius * Math.cos(angle), radius * Math.sin(angle)];
+    });
+  }
+  // golden angle: the points stay apart however many
+  return Array.from({ length: n }, (_, i) => {
+    const radius = 7.5 * Math.sqrt(i + 5);
+    const angle = -Math.PI / 2 + i * 2.39996;
+    return [radius * Math.cos(angle), radius * Math.sin(angle)];
+  });
+}
+
+// several points at the same place on screen, within tolerance pixels of the first one
+function piled_at(pixels, tolerance = 2) {
+  return pixels.length > 1 && pixels.every(px => Math.hypot(px[0] - pixels[0][0], px[1] - pixels[0][1]) <= tolerance);
+}
+
+// the single samples piled at the same place are spread around it under the mouse, with a line to their place,
+// until the mouse goes away. A spread point has the properties of its sample, origin is its feature
+// sources: where the piled samples are; style_of: the style of a spread sample; leg_color: the lines
+function spread_piles(ol, map, sources, style_of, leg_color) {
+  const legs = new ol.source.Vector();
+  const points = new ol.source.Vector();
+  map.addLayer(new ol.layer.Vector({
+    source: legs,
+    style: new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: leg_color,
+        width: 1
+      })
+    })
+  }));
+  map.addLayer(new ol.layer.Vector({
+    source: points,
+    style: (feature) => style_of(feature),
+    spread: true
+  }));
+  // the spread pile: its place on screen and how far the mouse can go before it closes
+  let pile = null;
+  function close() {
+    if (!pile) return;
+    pile = null;
+    legs.clear();
+    points.clear();
+  }
+  map.on('pointermove', (evt) => {
+    if (evt.dragging) return close();
+    if (pile) {
+      if (Math.hypot(evt.pixel[0] - pile.center[0], evt.pixel[1] - pile.center[1]) <= pile.reach) return;
+      close();
+    }
+    // the single samples under the mouse, top one first: a selected one over its displayed point
+    const piled = new Map();
+    map.forEachFeatureAtPixel(evt.pixel, (f) => {
+      if ((f.get('nb') || 1) === 1 && f.getGeometry() && !piled.has(f.get('sampleid'))) piled.set(f.get('sampleid'), f);
+    }, {
+      layerFilter: (layer) => sources.includes(layer.getSource())
+    });
+    const features = Array.from(piled.values());
+    const pixels = features.map(f => map.getPixelFromCoordinate(f.getGeometry().getCoordinates()));
+    if (!piled_at(pixels)) return;
+    const center = pixels[0];
+    const place = features[0].getGeometry().getCoordinates();
+    const offsets = spread_offsets(features.length);
+    features.forEach((f, i) => {
+      const at = map.getCoordinateFromPixel([center[0] + offsets[i][0], center[1] + offsets[i][1]]);
+      legs.addFeature(new ol.Feature(new ol.geom.LineString([place, at])));
+      const point = f.clone();
+      point.setGeometry(new ol.geom.Point(at));
+      point.set('origin', f);
+      points.addFeature(point);
+    });
+    pile = {
+      center: center,
+      reach: Math.max(...offsets.map(o => Math.hypot(o[0], o[1]))) + 12
+    };
+  });
+  map.getViewport().addEventListener('mouseleave', close);
+  map.on('movestart', close);
+  return {
+    source: points,
+    // a pile is spread under the mouse
+    open: () => pile !== null,
+    close: close
+  };
+}
+
+// most lines in the tooltip, the others are counted on a last line
+const HOVER_ROWS_MAX = 8;
+
+// the lines of the tooltip of the points under the mouse, top one first: points of {sampleid, nb, own, name}
+// a sample drawn twice, displayed and selected, has one line; beyond max lines, the number of the other samples
+function hover_rows(item, points, max = HOVER_ROWS_MAX) {
+  const seen = new Set();
+  const unique = points.filter(pt => {
+    if ((pt.nb || 1) !== 1) return true;
+    if (seen.has(pt.sampleid)) return false;
+    seen.add(pt.sampleid);
+    return true;
+  });
+  const shown = unique.length > max ? unique.slice(0, max - 1) : unique;
+  const rows = shown.map(pt => point_parts(item, pt.nb || 1, pt.own, pt.name));
+  if (shown.length < unique.length) rows.push([{
+    key: 'all',
+    text: '+ ' + count_label(item, unique.slice(shown.length).reduce((sum, pt) => sum + (pt.nb || 1), 0))
+  }]);
+  return rows;
+}
+
+// the samples under the mouse, in a tooltip: names of single ones, numbers of grouped ones
+// sources: the displayed samples and the selected ones; spread: the piled samples spread under the mouse, then only
+// the spread one under the mouse has a tooltip, not the whole pile
+function hover_count(ol, map, sources, item, spread = null) {
   const tip = document.createElement('div');
   tip.className = 'map-tip hidden bg-white text-stone-800 text-xs px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap';
   const overlay = new ol.Overlay({
@@ -1317,20 +1465,34 @@ function hover_count(ol, map, samples, item) {
   }
   map.on('pointermove', (evt) => {
     if (evt.dragging) return hide();
-    // the top point, as drawn
-    const feature = map.forEachFeatureAtPixel(evt.pixel, (f) => f, {
-      layerFilter: (layer) => layer.getSource() === samples
+    // every point under the mouse, the top one first: samples at the same place overlap
+    const points = [];
+    map.forEachFeatureAtPixel(evt.pixel, (f, layer) => {
+      if (spread && spread.open() && layer.getSource() !== spread.source) return;
+      points.push({
+        sampleid: f.get('sampleid'),
+        nb: f.get('nb'),
+        own: f.get('own'),
+        name: f.get('name')
+      });
+    }, {
+      layerFilter: (layer) => sources.includes(layer.getSource())
     });
-    if (!feature) return hide();
-    // public and own samples apart: one colored zone each (style.css)
-    const parts = point_parts(item, feature.get('nb') || 1, feature.get('own'));
-    tip.replaceChildren(...parts.map(part => {
-      const span = document.createElement('span');
-      span.className = 'map-tip-' + part.key;
-      span.textContent = part.text;
-      return span;
+    if (!points.length) return hide();
+    // a line per point, public and own samples apart: one colored zone each (style.css)
+    const rows = hover_rows(item, points);
+    tip.replaceChildren(...rows.map(parts => {
+      const row = document.createElement('div');
+      row.className = 'map-tip-row';
+      row.replaceChildren(...parts.map(part => {
+        const span = document.createElement('span');
+        span.className = 'map-tip-' + part.key;
+        span.textContent = part.text;
+        return span;
+      }));
+      return row;
     }));
-    tip.classList.toggle('map-tip-split', parts[0].key !== 'all');
+    tip.classList.toggle('map-tip-split', rows.length > 1 || rows[0][0].key !== 'all');
     overlay.setPosition(evt.coordinate);
     tip.classList.remove('hidden');
     map.getTargetElement().style.cursor = 'pointer';
@@ -1343,14 +1505,21 @@ function hover_count(ol, map, samples, item) {
 // the clicked samples are displayed in the target element,
 // shift+click adds or removes samples, ctrl+drag selects the samples in a box
 // expand: the samples of a point of grouped ones, one by one; expand_box: the samples inside an extent
-// zones: of_box, the lon/lat zone of an extent; hide, the displayed points in the zones of the selection are hidden
+// zones: of_box, the lon/lat zone of an extent; hide, the displayed points in the zones of the selection, and the
+// selected ones, are hidden
+// own_color: the outline of the selected samples of the user's projects, in place of the white one
 function select_samples(ol, map, samples, item, color, expand = async () => null, expand_box = async () => null,
-  zones = { of_box: () => ({}), hide: () => {} }) {
+  zones = { of_box: () => ({}), hide: () => {} }, own_color = null) {
   const target = document.getElementById(item.dataset.target);
   const selected = new ol.source.Vector();
+  const style = sized_style(ol, 5, color, '#ffffff', 1.5);
+  const own_style = own_color ? sized_style(ol, 5, color, own_color, 2.5) : style;
+  const selected_style = (feature) => (feature.get('own') ? own_style : style)(feature);
   map.addLayer(new ol.layer.Vector({
     source: selected,
-    style: sized_style(ol, 5, color, '#ffffff', 1.5)
+    // the user's samples over the others at the same place
+    renderOrder: own_on_top,
+    style: selected_style
   }));
   // selected sample features by sample id
   let selection = new Map();
@@ -1378,7 +1547,7 @@ function select_samples(ol, map, samples, item, color, expand = async () => null
     });
     features = Array.from(selection.values());
     if (features.length === 0) selected_zones = [];
-    zones.hide(selected_zones);
+    zones.hide(selected_zones, new Set(selection.keys()));
     selected.clear();
     if (!target) return;
     if (features.length === 0) {
@@ -1422,11 +1591,13 @@ function select_samples(ol, map, samples, item, color, expand = async () => null
   map.on('singleclick', (evt) => {
     const features = [];
     map.forEachFeatureAtPixel(evt.pixel, (f) => {
-      features.push(f);
+      // a spread point stands for its sample at its place
+      features.push(f.get('origin') || f);
       // a truthy return stops at the first feature
       return item.dataset.clickone === 'true';
     }, {
-      layerFilter: (layer) => layer.getSource() === samples
+      // the selected samples hide their points: shift+click on them removes them
+      layerFilter: (layer) => layer.getSource() === samples || layer.getSource() === selected || layer.get('spread')
     });
     // the top point is grouped samples: zoom on their cell, and select them one by one
     if (features.length && features[0].get('nb') > 1) {
@@ -1461,6 +1632,9 @@ function select_samples(ol, map, samples, item, color, expand = async () => null
     show(displayed);
   });
   return {
+    // the selected samples, drawn over the others
+    source: selected,
+    style: selected_style,
     refresh: (view_name) => redraw(view_name),
     clear: () => show([])
   };
@@ -1482,6 +1656,10 @@ export {
   zone_points,
   group_cell,
   point_parts,
+  hover_rows,
+  spread_offsets,
+  piled_at,
+  own_on_top,
   own_count_text,
   own_share
 }

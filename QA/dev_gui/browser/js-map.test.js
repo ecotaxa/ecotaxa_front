@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JsTomSelect } from '@modules/js-tom-select.js';
-import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_parts, own_count_text, own_share } from '@modules/js-map.js';
+import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_parts, hover_rows, spread_offsets, piled_at, own_on_top, own_count_text, own_share } from '@modules/js-map.js';
 
 afterEach(() => {
   document.querySelectorAll('.test-page').forEach((el) => el.remove());
@@ -300,6 +300,13 @@ describe('js-map samples of the user apart', () => {
     // nothing apart: no own sample, or a single sample
     expect(point_parts(logged, 12, 0)).toEqual([{ key: 'all', text: '12 échantillons' }]);
     expect(point_parts(logged, 1, 1)).toEqual([{ key: 'all', text: '1 échantillon' }]);
+    // a single sample shows its name, a group its number
+    // on the background of the user's samples when one of them, logged in
+    expect(point_parts(logged, 1, 1, 'st12_d50')).toEqual([{ key: 'own', text: 'st12_d50' }]);
+    expect(point_parts(logged, 1, 0, 'st12_d50')).toEqual([{ key: 'all', text: 'st12_d50' }]);
+    expect(point_parts(mapItem(), 1, 1, 'st12_d50')).toEqual([{ key: 'all', text: 'st12_d50' }]);
+    expect(point_parts(mapItem(), 1, 0, 'st12_d50')).toEqual([{ key: 'all', text: 'st12_d50' }]);
+    expect(point_parts(mapItem(), 12, 0, 'st12_d50')).toEqual([{ key: 'all', text: '12 échantillons' }]);
     // anonymous: just the number
     expect(point_parts(mapItem(), 12, 3)).toEqual([{ key: 'all', text: '12 échantillons' }]);
     // default words when the translations are missing
@@ -374,5 +381,81 @@ describe('js-map points of a selected zone', () => {
     expect(in_zones([10, 50], zones)).toBe(false);
     expect(in_zones([160, 0], zones)).toBe(false);
     expect(in_zones([10, 40], [])).toBe(false);
+  });
+});
+
+describe('js-map tooltip of the samples under the mouse', () => {
+  const logged = () => {
+    const item = document.createElement('div');
+    item.dataset.sampletext = 'échantillon';
+    item.dataset.samplestext = 'échantillons';
+    item.dataset.owntext = JSON.stringify({ yours: 'dans vos projets', open: 'publics' });
+    return item;
+  };
+
+  it('has a line per point, the user samples apart', () => {
+    // the same name in a public project and in one of the user's
+    expect(hover_rows(logged(), [
+      { sampleid: 2, nb: 1, own: 1, name: 'bongo_300' },
+      { sampleid: 1, nb: 1, own: 0, name: 'bongo_300' }
+    ])).toEqual([[{ key: 'own', text: 'bongo_300' }], [{ key: 'all', text: 'bongo_300' }]]);
+    // a group beside
+    expect(hover_rows(logged(), [
+      { sampleid: 1, nb: 1, own: 0, name: 'a' },
+      { sampleid: 5, nb: 12, own: 3 }
+    ])).toEqual([[{ key: 'all', text: 'a' }], [{ key: 'open', text: '9 publics' }, { key: 'own', text: '3 dans vos projets' }]]);
+  });
+
+  it('has one line for a sample drawn twice, selected and displayed', () => {
+    expect(hover_rows(logged(), [
+      { sampleid: 1, nb: 1, own: 0, name: 'a' },
+      { sampleid: 1, nb: 1, own: 0, name: 'a' }
+    ])).toEqual([[{ key: 'all', text: 'a' }]]);
+  });
+
+  it('counts the samples beyond the most lines', () => {
+    const points = [1, 2, 3, 4, 5].map(id => ({ sampleid: id, nb: 1, own: 0, name: 's' + id }));
+    points.push({ sampleid: 9, nb: 4, own: 0 });
+    expect(hover_rows(logged(), points, 4)).toEqual([
+      [{ key: 'all', text: 's1' }], [{ key: 'all', text: 's2' }], [{ key: 'all', text: 's3' }],
+      [{ key: 'all', text: '+ 6 échantillons' }]
+    ]);
+    // up to the most, every line
+    expect(hover_rows(logged(), points.slice(0, 4), 4)).toHaveLength(4);
+  });
+});
+
+describe('js-map samples piled at the same place', () => {
+  const apart = (offsets) => Math.min(...offsets.flatMap((a, i) => offsets.slice(i + 1).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))));
+
+  it('spreads them apart around their place', () => {
+    for (const n of [2, 3, 8, 9, 30, 200]) {
+      const offsets = spread_offsets(n);
+      expect(offsets).toHaveLength(n);
+      // the selected points are 5px wide, with their outline
+      expect(apart(offsets)).toBeGreaterThan(11);
+      // off their place, under the points still there
+      offsets.forEach(o => expect(Math.hypot(o[0], o[1])).toBeGreaterThanOrEqual(16));
+    }
+    // a few on a circle, the first one above
+    const two = spread_offsets(2);
+    expect(two[0][0]).toBeCloseTo(0);
+    expect(two[0][1]).toBeCloseTo(-16);
+  });
+
+  it('finds several points at the same place on screen', () => {
+    expect(piled_at([[10, 10], [10, 10], [11, 11]])).toBe(true);
+    expect(piled_at([[10, 10], [14, 10]])).toBe(false);
+    // a single point is no pile
+    expect(piled_at([[10, 10]])).toBe(false);
+    expect(piled_at([])).toBe(false);
+  });
+});
+
+describe('js-map drawing order', () => {
+  it('draws the points with samples of the user projects last, over the others', () => {
+    const point = (sampleid, own) => ({ get: (key) => ({ sampleid, own })[key] });
+    const sorted = [point(1, 1), point(2, 0), point(3, 2), point(4, undefined)].sort(own_on_top);
+    expect(sorted.map(p => p.get('sampleid'))).toEqual([2, 4, 1, 3]);
   });
 });
