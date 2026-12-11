@@ -1424,29 +1424,7 @@ function spread_piles(ol, map, sources, style_of, leg_color) {
   };
 }
 
-// most lines in the tooltip, the others are counted on a last line
-const HOVER_ROWS_MAX = 8;
-
-// the lines of the tooltip of the points under the mouse, top one first: points of {sampleid, nb, own, name}
-// a sample drawn twice, displayed and selected, has one line; beyond max lines, the number of the other samples
-function hover_rows(item, points, max = HOVER_ROWS_MAX) {
-  const seen = new Set();
-  const unique = points.filter(pt => {
-    if ((pt.nb || 1) !== 1) return true;
-    if (seen.has(pt.sampleid)) return false;
-    seen.add(pt.sampleid);
-    return true;
-  });
-  const shown = unique.length > max ? unique.slice(0, max - 1) : unique;
-  const rows = shown.map(pt => point_parts(item, pt.nb || 1, pt.own, pt.name));
-  if (shown.length < unique.length) rows.push([{
-    key: 'all',
-    text: '+ ' + count_label(item, unique.slice(shown.length).reduce((sum, pt) => sum + (pt.nb || 1), 0))
-  }]);
-  return rows;
-}
-
-// the samples under the mouse, in a tooltip: names of single ones, numbers of grouped ones
+// the top point under the mouse, in a tooltip: the name of a single sample, the number of grouped ones
 // sources: the displayed samples and the selected ones; spread: the piled samples spread under the mouse, then only
 // the spread one under the mouse has a tooltip, not the whole pile
 function hover_count(ol, map, sources, item, spread = null) {
@@ -1465,34 +1443,21 @@ function hover_count(ol, map, sources, item, spread = null) {
   }
   map.on('pointermove', (evt) => {
     if (evt.dragging) return hide();
-    // every point under the mouse, the top one first: samples at the same place overlap
-    const points = [];
-    map.forEachFeatureAtPixel(evt.pixel, (f, layer) => {
-      if (spread && spread.open() && layer.getSource() !== spread.source) return;
-      points.push({
-        sampleid: f.get('sampleid'),
-        nb: f.get('nb'),
-        own: f.get('own'),
-        name: f.get('name')
-      });
-    }, {
+    // the top point, as drawn; a spread pile: only its spread points
+    const feature = map.forEachFeatureAtPixel(evt.pixel, (f, layer) =>
+      (spread && spread.open() && layer.getSource() !== spread.source ? undefined : f), {
       layerFilter: (layer) => sources.includes(layer.getSource())
     });
-    if (!points.length) return hide();
-    // a line per point, public and own samples apart: one colored zone each (style.css)
-    const rows = hover_rows(item, points);
-    tip.replaceChildren(...rows.map(parts => {
-      const row = document.createElement('div');
-      row.className = 'map-tip-row';
-      row.replaceChildren(...parts.map(part => {
-        const span = document.createElement('span');
-        span.className = 'map-tip-' + part.key;
-        span.textContent = part.text;
-        return span;
-      }));
-      return row;
+    if (!feature) return hide();
+    // public and own samples apart: one colored zone each (style.css)
+    const parts = point_parts(item, feature.get('nb') || 1, feature.get('own'), feature.get('name'));
+    tip.replaceChildren(...parts.map(part => {
+      const span = document.createElement('span');
+      span.className = 'map-tip-' + part.key;
+      span.textContent = part.text;
+      return span;
     }));
-    tip.classList.toggle('map-tip-split', rows.length > 1 || rows[0][0].key !== 'all');
+    tip.classList.toggle('map-tip-split', parts[0].key !== 'all');
     overlay.setPosition(evt.coordinate);
     tip.classList.remove('hidden');
     map.getTargetElement().style.cursor = 'pointer';
@@ -1656,7 +1621,6 @@ export {
   zone_points,
   group_cell,
   point_parts,
-  hover_rows,
   spread_offsets,
   piled_at,
   own_on_top,

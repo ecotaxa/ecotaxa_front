@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JsTomSelect } from '@modules/js-tom-select.js';
-import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_parts, hover_rows, spread_offsets, piled_at, own_on_top, own_count_text, own_share } from '@modules/js-map.js';
+import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_parts, spread_offsets, piled_at, own_on_top, own_count_text, own_share } from '@modules/js-map.js';
 
 afterEach(() => {
   document.querySelectorAll('.test-page').forEach((el) => el.remove());
@@ -381,47 +381,6 @@ describe('js-map points of a selected zone', () => {
     expect(in_zones([10, 50], zones)).toBe(false);
     expect(in_zones([160, 0], zones)).toBe(false);
     expect(in_zones([10, 40], [])).toBe(false);
-  });
-});
-
-describe('js-map tooltip of the samples under the mouse', () => {
-  const logged = () => {
-    const item = document.createElement('div');
-    item.dataset.sampletext = 'échantillon';
-    item.dataset.samplestext = 'échantillons';
-    item.dataset.owntext = JSON.stringify({ yours: 'dans vos projets', open: 'publics' });
-    return item;
-  };
-
-  it('has a line per point, the user samples apart', () => {
-    // the same name in a public project and in one of the user's
-    expect(hover_rows(logged(), [
-      { sampleid: 2, nb: 1, own: 1, name: 'bongo_300' },
-      { sampleid: 1, nb: 1, own: 0, name: 'bongo_300' }
-    ])).toEqual([[{ key: 'own', text: 'bongo_300' }], [{ key: 'all', text: 'bongo_300' }]]);
-    // a group beside
-    expect(hover_rows(logged(), [
-      { sampleid: 1, nb: 1, own: 0, name: 'a' },
-      { sampleid: 5, nb: 12, own: 3 }
-    ])).toEqual([[{ key: 'all', text: 'a' }], [{ key: 'open', text: '9 publics' }, { key: 'own', text: '3 dans vos projets' }]]);
-  });
-
-  it('has one line for a sample drawn twice, selected and displayed', () => {
-    expect(hover_rows(logged(), [
-      { sampleid: 1, nb: 1, own: 0, name: 'a' },
-      { sampleid: 1, nb: 1, own: 0, name: 'a' }
-    ])).toEqual([[{ key: 'all', text: 'a' }]]);
-  });
-
-  it('counts the samples beyond the most lines', () => {
-    const points = [1, 2, 3, 4, 5].map(id => ({ sampleid: id, nb: 1, own: 0, name: 's' + id }));
-    points.push({ sampleid: 9, nb: 4, own: 0 });
-    expect(hover_rows(logged(), points, 4)).toEqual([
-      [{ key: 'all', text: 's1' }], [{ key: 'all', text: 's2' }], [{ key: 'all', text: 's3' }],
-      [{ key: 'all', text: '+ 6 échantillons' }]
-    ]);
-    // up to the most, every line
-    expect(hover_rows(logged(), points.slice(0, 4), 4)).toHaveLength(4);
   });
 });
 
