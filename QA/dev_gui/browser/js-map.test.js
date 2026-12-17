@@ -223,8 +223,10 @@ describe('js-map grouped samples', () => {
   it('draws grouped samples bigger, within a limit', () => {
     expect(point_radius(3.5, 1)).toBe(3.5);
     expect(point_radius(3.5, undefined)).toBe(3.5);
-    expect(point_radius(3.5, 8)).toBe(6.5);
-    expect(point_radius(3.5, 1e9)).toBe(13.5);
+    expect(point_radius(3.5, 8)).toBeCloseTo(8.3);
+    // hundreds and thousands apart
+    expect(point_radius(3.5, 2000) - point_radius(3.5, 200)).toBeGreaterThan(5);
+    expect(point_radius(3.5, 1e9)).toBe(25.5);
   });
 
   it('colors a single sample lighter than the grouped ones, whatever their number', () => {
@@ -257,9 +259,15 @@ describe('js-map grouping by zoom step and zone on screen', () => {
     expect(zoom_step(undefined)).toBe(0);
     expect(zoom_step(-1)).toBe(0);
     expect(zoom_step(2.9)).toBe(2);
-    expect(cell_size(0)).toBe(90);
-    expect(cell_size(1)).toBe(45);
-    expect(cell_size(zoom_step(9.2))).toBeCloseTo(90 / 512);
+    expect(cell_size(0)).toBe(45);
+    expect(cell_size(1)).toBe(22.5);
+    expect(cell_size(zoom_step(9.2))).toBeCloseTo(45 / 512);
+    // the back-end cells are never finer than 10^-4 degree: deeper, the same step
+    expect(zoom_step(18.5)).toBe(18);
+    expect(zoom_step(25)).toBe(19);
+    expect(cell_size(18)).toBeCloseTo(45 / 2 ** 18);
+    expect(cell_size(19)).toBe(1e-4);
+    expect(cell_size(30)).toBe(1e-4);
   });
 
   it('knows when the view is still inside the fetched zone', () => {
@@ -293,24 +301,25 @@ describe('js-map samples of the user apart', () => {
   }
 
   it('splits the public samples of a point and those of the user projects when logged in', () => {
-    const logged = mapItem(JSON.stringify({ yours: 'dans vos projets', open: 'publics' }));
-    expect(point_parts(logged, 12, 3)).toEqual([{ key: 'open', text: '9 publics' }, { key: 'own', text: '3 dans vos projets' }]);
+    const logged = mapItem(JSON.stringify({ yours: 'dans vos projets' }));
+    // the others, public or open: their number of samples
+    expect(point_parts(logged, 12, 3)).toEqual([{ key: 'open', text: '9 échantillons' }, { key: 'own', text: '3 dans vos projets' }]);
     // all in the user's projects: no empty public part
     expect(point_parts(logged, 4, 4)).toEqual([{ key: 'own', text: '4 dans vos projets' }]);
     // nothing apart: no own sample, or a single sample
     expect(point_parts(logged, 12, 0)).toEqual([{ key: 'all', text: '12 échantillons' }]);
     expect(point_parts(logged, 1, 1)).toEqual([{ key: 'all', text: '1 échantillon' }]);
     // a single sample shows its name, a group its number
-    // on the background of the user's samples when one of them, logged in
+    // on the color of its point: the user's samples when one of them, logged in, else the public ones
     expect(point_parts(logged, 1, 1, 'st12_d50')).toEqual([{ key: 'own', text: 'st12_d50' }]);
-    expect(point_parts(logged, 1, 0, 'st12_d50')).toEqual([{ key: 'all', text: 'st12_d50' }]);
-    expect(point_parts(mapItem(), 1, 1, 'st12_d50')).toEqual([{ key: 'all', text: 'st12_d50' }]);
-    expect(point_parts(mapItem(), 1, 0, 'st12_d50')).toEqual([{ key: 'all', text: 'st12_d50' }]);
+    expect(point_parts(logged, 1, 0, 'st12_d50')).toEqual([{ key: 'name', text: 'st12_d50' }]);
+    expect(point_parts(mapItem(), 1, 1, 'st12_d50')).toEqual([{ key: 'name', text: 'st12_d50' }]);
+    expect(point_parts(mapItem(), 1, 0, 'st12_d50')).toEqual([{ key: 'name', text: 'st12_d50' }]);
     expect(point_parts(mapItem(), 12, 0, 'st12_d50')).toEqual([{ key: 'all', text: '12 échantillons' }]);
     // anonymous: just the number
     expect(point_parts(mapItem(), 12, 3)).toEqual([{ key: 'all', text: '12 échantillons' }]);
     // default words when the translations are missing
-    expect(point_parts(mapItem('{}'), 5, 2)).toEqual([{ key: 'open', text: '3 public' }, { key: 'own', text: '2 in your projects' }]);
+    expect(point_parts(mapItem('{}'), 5, 2)).toEqual([{ key: 'open', text: '3 échantillons' }, { key: 'own', text: '2 in your projects' }]);
   });
 
   it('adds the number of yours beside the total when logged in', () => {

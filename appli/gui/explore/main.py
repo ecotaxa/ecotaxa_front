@@ -198,7 +198,9 @@ def _intersect_bounds(
 
 
 # up to this number of samples on the map, every sample is a point, else they are grouped
-MAP_MAX_SAMPLES = 2000
+MAP_MAX_SAMPLES = 2
+# number of decimals of the positions: the grouping cells are never finer than 10^-4 degree
+MAP_PRECISION = 4
 # the samples of a clicked group, one by one: up to the back-end limit
 MAP_MAX_SINGLE = 20000
 # largest grouping cell accepted by the back-end, in degrees
@@ -260,6 +262,7 @@ def gui_explore_map_samples():
         "east": box.get("E"),
         # single: the samples of a clicked group, one by one
         "max_samples": MAP_MAX_SINGLE if gvg("single") else MAP_MAX_SAMPLES,
+        "precision": MAP_PRECISION,
     }
     cell_size = _cell_size(gvg("cell_size"))
     if cell_size is not None:

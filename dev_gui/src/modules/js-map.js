@@ -21,22 +21,22 @@ const BATHY_URL = '/static/map/bathymetry.json';
 const MAX_DEPTH = 10000;
 // default colors, the map ones are the --map-* css variables of the map element
 const COLORS = {
-  ocean: '#dbeafe',
-  'ocean-deep': '#3b82f6',
-  land: '#e7e5e4',
-  border: '#a8a29e',
+  ocean: '#eff6ff',
+  'ocean-deep': '#bfdbfe',
+  land: '#ffffff',
+  border: '#b8adab',
   graticule: 'rgba(87,83,78,0.35)',
-  // colors of the theme: mainblue for the samples, done for the selection
-  // opaque: a translucent color turns muddy over the blue sea
-  // by point_step: a single sample mainblue-700, grouped ones mainblue-900
-  'shade-0': '#244d7c',
-  'shade-1': '#10203b',
+  // colors of the theme: secondblue for the samples, done for the selection
+  // samples at 85% opacity: the overlapping ones and the map show through a little
+  // by point_step: single and grouped samples secondblue-500, apart from the danger red of the user's samples
+  'shade-0': 'rgba(37,138,139,0.85)',
+  'shade-1': 'rgba(37,138,139,0.85)',
   'sample-stroke': '#ffffff',
   selected: '#1ffb53',
-  // logged in, the samples of the user's projects: secondblue-400, apart from the navy ones
-  'sample-own': '#34a7ad',
-  // the ring of the grouped samples with some of the user's: secondblue-300, lighter
-  'sample-own-ring': '#6ec8cf',
+  // logged in, the samples of the user's projects: danger-400, opposite the teal ones
+  'sample-own': '#e47966',
+  // the ring of the grouped samples with some of the user's: danger-300, lighter
+  'sample-own-ring': '#eba894',
   // the lines from the place of piled samples to their spread points
   'sample-leg': 'rgba(68,64,60,0.6)'
 };
@@ -72,6 +72,9 @@ const POLAR = {
     visible: (lat) => lat <= -40
   }
 };
+// focus on the filtered samples: deepest zoom for several places, the deepest grouping step, where the positions
+// to 4 decimals are seen apart (STEP_MAX, below); for a single place
+const FOCUS_ZOOM_SINGLE = 7;
 // beyond this latitude, the filtered zone is shown in the polar view of its hemisphere
 const POLAR_FOCUS = 60;
 const BOX = ['MapN', 'MapS', 'MapW', 'MapE'];
@@ -105,19 +108,24 @@ function focus_target(entries, lonlats) {
   };
 }
 // samples grouped by the back-end in cells of CELL_BASE / 2^step degrees, step the integer zoom of the view:
-// about 60px on screen at every step, finer at each zoom step. When few samples are in the zone,
+// about 30px on screen at every step, finer at each zoom step. When few samples are in the zone,
 // the back-end returns them one by one.
-const CELL_BASE = 90;
+const CELL_BASE = 45;
+// the back-end gives the positions to 4 decimals (precision), its cells are never finer than 10^-4 degree:
+// from this zoom step on, about 30px for 0.0001°, the grouping doesn't change any more
+const CELL_MIN = 1e-4;
+const STEP_MAX = Math.ceil(Math.log2(CELL_BASE / CELL_MIN));
+const FOCUS_ZOOM_MAX = STEP_MAX;
 // the fetched zone is the view enlarged by this ratio on each side, panning a bit doesn't fetch again
 const ZONE_MARGIN = 0.25;
 
 function zoom_step(zoom) {
-  return Math.max(0, Math.floor(zoom || 0));
+  return Math.min(STEP_MAX, Math.max(0, Math.floor(zoom || 0)));
 }
 
 // grouping cell size of a zoom step, in degrees
 function cell_size(step) {
-  return CELL_BASE / 2 ** step;
+  return Math.max(CELL_MIN, CELL_BASE / 2 ** step);
 }
 
 function wrap_lon(lon) {
@@ -234,27 +242,6 @@ function group_cell(lonlat, cell) {
     W: Math.max(-180, west),
     E: Math.min(180, west + cell)
   };
-}
-
-// a click on grouped samples zooms on their cell
-// the clicked coordinate tells which copy of the repeated world is displayed
-function zoom_group(ol, map, feature, clicked) {
-  const zone = group_cell(feature.get('lonlat'), feature.get('cell'));
-  const view = map.getView();
-  const projection = view.getProjection();
-  const mercator = projection.getCode() === 'EPSG:3857';
-  const max_lat = mercator ? 85 : 90;
-  const box = [zone.W, Math.max(zone.S, -max_lat), zone.E, Math.min(zone.N, max_lat)];
-  const extent = ol.proj.transformExtent(box, 'EPSG:4326', projection, 8);
-  if (mercator) {
-    const width = ol.extent.getWidth(projection.getExtent());
-    const shift = Math.round((clicked[0] - feature.getGeometry().getCoordinates()[0]) / width) * width;
-    extent[0] += shift;
-    extent[2] += shift;
-  }
-  view.fit(extent, {
-    duration: 300
-  });
 }
 
 const loadings = {};
@@ -648,7 +635,8 @@ async function JsMap(item) {
   const sample_sources = [samples, selection.source].filter(Boolean);
   spread = spread_piles(ol, map, sample_sources, (feature) => (selected_ids.has(feature.get('sampleid')) && selection.style ?
     selection.style(feature) : sample_style(feature)), colors['sample-leg']);
-  hover_count(ol, map, sample_sources.concat([spread.source]), item, spread);
+  hover_count(ol, map, sample_sources.concat([spread.source]), item, spread, (feature) =>
+    Boolean(selection.source && selection.source.hasFeature(feature)) || selected_ids.has(feature.get('sampleid')));
   map_legend(ol, item, colors, Boolean(item.dataset.projects));
   // name of the displayed view, the samples are placed for it
   const view = {
@@ -672,7 +660,7 @@ async function JsMap(item) {
       own: sam.own || 0,
       // the name of a single sample, shown on hover
       name: sam.name || null,
-      // grouping cell size, a click on grouped samples zooms on their cell
+      // grouping cell size, a click on grouped samples selects the samples of their cell
       cell: cell
     });
     place_sample(ol, feature, view.name);
@@ -683,7 +671,7 @@ async function JsMap(item) {
   async function zone_samples(zone, cell_of_zone) {
     const query = new URLSearchParams(fetched ? fetched.params : '');
     Object.entries(zone).forEach(([side, value]) => query.set('View' + side, value));
-    const cell = cell_of_zone / 16;
+    const cell = Math.max(CELL_MIN, cell_of_zone / 16);
     query.set('cell_size', cell);
     query.set('single', '1');
     try {
@@ -852,10 +840,12 @@ async function JsMap(item) {
     const polar = POLAR[view.name];
     // mercator stops before the poles
     const coords = target.points.map(([lon, lat]) => (polar ? ol.proj.fromLonLat([lon, lat], polar.code) : ol.proj.fromLonLat([lon, Math.max(-85, Math.min(85, lat))])));
-    map.getView().fit(ol.extent.boundingExtent(coords), {
+    const extent = ol.extent.boundingExtent(coords);
+    map.getView().fit(extent, {
       padding: [40, 40, 40, 40],
-      // a single sample is not zoomed in to the street
-      maxZoom: 7,
+      // samples close together are zoomed in until a few hundredths of a degree apart are seen apart;
+      // a single place is not zoomed in to the street
+      maxZoom: ol.extent.getWidth(extent) === 0 && ol.extent.getHeight(extent) === 0 ? FOCUS_ZOOM_SINGLE : FOCUS_ZOOM_MAX,
       duration: 300
     });
   }
@@ -1076,9 +1066,10 @@ function selection_params(points) {
   };
 }
 
-// radius of a point: the base one for a sample, growing with the number of grouped samples
+// radius of a point: the base one for a sample, growing with the number of grouped samples,
+// still apart between hundreds and thousands, up to about 14000 samples
 function point_radius(base, nb) {
-  return base + Math.min(10, Math.log2(nb || 1));
+  return base + Math.min(22, 1.6 * Math.log2(nb || 1));
 }
 
 // lowest number of samples of each shade step of the points: a single sample, grouped ones
@@ -1141,10 +1132,9 @@ function popover(ol, map, item) {
       popup.classList.add('hidden');
       return;
     }
-    // grouped samples: zoom on them, the hover tooltip gives their number
+    // grouped samples: no zoom, the hover tooltip gives their number
     if (feature.get('nb') > 1) {
       popup.classList.add('hidden');
-      zoom_group(ol, map, feature, evt.coordinate);
       return;
     }
     // the event position handles the cyclic world better than the feature one
@@ -1239,13 +1229,13 @@ function own_texts(item) {
 }
 
 // the parts of the tooltip of a point: the name of a single sample when known, else its number of samples ('all') or,
-// logged in for grouped samples some of them in the user's projects, the public ones ('open') and those of the user's
-// projects ('own'), the empty part left out
+// logged in for grouped samples some of them in the user's projects, the number of the others ('open') as 'n samples',
+// public or open, and those of the user's projects ('own'), the empty part left out
 function point_parts(item, nb, own = 0, name = null) {
   const texts = own_texts(item);
-  // a single sample shows its name when known, on the background of the user's samples when one of them
+  // a single sample shows its name when known, on the color of its point: the user's samples or the public ones
   if (nb === 1 && name) return [{
-    key: texts && own ? 'own' : 'all',
+    key: texts && own ? 'own' : 'name',
     text: name
   }];
   if (!texts || !own || nb === 1) return [{
@@ -1255,7 +1245,7 @@ function point_parts(item, nb, own = 0, name = null) {
   return [{
     key: 'open',
     nb: nb - own,
-    text: (nb - own) + ' ' + (texts.open || 'public')
+    text: count_label(item, nb - own)
   }, {
     key: 'own',
     nb: own,
@@ -1426,8 +1416,9 @@ function spread_piles(ol, map, sources, style_of, leg_color) {
 
 // the top point under the mouse, in a tooltip: the name of a single sample, the number of grouped ones
 // sources: the displayed samples and the selected ones; spread: the piled samples spread under the mouse, then only
-// the spread one under the mouse has a tooltip, not the whole pile
-function hover_count(ol, map, sources, item, spread = null) {
+// the spread one under the mouse has a tooltip, not the whole pile; is_selected: the tooltip of a selected point
+// takes the selection color (style.css)
+function hover_count(ol, map, sources, item, spread = null, is_selected = () => false) {
   const tip = document.createElement('div');
   tip.className = 'map-tip hidden bg-white text-stone-800 text-xs px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap';
   const overlay = new ol.Overlay({
@@ -1458,6 +1449,7 @@ function hover_count(ol, map, sources, item, spread = null) {
       return span;
     }));
     tip.classList.toggle('map-tip-split', parts[0].key !== 'all');
+    tip.classList.toggle('map-tip-selected', is_selected(feature));
     overlay.setPosition(evt.coordinate);
     tip.classList.remove('hidden');
     map.getTargetElement().style.cursor = 'pointer';
@@ -1564,10 +1556,9 @@ function select_samples(ol, map, samples, item, color, expand = async () => null
       // the selected samples hide their points: shift+click on them removes them
       layerFilter: (layer) => layer.getSource() === samples || layer.getSource() === selected || layer.get('spread')
     });
-    // the top point is grouped samples: zoom on their cell, and select them one by one
+    // the top point is grouped samples: select them one by one, without zooming
     if (features.length && features[0].get('nb') > 1) {
       const group = features[0];
-      zoom_group(ol, map, group, evt.coordinate);
       const toggle = evt.originalEvent.shiftKey;
       expand(group).then(members => (members && members.length ? show(members, toggle, group_cell(group.get('lonlat'), group.get('cell'))) : show([group], toggle)));
       return;

@@ -86,7 +86,9 @@ def test_lat_lon_box(user_client, backend, args, box):
     assert get_ids(user_client, projid="1", **args) == [1]
     req = sent(points)
     assert (req["north"], req["south"], req["west"], req["east"]) == box
-    assert req["max_samples"] == 2000
+    # grouped beyond 2 samples, positions to 4 decimals
+    assert req["max_samples"] == 2
+    assert req["precision"] == 4
 
 
 @pytest.mark.parametrize(
@@ -112,7 +114,8 @@ def test_cell_size(user_client, backend, value, expected):
     get_ids(user_client, projid="1", cell_size=value)
     # none: the back-end default
     assert sent(points).get("cell_size") == expected
-    assert "precision" not in sent(points)
+    # with the precision of the positions, whatever the cell
+    assert sent(points)["precision"] == 4
 
 
 def test_points_keep_counts_and_projects(user_client, backend):
@@ -259,7 +262,7 @@ def test_samples_of_a_group_one_by_one(user_client, backend):
     assert req["max_samples"] == 20000
     assert (req["north"], req["south"], req["west"], req["east"]) == (45, 33.75, 0, 11.25)
     get_ids(user_client, projid="1")
-    assert sent(points)["max_samples"] == 2000
+    assert sent(points)["max_samples"] == 2
 
 
 def test_project_lists_are_kept_a_short_time(app, user_client, backend, monkeypatch):
