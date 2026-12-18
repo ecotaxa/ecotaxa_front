@@ -415,6 +415,23 @@ def gui_help_nologin():
     return render_template("v2/help/_help_user_profile.html")
 
 
+# help chapters readable without login, for the pages open to anonymous users
+PUBLIC_HELPS = {"_help_explore"}
+
+
+@app.route("/gui/help/public/<filename>")
+def gui_help_public(filename):
+    partial = is_partial_request()
+    if filename not in PUBLIC_HELPS:
+        return render_template(
+            "/v2/help/index.html", notfound=filename, partial=partial
+        )
+    title = gvg("title", "")
+    return render_template(
+        "/v2/help/" + filename + ".html", partial=partial, title=title, args={}
+    )
+
+
 @app.route("/gui/help/<path:filename>")
 @login_required
 def gui_help(filename):

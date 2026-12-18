@@ -88,3 +88,21 @@ def test_public_pages(anon_client, url):
 
 def test_help_register(anon_client):
     assert anon_client.get("/gui/help/register").status_code == 200
+
+
+def test_help_public(anon_client):
+    # the explore chapter, without login, with its geographic precision paragraph
+    rsp = anon_client.get("/gui/help/public/_help_explore", query_string={"partial": "true"})
+    assert rsp.status_code == 200
+    assert b"help_explore_geographic_precision" in rsp.data
+    # only the listed chapters: the others need a login
+    rsp = anon_client.get("/gui/help/public/_help_projectsettings", query_string={"partial": "true"})
+    assert rsp.status_code == 200
+    assert b"help_proj_create" not in rsp.data
+    assert b"Not available" in rsp.data
+
+
+def test_explore_has_help(anon_client, backend):
+    rsp = anon_client.get("/gui/explore/")
+    assert rsp.status_code == 200
+    assert b"data-file=public/_help_explore" in rsp.data

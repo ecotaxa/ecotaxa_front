@@ -1,7 +1,10 @@
 {% extends "./v2/layout.html" %}
+{% from "./v2/macros/macros.html" import modal with context %}
 {% block body %}
 {# Full width map of the samples, the selected samples are displayed below #}
 <div class="px-4">
+  {% set data = {'file':'public/_help_explore'} %}
+  {{ modal(id='help-explore',modal_title=_('How to explore the samples'), type='modal-help',position='modal-aside modal-right ',summary_pos={'float':'right','clear':'right'},data = data) }}
   <div class="flex flex-wrap items-baseline gap-4 mt-4">
     <h2 class="h2">{{ _('Explore') }}</h2>
     <span class="text-sm text-stone-500">{{ _('Click on a sample to display its taxonomy statistics. Shift+click or Ctrl+drag (Cmd+drag on Mac) to select several samples and list their projects.') }}</span>

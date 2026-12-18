@@ -199,8 +199,10 @@ def _intersect_bounds(
 
 # up to this number of samples on the map, every sample is a point, else they are grouped
 MAP_MAX_SAMPLES = 2
-# number of decimals of the positions: the grouping cells are never finer than 10^-4 degree
-MAP_PRECISION = 4
+# bounds of the precision of the positions accepted by the back-end, in degrees: the grouping cells are never
+# finer than it
+MIN_GEO_PRECISION = 0.001
+MAX_GEO_PRECISION = 10.0
 # the samples of a clicked group, one by one: up to the back-end limit
 MAP_MAX_SINGLE = 20000
 # largest grouping cell accepted by the back-end, in degrees
@@ -216,6 +218,17 @@ def _cell_size(value: str) -> Optional[float]:
     if not math.isfinite(size) or size <= 0:
         return None
     return min(size, MAX_CELL_SIZE)
+
+
+def _geo_precision(value: str) -> Optional[float]:
+    """The asked precision of the positions in degrees, from the zoom of the map, None for the back-end default."""
+    try:
+        precision = float(value)
+    except ValueError:
+        return None
+    if not math.isfinite(precision):
+        return None
+    return min(max(precision, MIN_GEO_PRECISION), MAX_GEO_PRECISION)
 
 
 @app.route("/gui/explore/map/samples/")
@@ -262,11 +275,15 @@ def gui_explore_map_samples():
         "east": box.get("E"),
         # single: the samples of a clicked group, one by one
         "max_samples": MAP_MAX_SINGLE if gvg("single") else MAP_MAX_SAMPLES,
-        "precision": MAP_PRECISION,
+        # the samples at the same position are one point, with some of them drawn at random to spread it
+        "group": True,
     }
     cell_size = _cell_size(gvg("cell_size"))
     if cell_size is not None:
         req["cell_size"] = cell_size
+    geo_precision = _geo_precision(gvg("geographic_precision"))
+    if geo_precision is not None:
+        req["geographic_precision"] = geo_precision
     own_ids = [p for p in projids if p in own]
     if own_ids:
         req["own_project_ids"] = "+".join([str(p) for p in own_ids])
@@ -277,20 +294,26 @@ def gui_explore_map_samples():
         except ApiException as ae:
             app.logger.error("Explore map samples error: %s", ae.status)
             return Response("[]", mimetype="application/json")
-    points = [
-        {
-            "id": pt.sample_id,
-            "lat": pt.lat,
-            "long": pt.lon,
-            "nb": pt.nb_samples,
-            "own": pt.nb_own or 0,
-            "projids": pt.project_ids,
-            # the name of a single sample, shown on hover
-            "name": pt.orig_id,
-        }
-        for pt in map_points
-    ]
-    return Response(json.dumps(points), mimetype="application/json")
+    return Response(json.dumps([_map_point(pt) for pt in map_points]), mimetype="application/json")
+
+
+def _map_point(pt: SampleMapPointModel) -> Dict[str, Any]:
+    """A point of the map as the JS reads it."""
+    point = {
+        "id": pt.sample_id,
+        "lat": pt.lat,
+        "long": pt.lon,
+        "nb": pt.nb_samples,
+        "own": pt.nb_own or 0,
+        "projids": pt.project_ids,
+        # the name of a single sample, shown on hover
+        "name": pt.orig_id,
+    }
+    # samples at the same position: some of them drawn at random, spread by a click
+    drawn = getattr(pt, "random_samples", None)
+    if drawn:
+        point["drawn"] = [_map_point(a_pt) for a_pt in drawn]
+    return point
 
 
 def vignette_size(

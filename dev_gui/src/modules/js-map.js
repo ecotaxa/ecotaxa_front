@@ -73,7 +73,7 @@ const POLAR = {
   }
 };
 // focus on the filtered samples: deepest zoom for several places, the deepest grouping step, where the positions
-// to 4 decimals are seen apart (STEP_MAX, below); for a single place
+// rounded to 0.001 degree are seen apart (STEP_MAX, below); for a single place
 const FOCUS_ZOOM_SINGLE = 7;
 // beyond this latitude, the filtered zone is shown in the polar view of its hemisphere
 const POLAR_FOCUS = 60;
@@ -111,9 +111,12 @@ function focus_target(entries, lonlats) {
 // about 30px on screen at every step, finer at each zoom step. When few samples are in the zone,
 // the back-end returns them one by one.
 const CELL_BASE = 45;
-// the back-end gives the positions to 4 decimals (precision), its cells are never finer than 10^-4 degree:
-// from this zoom step on, about 30px for 0.0001°, the grouping doesn't change any more
-const CELL_MIN = 1e-4;
+// the back-end rounds the positions to geographic_precision degrees, at least 0.001, its cells are never
+// finer than it: from this zoom step on, about 30px for 0.001°, the grouping doesn't change any more
+const CELL_MIN = 1e-3;
+// bounds of geographic_precision accepted by the back-end, in degrees
+const PRECISION_MIN = 1e-3;
+const PRECISION_MAX = 10;
 const STEP_MAX = Math.ceil(Math.log2(CELL_BASE / CELL_MIN));
 const FOCUS_ZOOM_MAX = STEP_MAX;
 // the fetched zone is the view enlarged by this ratio on each side, panning a bit doesn't fetch again
@@ -126,6 +129,13 @@ function zoom_step(zoom) {
 // grouping cell size of a zoom step, in degrees
 function cell_size(step) {
   return Math.max(CELL_MIN, CELL_BASE / 2 ** step);
+}
+
+// precision of the positions asked to the back-end for a grouping cell size (about 30px): a power of 10 degrees
+// not coarser than a pixel, the answer stays short at low zoom
+function geo_precision(cell) {
+  const pixel = 10 ** Math.floor(Math.log10(cell / 32));
+  return Math.min(PRECISION_MAX, Math.max(PRECISION_MIN, pixel));
 }
 
 function wrap_lon(lon) {
@@ -544,10 +554,10 @@ async function JsMap(item) {
   let samples_layer = null;
   // the lon/lat zones of the selected boxes and groups
   let selected_zones = [];
-  // the ids of the selected samples: their single points are drawn by the selection only
+  // the keys of the selected points (point_key): their single points are drawn by the selection only
   let selected_ids = new Set();
   // the style of the displayed points
-  const sample_style = own_style(ol, sized_style(ol, 3.5, point_shades(colors), colors['sample-stroke'], 0.75), 3.5,
+  const sample_style = own_style(ol, sized_style(ol, POINT_BASE, point_shades(colors), colors['sample-stroke'], 0.75), POINT_BASE,
     colors['sample-own'], colors['sample-stroke'], 0.75, colors['sample-own-ring']);
   // the samples piled at the same place, spread around it under the mouse
   let spread = null;
@@ -620,6 +630,16 @@ async function JsMap(item) {
     refresh: () => {},
     clear: () => {}
   };
+  // the piles spread by a click, made below: what the clicks ask it
+  const spread_api = {
+    inside: (pixel) => Boolean(spread) && spread.inside(pixel),
+    pick: (pixel) => spread.pick(pixel),
+    open_at: (pixel) => Boolean(spread) && spread.open_at(pixel),
+    // a point of samples at the same position, with samples drawn by the back-end: false if it has none
+    open_pile: (feature) => Boolean(spread) && Boolean(feature.get('drawn')) &&
+      spread.open_pile(feature, feature.get('drawn').map(sam => make_feature(sam, feature.get('cell')))),
+    close: () => spread && spread.close()
+  };
   // a click on grouped samples, or a box, selects the samples one by one
   if (item.dataset.projects) selection = select_samples(ol, map, samples, item, colors.selected, (feature) => group_samples(feature), (extent) => box_samples(extent), {
     of_box: (extent) => extent_zone(ol, extent, view.name),
@@ -630,13 +650,16 @@ async function JsMap(item) {
       // the spread samples take the selection colors
       if (spread) spread.source.changed();
     }
-  }, colors['sample-own']);
-  else popover(ol, map, item);
+  }, colors['sample-own'], spread_api);
+  else popover(ol, map, item, spread_api);
   const sample_sources = [samples, selection.source].filter(Boolean);
-  spread = spread_piles(ol, map, sample_sources, (feature) => (selected_ids.has(feature.get('sampleid')) && selection.style ?
+  // a spread point is selected as its sample, or as the selected point of its pile
+  const spread_selected = (feature) => selected_ids.has(point_key(feature.get('sampleid'), feature.get('nb'))) ||
+    (feature.get('pile_of') !== undefined && selected_ids.has(point_key(feature.get('pile_of'), 2)));
+  spread = spread_piles(ol, map, sample_sources, (feature) => (selection.style && spread_selected(feature) ?
     selection.style(feature) : sample_style(feature)), colors['sample-leg']);
   hover_count(ol, map, sample_sources.concat([spread.source]), item, spread, (feature) =>
-    Boolean(selection.source && selection.source.hasFeature(feature)) || selected_ids.has(feature.get('sampleid')));
+    Boolean(selection.source && selection.source.hasFeature(feature)) || spread_selected(feature));
   map_legend(ol, item, colors, Boolean(item.dataset.projects));
   // name of the displayed view, the samples are placed for it
   const view = {
@@ -661,7 +684,9 @@ async function JsMap(item) {
       // the name of a single sample, shown on hover
       name: sam.name || null,
       // grouping cell size, a click on grouped samples selects the samples of their cell
-      cell: cell
+      cell: cell,
+      // samples at the same position: some of them drawn at random by the back-end, spread by a click
+      drawn: sam.drawn || null
     });
     place_sample(ol, feature, view.name);
     return feature;
@@ -673,6 +698,7 @@ async function JsMap(item) {
     Object.entries(zone).forEach(([side, value]) => query.set('View' + side, value));
     const cell = Math.max(CELL_MIN, cell_of_zone / 16);
     query.set('cell_size', cell);
+    query.set('geographic_precision', geo_precision(cell));
     query.set('single', '1');
     try {
       const response = await fetch(item.dataset.samples + '?' + query.toString(), fetchSettings());
@@ -712,6 +738,7 @@ async function JsMap(item) {
     const query = new URLSearchParams(params);
     Object.entries(zone).forEach(([side, value]) => query.set('View' + side, value.toFixed(4)));
     query.set('cell_size', cell);
+    query.set('geographic_precision', geo_precision(cell));
     const request = {
       zone: zone,
       single: false
@@ -1068,6 +1095,9 @@ function selection_params(points) {
 
 // radius of a point: the base one for a sample, growing with the number of grouped samples,
 // still apart between hundreds and thousands, up to about 14000 samples
+// radius in pixels of the point of a single sample, grouped ones are bigger
+const POINT_BASE = 3.5;
+
 function point_radius(base, nb) {
   return base + Math.min(22, 1.6 * Math.log2(nb || 1));
 }
@@ -1114,7 +1144,8 @@ function sized_style(ol, base, fill, stroke, width) {
 }
 
 // sample information on click
-function popover(ol, map, item) {
+// spread: the piles spread by a click, the click on a pile spreads it, a spread point shows its sample
+function popover(ol, map, item, spread = null) {
   const popup = document.createElement('div');
   popup.className = 'hidden bg-white text-stone-800 text-xs p-2 rounded shadow-lg whitespace-nowrap';
   const overlay = new ol.Overlay({
@@ -1126,8 +1157,28 @@ function popover(ol, map, item) {
   map.addOverlay(overlay);
   // a single click only: a double click zooms in
   map.on('singleclick', async (evt) => {
-    // a sample point, a spread one for its sample
-    const feature = map.forEachFeatureAtPixel(evt.pixel, (f) => (f.get('sampleid') !== undefined ? f.get('origin') || f : undefined));
+    let feature;
+    if (spread && spread.inside(evt.pixel)) {
+      // a spread point for its sample, the whole pile at its place: nothing
+      const picked = spread.pick(evt.pixel);
+      feature = picked && !picked.get('members') ? picked.get('origin') : undefined;
+      if (!picked) spread.close();
+    } else {
+      if (spread) {
+        spread.close();
+        if (spread.open_at(evt.pixel)) {
+          popup.classList.add('hidden');
+          return;
+        }
+      }
+      // a sample point
+      feature = map.forEachFeatureAtPixel(evt.pixel, (f) => (f.get('sampleid') !== undefined ? f : undefined));
+      // a point of samples at the same position: spread
+      if (feature && spread && spread.open_pile(feature)) {
+        popup.classList.add('hidden');
+        return;
+      }
+    }
     if (!feature) {
       popup.classList.add('hidden');
       return;
@@ -1190,7 +1241,7 @@ function map_legend(ol, item, colors, with_selection) {
     line.className = 'flex items-center gap-1';
     const dots = (entry.dots || [entry.nb]).map(nb => {
       const dot = document.createElement('span');
-      const radius = entry.key === 'selected' ? 5 : point_radius(3.5, nb);
+      const radius = entry.key === 'selected' ? 5 : point_radius(POINT_BASE, nb);
       const fill = entry.key === 'selected' ? colors.selected : (entry.key === 'own' ? colors['sample-own'] : point_shades(colors)[point_step(nb)]);
       dot.className = 'inline-block rounded-full shrink-0';
       // the dots of the map, at their size, centered in a fixed width
@@ -1321,10 +1372,41 @@ function own_on_top(a, b) {
   return (a.get('own') ? 1 : 0) - (b.get('own') ? 1 : 0);
 }
 
+// at most this number of piled samples are spread, the others stay at their place, as one point of grouped samples
+// whose click selects the whole pile: beyond, the spiral would fill the map and its samples couldn't be told apart
+const SPREAD_MAX = 40;
+
+// k items drawn at random among the given ones, and the others: [drawn, others], in their order when all are drawn
+function pick_random(items, k, random = Math.random) {
+  if (items.length <= k) return [items.slice(), []];
+  const copy = items.slice();
+  // partial Fisher-Yates: the first k places get a random item each
+  for (let i = 0; i < k; i++) {
+    const j = i + Math.floor(random() * (copy.length - i));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return [copy.slice(0, k), copy.slice(k)];
+}
+
+// duration in ms of the spreading of a pile, its points going out from their place
+const SPREAD_DURATION = 220;
+
+// progress of the spreading at time t (0 to 1): fast at first, slow at the end
+function spread_ease(t) {
+  return 1 - (1 - t) ** 3;
+}
+
+// the key of a point in the selection: the sample id of a single sample, 'g' and the lowest sample id for grouped
+// samples, which are not that sample alone
+function point_key(sampleid, nb) {
+  return (nb || 1) > 1 ? 'g' + sampleid : sampleid;
+}
+
 // the offsets in pixels of n samples piled at one place, spread around it: a circle, a spiral when many
-// the selected points are 5px wide: about 13px apart
-function spread_offsets(n) {
-  if (n <= 8) {
+// the selected points are 5px wide: about 13px apart; hole: radius left free around the place, for the point of the
+// samples not spread
+function spread_offsets(n, hole = 0) {
+  if (n <= 8 && !hole) {
     const radius = Math.max(16, 13 * n / (2 * Math.PI));
     return Array.from({ length: n }, (_, i) => {
       const angle = -Math.PI / 2 + 2 * Math.PI * i / n;
@@ -1333,10 +1415,24 @@ function spread_offsets(n) {
   }
   // golden angle: the points stay apart however many
   return Array.from({ length: n }, (_, i) => {
-    const radius = 7.5 * Math.sqrt(i + 5);
+    const radius = 9 * Math.sqrt(i + 5) + hole;
     const angle = -Math.PI / 2 + i * 2.39996;
     return [radius * Math.cos(angle), radius * Math.sin(angle)];
   });
+}
+
+// the target nearest to the pixel, null if none is within its reach: targets, {pixel, reach} each
+function nearest_target(targets, pixel) {
+  let best = null;
+  let best_dist = Infinity;
+  targets.forEach(t => {
+    const dist = Math.hypot(t.pixel[0] - pixel[0], t.pixel[1] - pixel[1]);
+    if (dist <= t.reach && dist < best_dist) {
+      best = t;
+      best_dist = dist;
+    }
+  });
+  return best;
 }
 
 // several points at the same place on screen, within tolerance pixels of the first one
@@ -1344,13 +1440,15 @@ function piled_at(pixels, tolerance = 2) {
   return pixels.length > 1 && pixels.every(px => Math.hypot(px[0] - pixels[0][0], px[1] - pixels[0][1]) <= tolerance);
 }
 
-// the single samples piled at the same place are spread around it under the mouse, with a line to their place,
-// until the mouse goes away. A spread point has the properties of its sample, origin is its feature
+// the single samples piled at the same place are spread around it by a click on them, with a line to their place,
+// until a click elsewhere or a move of the map. A spread point has the properties of its sample, origin is its
+// feature. Beyond SPREAD_MAX, SPREAD_MAX ones drawn at random are spread, the others stay at the place as one point
+// of grouped samples. A click at the place selects the whole pile (members)
 // sources: where the piled samples are; style_of: the style of a spread sample; leg_color: the lines
 function spread_piles(ol, map, sources, style_of, leg_color) {
   const legs = new ol.source.Vector();
   const points = new ol.source.Vector();
-  map.addLayer(new ol.layer.Vector({
+  const legs_layer = new ol.layer.Vector({
     source: legs,
     style: new ol.style.Style({
       stroke: new ol.style.Stroke({
@@ -1358,58 +1456,182 @@ function spread_piles(ol, map, sources, style_of, leg_color) {
         width: 1
       })
     })
-  }));
-  map.addLayer(new ol.layer.Vector({
+  });
+  map.addLayer(legs_layer);
+  // the spread point under the mouse is ringed
+  let hovered = null;
+  const ring = new ol.style.Style({
+    image: new ol.style.Circle({
+      radius: 8,
+      stroke: new ol.style.Stroke({
+        color: leg_color,
+        width: 2
+      })
+    })
+  });
+  const layer = new ol.layer.Vector({
     source: points,
-    style: (feature) => style_of(feature),
+    style: (feature) => (feature === hovered && !feature.get('members') ? [].concat(style_of(feature), ring) : style_of(feature)),
     spread: true
-  }));
-  // the spread pile: its place on screen and how far the mouse can go before it closes
+  });
+  map.addLayer(layer);
+  function hover(feature) {
+    if (feature === hovered) return;
+    hovered = feature;
+    layer.changed();
+  }
+  // the spread pile: its place on screen, its extent and what a click picks
   let pile = null;
+  // the running opening: the points go out from the place with their legs, fading in
+  let opening = null;
+  function stop_opening() {
+    if (opening) cancelAnimationFrame(opening);
+    opening = null;
+    layer.setOpacity(1);
+    legs_layer.setOpacity(1);
+  }
   function close() {
     if (!pile) return;
+    stop_opening();
     pile = null;
+    hovered = null;
     legs.clear();
     points.clear();
   }
-  map.on('pointermove', (evt) => {
-    if (evt.dragging) return close();
-    if (pile) {
-      if (Math.hypot(evt.pixel[0] - pile.center[0], evt.pixel[1] - pile.center[1]) <= pile.reach) return;
-      close();
-    }
-    // the single samples under the mouse, top one first: a selected one over its displayed point
+  // moves: [point, leg, offset in pixels] each, from the center of the pile to their offset
+  function open_smoothly(center, place, moves) {
+    stop_opening();
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / SPREAD_DURATION);
+      const k = spread_ease(t);
+      moves.forEach(([point, leg, offset]) => {
+        const at = map.getCoordinateFromPixel([center[0] + offset[0] * k, center[1] + offset[1] * k]);
+        point.getGeometry().setCoordinates(at);
+        leg.getGeometry().setCoordinates([place, at]);
+      });
+      layer.setOpacity(0.3 + 0.7 * k);
+      legs_layer.setOpacity(k);
+      opening = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    layer.setOpacity(0.3);
+    legs_layer.setOpacity(0);
+    opening = requestAnimationFrame(step);
+  }
+  const inside = (pixel) => pile !== null &&
+    Math.hypot(pixel[0] - pile.center[0], pixel[1] - pile.center[1]) <= pile.reach;
+  // spreads the single samples piled under the pixel, false if there is no pile there
+  function open_at(pixel) {
+    close();
+    // the single samples under the pixel, top one first: a selected one over its displayed point
     const piled = new Map();
-    map.forEachFeatureAtPixel(evt.pixel, (f) => {
+    map.forEachFeatureAtPixel(pixel, (f) => {
       if ((f.get('nb') || 1) === 1 && f.getGeometry() && !piled.has(f.get('sampleid'))) piled.set(f.get('sampleid'), f);
     }, {
       layerFilter: (layer) => sources.includes(layer.getSource())
     });
     const features = Array.from(piled.values());
     const pixels = features.map(f => map.getPixelFromCoordinate(f.getGeometry().getCoordinates()));
-    if (!piled_at(pixels)) return;
-    const center = pixels[0];
-    const place = features[0].getGeometry().getCoordinates();
-    const offsets = spread_offsets(features.length);
-    features.forEach((f, i) => {
-      const at = map.getCoordinateFromPixel([center[0] + offsets[i][0], center[1] + offsets[i][1]]);
-      legs.addFeature(new ol.Feature(new ol.geom.LineString([place, at])));
+    if (!piled_at(pixels)) return false;
+    const [shown, rest] = pick_random(features, SPREAD_MAX);
+    // the whole pile, at its place: drawn when some samples are not spread, as their grouped samples
+    const projids = new Set();
+    rest.forEach(f => (f.get('projids') || []).forEach(p => projids.add(p)));
+    spread(shown, features[0], {
+      nb: rest.length || features.length,
+      own: (rest.length ? rest : features).reduce((sum, f) => sum + (f.get('own') || 0), 0),
+      projids: Array.from(projids).sort((a, b) => a - b),
+      members: features
+    }, rest.length > 0);
+    return true;
+  }
+  // spreads the samples drawn at random of a point of samples at the same position (pile), the others stay at its
+  // place; a click at the place selects the point
+  function open_pile(pile_point, drawn) {
+    close();
+    if (!drawn.length) return false;
+    const rest = Math.max(0, (pile_point.get('nb') || 1) - drawn.length);
+    const own = (pile_point.get('own') || 0) - drawn.reduce((sum, f) => sum + (f.get('own') || 0), 0);
+    spread(drawn, pile_point, {
+      nb: rest || pile_point.get('nb'),
+      own: Math.max(0, own),
+      projids: pile_point.get('projids'),
+      members: [pile_point]
+    }, rest > 0, pile_point.get('sampleid'));
+    return true;
+  }
+  // shown: the spread samples, around the place of at; whole: the properties of the whole pile, drawn at its
+  // place when some samples are not spread (with_rest); pile_of: the sample id of the point of the pile, its
+  // spread points are drawn selected while it is
+  function spread(shown, at, whole_props, with_rest, pile_of = undefined) {
+    const center = map.getPixelFromCoordinate(at.getGeometry().getCoordinates());
+    const place = at.getGeometry().getCoordinates();
+    const whole = new ol.Feature(Object.assign({
+      geometry: new ol.geom.Point(place),
+      lonlat: at.get('lonlat'),
+      pile_of: pile_of
+    }, whole_props));
+    let hole = 0;
+    if (with_rest) {
+      // first, so under the spread ones
+      points.addFeature(whole);
+      // the spiral starts out of it
+      hole = point_radius(POINT_BASE, whole_props.nb) + 2;
+    }
+    // what a click or the mouse picks: the nearest spread point, the whole pile at the place
+    const targets = [{
+      feature: whole,
+      pixel: center,
+      reach: hole || 10
+    }];
+    const offsets = spread_offsets(shown.length, hole);
+    // from the place, see open_smoothly
+    const moves = [];
+    shown.forEach((f, i) => {
+      const leg = new ol.Feature(new ol.geom.LineString([place, place]));
+      legs.addFeature(leg);
       const point = f.clone();
-      point.setGeometry(new ol.geom.Point(at));
+      point.setGeometry(new ol.geom.Point(place));
       point.set('origin', f);
+      point.set('pile_of', pile_of);
       points.addFeature(point);
+      moves.push([point, leg, offsets[i]]);
+      targets.push({
+        feature: point,
+        pixel: [center[0] + offsets[i][0], center[1] + offsets[i][1]],
+        reach: 10
+      });
     });
     pile = {
       center: center,
-      reach: Math.max(...offsets.map(o => Math.hypot(o[0], o[1]))) + 12
+      reach: Math.max(...offsets.map(o => Math.hypot(o[0], o[1]))) + 12,
+      targets: targets
     };
+    open_smoothly(center, place, moves);
+  }
+  // only the spread point under the mouse is followed, nothing is searched while no pile is spread
+  map.on('pointermove', (evt) => {
+    if (!pile || evt.dragging) return;
+    const target = inside(evt.pixel) ? nearest_target(pile.targets, evt.pixel) : null;
+    hover(target ? target.feature : null);
   });
   map.getViewport().addEventListener('mouseleave', close);
   map.on('movestart', close);
   return {
     source: points,
-    // a pile is spread under the mouse
+    // a pile is spread
     open: () => pile !== null,
+    // the pixel is over the spread pile
+    inside: inside,
+    // spreads the pile under the pixel, false if none
+    open_at: open_at,
+    // spreads the drawn samples of a point of samples at the same position, false if none
+    open_pile: open_pile,
+    // the spread point nearest to a pixel, the whole pile at its place, null if none or too far
+    pick: (pixel) => {
+      const target = pile ? nearest_target(pile.targets, pixel) : null;
+      return target ? target.feature : null;
+    },
     close: close
   };
 }
@@ -1434,9 +1656,8 @@ function hover_count(ol, map, sources, item, spread = null, is_selected = () => 
   }
   map.on('pointermove', (evt) => {
     if (evt.dragging) return hide();
-    // the top point, as drawn; a spread pile: only its spread points
-    const feature = map.forEachFeatureAtPixel(evt.pixel, (f, layer) =>
-      (spread && spread.open() && layer.getSource() !== spread.source ? undefined : f), {
+    // the top point, as drawn; a spread pile: the nearest spread point
+    const feature = spread && spread.inside(evt.pixel) ? spread.pick(evt.pixel) : map.forEachFeatureAtPixel(evt.pixel, (f) => f, {
       layerFilter: (layer) => sources.includes(layer.getSource())
     });
     if (!feature) return hide();
@@ -1466,7 +1687,7 @@ function hover_count(ol, map, sources, item, spread = null, is_selected = () => 
 // selected ones, are hidden
 // own_color: the outline of the selected samples of the user's projects, in place of the white one
 function select_samples(ol, map, samples, item, color, expand = async () => null, expand_box = async () => null,
-  zones = { of_box: () => ({}), hide: () => {} }, own_color = null) {
+  zones = { of_box: () => ({}), hide: () => {} }, own_color = null, spread = null) {
   const target = document.getElementById(item.dataset.target);
   const selected = new ol.source.Vector();
   const style = sized_style(ol, 5, color, '#ffffff', 1.5);
@@ -1498,9 +1719,10 @@ function select_samples(ol, map, samples, item, color, expand = async () => null
     if (zone) selected_zones = selected_zones.concat([zone]);
     if (!toggle) selection = new Map();
     features.forEach(f => {
-      const sampleid = f.get('sampleid');
-      if (toggle && selection.has(sampleid)) selection.delete(sampleid);
-      else selection.set(sampleid, f);
+      // a group and its lowest sample alone are apart
+      const key = point_key(f.get('sampleid'), f.get('nb'));
+      if (toggle && selection.has(key)) selection.delete(key);
+      else selection.set(key, f);
     });
     features = Array.from(selection.values());
     if (features.length === 0) selected_zones = [];
@@ -1547,20 +1769,43 @@ function select_samples(ol, map, samples, item, color, expand = async () => null
   // a single click only: a double click zooms in, it doesn't select
   map.on('singleclick', (evt) => {
     const features = [];
-    map.forEachFeatureAtPixel(evt.pixel, (f) => {
-      // a spread point stands for its sample at its place
-      features.push(f.get('origin') || f);
-      // a truthy return stops at the first feature
-      return item.dataset.clickone === 'true';
-    }, {
-      // the selected samples hide their points: shift+click on them removes them
-      layerFilter: (layer) => layer.getSource() === samples || layer.getSource() === selected || layer.get('spread')
-    });
+    if (spread && spread.inside(evt.pixel)) {
+      // a spread pile: the nearest spread point, the whole pile at its place; elsewhere in it, it closes
+      const picked = spread.pick(evt.pixel);
+      if (!picked) return spread.close();
+      features.push(picked.get('origin') || picked);
+    } else {
+      // a click elsewhere closes the spread pile; on a pile, spreads it without selecting
+      if (spread) {
+        spread.close();
+        if (spread.open_at(evt.pixel)) return;
+      }
+      map.forEachFeatureAtPixel(evt.pixel, (f) => {
+        // a spread point stands for its sample at its place
+        features.push(f.get('origin') || f);
+        // a truthy return stops at the first feature
+        return item.dataset.clickone === 'true';
+      }, {
+        // the selected samples hide their points: shift+click on them removes them
+        layerFilter: (layer) => layer.getSource() === samples || layer.getSource() === selected || layer.get('spread')
+      });
+    }
+    // a point of samples at the same position: spread, without selecting
+    if (features.length && !features[0].get('members') && spread && spread.open_pile(features[0])) return;
+    // the samples of a pile not spread: the whole pile
+    if (features.length && features[0].get('members')) {
+      show(features[0].get('members'), evt.originalEvent.shiftKey);
+      return;
+    }
     // the top point is grouped samples: select them one by one, without zooming
     if (features.length && features[0].get('nb') > 1) {
       const group = features[0];
       const toggle = evt.originalEvent.shiftKey;
-      expand(group).then(members => (members && members.length ? show(members, toggle, group_cell(group.get('lonlat'), group.get('cell'))) : show([group], toggle)));
+      expand(group).then(members => {
+        // all at the same position: spread
+        if (members && members.length === 1 && spread && spread.open_pile(members[0])) return;
+        return members && members.length ? show(members, toggle, group_cell(group.get('lonlat'), group.get('cell'))) : show([group], toggle);
+      });
       return;
     }
     show(features, evt.originalEvent.shiftKey);
@@ -1607,12 +1852,18 @@ export {
   legend_entries,
   zoom_step,
   cell_size,
+  geo_precision,
   zone_inside,
   in_zones,
   zone_points,
   group_cell,
   point_parts,
   spread_offsets,
+  point_key,
+  SPREAD_MAX,
+  pick_random,
+  nearest_target,
+  spread_ease,
   piled_at,
   own_on_top,
   own_count_text,

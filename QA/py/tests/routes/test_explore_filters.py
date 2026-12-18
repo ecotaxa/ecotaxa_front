@@ -14,7 +14,7 @@ from to_back.ecotaxa_cli_py.models import SampleMapPointModel
 URL = "/gui/explore/map/samples/"
 
 
-def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None, own=0, name=None):
+def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None, own=0, name=None, drawn=None):
     return model(
         SampleMapPointModel,
         sample_id=sampleid,
@@ -24,6 +24,7 @@ def sample(sampleid, projid=1, lat=10.0, lon=20.0, nb=1, projids=None, own=0, na
         nb_own=own,
         project_ids=projids if projids is not None else [projid],
         orig_id=name,
+        random_samples=drawn,
     )
 
 
@@ -86,9 +87,9 @@ def test_lat_lon_box(user_client, backend, args, box):
     assert get_ids(user_client, projid="1", **args) == [1]
     req = sent(points)
     assert (req["north"], req["south"], req["west"], req["east"]) == box
-    # grouped beyond 2 samples, positions to 4 decimals
+    # grouped beyond 2 samples, positions to the back-end default precision when not asked
     assert req["max_samples"] == 2
-    assert req["precision"] == 4
+    assert "geographic_precision" not in req
 
 
 @pytest.mark.parametrize(
@@ -114,8 +115,18 @@ def test_cell_size(user_client, backend, value, expected):
     get_ids(user_client, projid="1", cell_size=value)
     # none: the back-end default
     assert sent(points).get("cell_size") == expected
-    # with the precision of the positions, whatever the cell
-    assert sent(points)["precision"] == 4
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [("", None), ("abc", None), ("inf", None), ("0", 0.001), ("0.0001", 0.001), ("0.01", 0.01), ("1", 1.0),
+     ("50", 10.0)],
+)
+def test_geographic_precision(user_client, backend, value, expected):
+    points = backend.on(SamplesApi, "samples_map_points", returns=[])
+    get_ids(user_client, projid="1", geographic_precision=value)
+    # from the zoom of the map, bounded as the back-end does; none: the back-end default
+    assert sent(points).get("geographic_precision") == expected
 
 
 def test_points_keep_counts_and_projects(user_client, backend):
@@ -132,6 +143,31 @@ def test_points_keep_counts_and_projects(user_client, backend):
     assert json.loads(rsp.data) == [
         {"id": 1, "lat": 10, "long": 20, "nb": 1, "own": 0, "projids": [1], "name": "st12_d50"},
         {"id": 5, "lat": -10.5, "long": 175, "nb": 3, "own": 2, "projids": [1, 2], "name": None},
+    ]
+
+
+def test_pile_has_its_drawn_samples(user_client, backend):
+    points = backend.on(
+        SamplesApi,
+        "samples_map_points",
+        returns=[
+            sample(
+                5, nb=3, projids=[1, 2], own=1,
+                drawn=[sample(5, projid=1, own=1, name="a"), sample(7, projid=2, name="b")],
+            ),
+        ],
+    )
+    rsp = user_client.get(URL, query_string={"projid": "1,2"})
+    # the samples at the same position are grouped by the back-end, some of them drawn to spread the pile
+    assert sent(points)["group"] is True
+    assert json.loads(rsp.data) == [
+        {
+            "id": 5, "lat": 10.0, "long": 20.0, "nb": 3, "own": 1, "projids": [1, 2], "name": None,
+            "drawn": [
+                {"id": 5, "lat": 10.0, "long": 20.0, "nb": 1, "own": 1, "projids": [1], "name": "a"},
+                {"id": 7, "lat": 10.0, "long": 20.0, "nb": 1, "own": 0, "projids": [2], "name": "b"},
+            ],
+        }
     ]
 
 

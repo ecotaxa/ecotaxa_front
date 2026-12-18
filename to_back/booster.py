@@ -105,6 +105,9 @@ def to_obj(json_obj, klass):
 
     type2: Optional[type] = openapi_compo.get(klass)
 
+    # a nullable list or dict field
+    if json_obj is None and type1 in (list, dict):
+        return None
     if type1 == list:
         return [to_obj(o, type2) for o in json_obj]
     if type1 == dict:

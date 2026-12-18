@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { JsTomSelect } from '@modules/js-tom-select.js';
-import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, zone_inside, in_zones, zone_points, group_cell, point_parts, spread_offsets, piled_at, own_on_top, own_count_text, own_share } from '@modules/js-map.js';
+import { samples_filters, focus_target, point_radius, point_step, selection_params, count_label, legend_entries, zoom_step, cell_size, geo_precision, zone_inside, in_zones, zone_points, group_cell, point_parts, spread_offsets, point_key, SPREAD_MAX, pick_random, nearest_target, spread_ease, piled_at, own_on_top, own_count_text, own_share } from '@modules/js-map.js';
 
 afterEach(() => {
   document.querySelectorAll('.test-page').forEach((el) => el.remove());
@@ -262,12 +262,23 @@ describe('js-map grouping by zoom step and zone on screen', () => {
     expect(cell_size(0)).toBe(45);
     expect(cell_size(1)).toBe(22.5);
     expect(cell_size(zoom_step(9.2))).toBeCloseTo(45 / 512);
-    // the back-end cells are never finer than 10^-4 degree: deeper, the same step
-    expect(zoom_step(18.5)).toBe(18);
-    expect(zoom_step(25)).toBe(19);
-    expect(cell_size(18)).toBeCloseTo(45 / 2 ** 18);
-    expect(cell_size(19)).toBe(1e-4);
-    expect(cell_size(30)).toBe(1e-4);
+    // the back-end cells are never finer than 0.001 degree: deeper, the same step
+    expect(zoom_step(15.5)).toBe(15);
+    expect(zoom_step(25)).toBe(16);
+    expect(cell_size(15)).toBeCloseTo(45 / 2 ** 15);
+    expect(cell_size(16)).toBe(1e-3);
+    expect(cell_size(30)).toBe(1e-3);
+  });
+
+  it('asks positions about a pixel precise, a power of 10 degrees within the back-end bounds', () => {
+    // 45 / 32 = 1.4 degree per pixel at zoom step 0
+    expect(geo_precision(cell_size(0))).toBe(1);
+    expect(geo_precision(cell_size(5))).toBeCloseTo(0.01);
+    expect(geo_precision(cell_size(9))).toBeCloseTo(0.001);
+    // never finer than 0.001, never coarser than 10 degrees
+    expect(geo_precision(cell_size(16))).toBe(1e-3);
+    expect(geo_precision(1e-6)).toBe(1e-3);
+    expect(geo_precision(10000)).toBe(10);
   });
 
   it('knows when the view is still inside the fetched zone', () => {
@@ -409,6 +420,67 @@ describe('js-map samples piled at the same place', () => {
     const two = spread_offsets(2);
     expect(two[0][0]).toBeCloseTo(0);
     expect(two[0][1]).toBeCloseTo(-16);
+  });
+
+  it('leaves room around the place for the samples not spread of a big pile', () => {
+    // a big pile: SPREAD_MAX spread, the others at the place, as one point of grouped samples up to 25px wide
+    const hole = point_radius(3.5, 10000 - SPREAD_MAX) + 2;
+    const offsets = spread_offsets(SPREAD_MAX, hole);
+    expect(offsets).toHaveLength(SPREAD_MAX);
+    expect(apart(offsets)).toBeGreaterThan(11);
+    offsets.forEach(o => expect(Math.hypot(o[0], o[1])).toBeGreaterThanOrEqual(hole + 16));
+    // a few around a hole: on the spiral too
+    spread_offsets(3, hole).forEach(o => expect(Math.hypot(o[0], o[1])).toBeGreaterThanOrEqual(hole + 16));
+    // the spread pile stays small on screen
+    expect(Math.max(...offsets.map(o => Math.hypot(o[0], o[1])))).toBeLessThan(100);
+  });
+
+  it('draws the spread samples of a big pile at random', () => {
+    const pile = Array.from({ length: 1000 }, (_, i) => i);
+    const [drawn, others] = pick_random(pile, SPREAD_MAX);
+    expect(drawn).toHaveLength(SPREAD_MAX);
+    expect(others).toHaveLength(1000 - SPREAD_MAX);
+    // each sample once, in one part or the other
+    expect([...drawn, ...others].sort((a, b) => a - b)).toEqual(pile);
+    // drawn by the random source: always the last remaining one, swapped with the drawn place
+    const last = () => 0.999999;
+    expect(pick_random(pile, 3, last)[0]).toEqual([999, 0, 1]);
+    // a small pile: all, in their order
+    expect(pick_random([3, 1, 2], SPREAD_MAX)).toEqual([[3, 1, 2], []]);
+  });
+
+  it('picks the spread point nearest to the mouse, within its reach', () => {
+    const targets = [
+      { feature: 'rest', pixel: [0, 0], reach: 20 },
+      { feature: 'a', pixel: [30, 0], reach: 10 },
+      { feature: 'b', pixel: [45, 0], reach: 10 }
+    ];
+    // between two points, the nearest one, even off both
+    expect(nearest_target(targets, [36, 5]).feature).toBe('a');
+    expect(nearest_target(targets, [40, -6]).feature).toBe('b');
+    // the point of the samples not spread, at the place
+    expect(nearest_target(targets, [12, 0]).feature).toBe('rest');
+    // too far from any
+    expect(nearest_target(targets, [30, 20])).toBe(null);
+    expect(nearest_target([], [0, 0])).toBe(null);
+  });
+
+  it('spreads a pile smoothly, fast at first', () => {
+    expect(spread_ease(0)).toBe(0);
+    expect(spread_ease(1)).toBe(1);
+    // more than half the way at a third of the time, always going out
+    expect(spread_ease(1 / 3)).toBeGreaterThan(0.5);
+    const steps = [0, 0.1, 0.3, 0.6, 0.9, 1].map(spread_ease);
+    steps.slice(1).forEach((k, i) => expect(k).toBeGreaterThan(steps[i]));
+  });
+
+  it('keys a group apart from its lowest sample in the selection', () => {
+    expect(point_key(1234, 1)).toBe(1234);
+    expect(point_key(1234, undefined)).toBe(1234);
+    expect(point_key(1234, 10000)).toBe('g1234');
+    const selection = new Set([point_key(1234, 10000)]);
+    // the sample alone is not selected by its pile
+    expect(selection.has(point_key(1234, 1))).toBe(false);
   });
 
   it('finds several points at the same place on screen', () => {

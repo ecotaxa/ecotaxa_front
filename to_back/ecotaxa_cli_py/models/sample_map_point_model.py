@@ -39,7 +39,8 @@ class SampleMapPointModel(object):
         'nb_own': 'int',
         'sample_id': 'int',
         'project_ids': 'list[int]',
-        'orig_id': 'str'
+        'orig_id': 'str',
+        'random_samples': 'list[SampleMapPointModel]'
     }
 
     attribute_map = {
@@ -49,10 +50,11 @@ class SampleMapPointModel(object):
         'nb_own': 'nb_own',
         'sample_id': 'sample_id',
         'project_ids': 'project_ids',
-        'orig_id': 'orig_id'
+        'orig_id': 'orig_id',
+        'random_samples': 'random_samples'
     }
 
-    def __init__(self, lat=None, lon=None, nb_samples=None, nb_own=0, sample_id=None, project_ids=None, orig_id=None, local_vars_configuration=None):  # noqa: E501
+    def __init__(self, lat=None, lon=None, nb_samples=None, nb_own=0, sample_id=None, project_ids=None, orig_id=None, random_samples=None, local_vars_configuration=None):  # noqa: E501
         """SampleMapPointModel - a model defined in OpenAPI"""  # noqa: E501
         if local_vars_configuration is None:
             local_vars_configuration = Configuration()
@@ -65,6 +67,7 @@ class SampleMapPointModel(object):
         self._sample_id = None
         self._project_ids = None
         self._orig_id = None
+        self._random_samples = None
         self.discriminator = None
 
         self.lat = lat
@@ -75,6 +78,7 @@ class SampleMapPointModel(object):
         self.sample_id = sample_id
         self.project_ids = project_ids
         self.orig_id = orig_id
+        self.random_samples = random_samples
 
     @property
     def lat(self):
@@ -246,6 +250,29 @@ class SampleMapPointModel(object):
         """
 
         self._orig_id = orig_id
+
+    @property
+    def random_samples(self):
+        """Gets the random_samples of this SampleMapPointModel.  # noqa: E501
+
+        With group, for the samples at the same position: 40 of them drawn at random, one by one.  # noqa: E501
+
+        :return: The random_samples of this SampleMapPointModel.  # noqa: E501
+        :rtype: list[SampleMapPointModel]
+        """
+        return self._random_samples
+
+    @random_samples.setter
+    def random_samples(self, random_samples):
+        """Sets the random_samples of this SampleMapPointModel.
+
+        With group, for the samples at the same position: 40 of them drawn at random, one by one.  # noqa: E501
+
+        :param random_samples: The random_samples of this SampleMapPointModel.  # noqa: E501
+        :type: list[SampleMapPointModel]
+        """
+
+        self._random_samples = random_samples
 
     def to_dict(self):
         """Returns the model properties as a dict"""

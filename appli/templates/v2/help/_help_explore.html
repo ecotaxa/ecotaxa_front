@@ -1,0 +1,40 @@
+{% extends "./v2/help/_layout.html" %}
+{% block article %}
+<article id="help-explore">
+  <h2 class="help-title">{{title if title !=None and title !='' else _('Explore')}} </h2>
+  <details id="help_explore_map">
+    <summary>{{_('Samples map')}}</summary>
+    <div><p>{{_('The map shows the samples with a latitude and a longitude, of the projects you can read. When they are many, the samples close to each other are grouped in one point, its number being the number of samples it holds. Zooming in splits the groups, until every sample is displayed apart.')}}</p>
+    <ul>
+      <li>{{_('Click on a sample to display its taxonomy statistics.')}}</li>
+      <li>{{_('Click on a group of samples to select its samples, one by one.')}}</li>
+      <li>{{_('Shift+click or Ctrl+drag (Cmd+drag on Mac) to select several samples and list their projects.')}}</li>
+      <li>{{_('Samples piled at the same place are spread around it by a click on the pile. Then click on one of them to select it, or at the place to select the whole pile; a click elsewhere or a move of the map closes it. Beyond 40, 40 of them drawn at random are spread, the others stay at the place as one point.')}}</li>
+    </ul>
+    <p>{{_('Logged in, the samples of your own projects are counted apart.')}}</p></div>
+  </details>
+  <details id="help_explore_filters">
+    <summary>{{_('Filters')}}</summary>
+    <div><p>{{_('The filters restrict the samples displayed on the map, not their objects:')}}</p>
+    <ul>
+      <li><strong>{{_('Projects')}}</strong> : {{_('only the samples of the chosen projects.')}}</li>
+      <li><strong>{{_('Instrument')}}</strong> : {{_('only the samples of the projects of this instrument.')}}</li>
+      <li><strong>{{_('North, South, West, East')}}</strong> : {{_('a latitude/longitude box, in decimal degrees. A West bound greater than the East one is a box across the antimeridian (180°).')}}</li>
+    </ul></div>
+  </details>
+  <details id="help_explore_geographic_precision">
+    <summary>{{_('Geographic precision')}}</summary>
+    <div><p>{{_('The positions of the samples and of the groups are rounded, the precision depends on the zoom of the map: it is about the size of a pixel on screen, rounded down to a power of 10 degrees.')}}</p>
+    <table>
+      <thead><tr><th>{{_('Zoom level')}}</th><th>{{_('Size of a group')}}</th><th>{{_('Precision of the positions')}}</th></tr></thead>
+      <tbody>
+        <tr><td>0 ({{_('whole world')}})</td><td>45°</td><td>1°</td></tr>
+        <tr><td>1 – 3</td><td>22.5° – 5.6°</td><td>0.1°</td></tr>
+        <tr><td>4 – 7</td><td>2.8° – 0.35°</td><td>0.01°</td></tr>
+        <tr><td>8 {{_('and more')}}</td><td>0.18° – 0.001°</td><td>0.001° ({{_('about 110 m')}})</td></tr>
+      </tbody>
+    </table>
+    <p>{{_('The groups are halved at each zoom level, they are never smaller than 0.001°: from zoom level 16 on, zooming in does not split the groups any more. Two samples less than about 100 m apart can stay in the same group, or at the same place on the map.')}}</p></div>
+  </details>
+</article>
+{% endblock %}

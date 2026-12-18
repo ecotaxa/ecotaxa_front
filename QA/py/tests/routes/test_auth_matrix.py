@@ -23,6 +23,8 @@ PUBLIC = {
     "gui_explore_projects",
     "gui_graphicpalette",
     "gui_help_nologin",
+    # help chapters of the public pages, others answer "not available"
+    "gui_help_public",
     "gui_i18n",
     "gui_login",
     "gui_me_activate",
